@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>$title$</title>
+<style>
+  :root {
+    --fg: #22262b;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --code-bg: #1f2430;
+    --code-fg: #e6e6e6;
+    --inline-bg: #f3f4f6;
+    --green: #15803d;
+    --green-bg: #f0fdf4;
+    --orange: #b45309;
+    --orange-bg: #fffbeb;
+    --purple: #6d28d9;
+    --purple-bg: #f5f3ff;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    padding: 0 20px 90px;
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    color: var(--fg);
+    background: #fff;
+    line-height: 1.8;
+    font-size: 16.5px;
+    overflow-wrap: break-word;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; }
+
+  /* ---------- 页头 ---------- */
+  header.hero {
+    max-width: 960px; margin: 0 auto; padding: 40px 0 22px;
+    border-bottom: 2px solid var(--line);
+  }
+  header.hero .badge {
+    display: inline-block; font-size: 12px; letter-spacing: .08em;
+    color: var(--accent); background: var(--accent-soft);
+    border-radius: 999px; padding: 3px 12px; margin-bottom: 12px;
+  }
+  header.hero h1 { font-size: 30px; margin: 0 0 10px; line-height: 1.35; }
+  header.hero .lead { color: var(--muted); margin: 0 0 16px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 0; padding: 0; list-style: none; }
+  .chips li {
+    font-size: 13px; color: #374151; background: #f9fafb;
+    border: 1px solid var(--line); border-radius: 6px; padding: 2px 9px;
+  }
+  .read-hint {
+    margin: 18px 0 0; font-size: 14px; color: #1e40af;
+    background: var(--accent-soft); border-left: 3px solid var(--accent);
+    border-radius: 0 6px 6px 0; padding: 9px 14px;
+  }
+
+  /* ---------- 目录 ---------- */
+  .toc-card {
+    max-width: 960px; margin: 22px auto 0; padding: 16px 22px 10px;
+    background: #f9fafb; border: 1px solid var(--line); border-radius: 10px;
+  }
+  .toc-title { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+  .toc-title .toc-hint { font-weight: 400; font-size: 12.5px; color: var(--muted); margin-left: 6px; }
+  .toc-card ul { list-style: none; padding-left: 0; margin: 0 0 8px; }
+  .toc-card > ul { column-count: 2; column-gap: 34px; }
+  .toc-card li { break-inside: avoid; margin: 5px 0; font-size: 14.5px; line-height: 1.55; }
+  .toc-card a { color: #374151; text-decoration: none; }
+  .toc-card a:hover { color: var(--accent); text-decoration: underline; }
+
+  /* ---------- 正文 ---------- */
+  main.doc { max-width: 960px; margin: 0 auto; }
+  h2 {
+    font-size: 24px; margin: 52px 0 16px; padding-top: 14px;
+    border-top: 1px solid var(--line); scroll-margin-top: 16px; line-height: 1.4;
+  }
+  h3 { font-size: 19px; margin: 32px 0 10px; scroll-margin-top: 16px; }
+  h4 {
+    font-size: 16.5px; margin: 26px 0 8px; padding: 8px 14px;
+    background: var(--purple-bg); border-left: 4px solid var(--purple);
+    border-radius: 0 6px 6px 0; scroll-margin-top: 16px;
+  }
+  h5, h6 { font-size: 15.5px; margin: 20px 0 6px; }
+  p { margin: 11px 0; }
+  ul, ol { margin: 11px 0; padding-left: 26px; }
+  li { margin: 5px 0; }
+  li > p { margin: 6px 0; }
+  a { color: var(--accent); text-decoration: none; overflow-wrap: anywhere; }
+  a:hover { text-decoration: underline; }
+  strong { color: #111827; }
+  hr { border: none; border-top: 1px solid var(--line); margin: 34px 0; }
+
+  /* 行内代码 */
+  code {
+    font-family: "Cascadia Code", Consolas, "SFMono-Regular", "Courier New", monospace;
+    background: var(--inline-bg); border-radius: 4px;
+    padding: 1px 5px; font-size: .88em;
+    overflow-wrap: anywhere;
+  }
+  /* 代码块 */
+  pre {
+    background: var(--code-bg); color: var(--code-fg);
+    border-radius: 8px; padding: 14px 16px; margin: 16px 0;
+    overflow-x: auto; font-size: 13.2px; line-height: 1.6;
+    -webkit-overflow-scrolling: touch;
+  }
+  pre code {
+    background: none; padding: 0; color: inherit;
+    font-size: inherit; white-space: pre;
+  }
+  div.sourceCode { margin: 16px 0; }
+  pre.sourceCode { margin: 0; }
+  code.sourceCode > span { color: inherit; text-decoration: inherit; }
+  code.sourceCode > span:empty { height: 1.2em; display: inline-block; }
+  pre > code.sourceCode { white-space: pre; position: relative; }
+  pre > code.sourceCode > span { display: inline-block; line-height: 1.6; }
+
+  /* 代码高亮（tango 风格，深色背景适配） */
+  code span.kw { color: #c792ea; font-weight: 600; }
+  code span.dt { color: #4ec9b0; }
+  code span.dv, code span.bn, code span.fl { color: #f78c6c; }
+  code span.ch, code span.st, code span.vs { color: #c3e88d; }
+  code span.co { color: #7d8799; font-style: italic; }
+  code span.ot { color: #ffcb6b; }
+  code span.al { color: #ff5370; font-weight: 600; }
+  code span.fu { color: #82aaff; }
+  code span.er { color: #ff5370; }
+  code span.wa { color: #ffcb6b; font-style: italic; }
+  code span.cn { color: #f78c6c; }
+  code span.sc { color: #c3e88d; }
+  code span.ss { color: #c3e88d; }
+  code span.im { color: #82aaff; }
+  code span.va { color: #e6e6e6; }
+  code span.cf { color: #c792ea; }
+  code span.op { color: #89ddff; }
+  code span.bu { color: #ffcb6b; }
+  code span.ex { color: #82aaff; }
+  code span.pp { color: #ffcb6b; }
+  code span.at { color: #ffcb6b; }
+  code span.do { color: #7d8799; font-style: italic; }
+
+  /* 表格 */
+  .table-wrap {
+    overflow-x: auto; margin: 16px 0;
+    border: 1px solid var(--line); border-radius: 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 1.65; }
+  th, td { border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); padding: 8px 11px; text-align: left; vertical-align: top; min-width: 108px; }
+  th:last-child, td:last-child { border-right: none; }
+  tr:last-child td { border-bottom: none; }
+  th { background: #f9fafb; font-weight: 600; white-space: nowrap; }
+  tbody tr:nth-child(even) { background: #fcfcfd; }
+
+  /* 引用块 = 提示框 */
+  blockquote {
+    margin: 18px 0; padding: 11px 16px;
+    background: var(--accent-soft); border-left: 4px solid var(--accent);
+    border-radius: 0 6px 6px 0; color: #1f2937;
+  }
+  blockquote p { margin: 6px 0; }
+  blockquote > p:first-child { margin-top: 0; }
+  blockquote > p:last-child { margin-bottom: 0; }
+  blockquote code { background: #dbeafe; }
+
+  /* 任务清单 */
+  ul.task-list { list-style: none; padding-left: 6px; }
+  ul.task-list li { position: relative; padding-left: 26px; }
+  ul.task-list input[type="checkbox"] {
+    position: absolute; left: 0; top: .55em;
+    width: 15px; height: 15px; accent-color: var(--accent);
+    pointer-events: none;
+  }
+
+  /* 回到目录 */
+  a.to-top {
+    position: fixed; right: 18px; bottom: 18px; z-index: 20;
+    width: 44px; height: 44px; line-height: 44px; text-align: center;
+    border-radius: 50%; background: rgba(37, 99, 235, .92); color: #fff;
+    font-size: 20px; text-decoration: none;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, .35);
+  }
+  a.to-top:hover { text-decoration: none; background: #1d4ed8; }
+
+  footer {
+    max-width: 960px; margin: 56px auto 0; padding-top: 18px;
+    border-top: 1px solid var(--line); color: var(--muted); font-size: 13px;
+  }
+
+  /* ---------- 手机 ---------- */
+  @media (max-width: 720px) {
+    body { padding: 0 14px 80px; font-size: 16px; line-height: 1.78; }
+    header.hero { padding: 26px 0 18px; }
+    header.hero h1 { font-size: 24px; }
+    .toc-card > ul { column-count: 1; }
+    .toc-card { padding: 14px 16px 8px; }
+    h2 { font-size: 21px; margin-top: 40px; }
+    h3 { font-size: 17.5px; }
+    h4 { font-size: 15.5px; padding: 7px 11px; }
+    table { font-size: 13.5px; }
+    th, td { padding: 7px 9px; }
+    th { white-space: normal; }
+    pre { font-size: 12.6px; padding: 12px 12px; border-radius: 6px; }
+    ul, ol { padding-left: 22px; }
+    a.to-top { right: 12px; bottom: 12px; width: 40px; height: 40px; line-height: 40px; font-size: 18px; }
+  }
+  @media print {
+    body { font-size: 11.5pt; padding: 0; }
+    .toc-card, a.to-top, .read-hint { display: none; }
+    h2 { page-break-after: avoid; }
+    h3, h4 { page-break-after: avoid; }
+    table, pre, blockquote { page-break-inside: avoid; }
+    pre { white-space: pre-wrap; }
+    a { color: #000; text-decoration: none; }
+  }
+</style>
+</head>
+<body id="top">
+
+<header class="hero">
+  <span class="badge">学习方案 · 16 周 · 4 阶段</span>
+  <h1>$title$</h1>
+  <p class="lead">从 Qt Widgets 转向「QML 前端 + C++ 业务」，16 周把能力收束到一台能上电自启、断网自恢复的 RK3588 设备监控终端。</p>
+  <ul class="chips">
+    <li>Qt 6.12.1 · llvm-mingw 64</li>
+    <li>每周 6~10 h（共 120~160 h）</li>
+    <li>P1~P13 + P14a/b/c</li>
+    <li>目标板 RD-RK3588</li>
+    <li>更新 2026-12-08</li>
+  </ul>
+  <p class="read-hint">手机阅读：目录可点击跳转；代码块与表格可左右滑动；建议用浏览器「打印 → 另存为 PDF」存一份离线版。</p>
+</header>
+
+<div class="toc-card">
+  <div class="toc-title">目录<span class="toc-hint">点击跳转</span></div>
+  $toc$
+</div>
+
+<main class="doc">
+$body$
+</main>
+
+<a class="to-top" href="#top" title="回到目录">↑</a>
+
+<footer>
+  <p>本页由 <code>QML学习方案.md</code> 生成（pandoc + 自定义样式），内容以 Markdown 版为准。配套文档：<code>docs/vscode-setup.html</code>、<code>projects/01-bindings/01-binding实现指导.html</code>。</p>
+</footer>
+
+</body>
+</html>

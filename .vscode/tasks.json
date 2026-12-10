@@ -1,0 +1,37 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        // type: "cmake" 是 CMake Tools 提供的任务类型：
+        // 不用写 cmake 可执行文件路径，也不用写构建目录，
+        // 它自动使用当前选中的 configure preset（windows 或 linux）。
+        {
+            "label": "build",
+            "type": "cmake",
+            "command": "build",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": ["$gcc"]
+        },
+        {
+            "label": "qmllint",
+            "type": "cmake",
+            "command": "build",
+            "targets": ["BindingsLab_qmllint"],
+            "problemMatcher": []
+        },
+        {
+            "label": "configure",
+            "type": "cmake",
+            "command": "configure",
+            "problemMatcher": []
+        },
+        {
+            "label": "clean",
+            "type": "cmake",
+            "command": "clean",
+            "problemMatcher": []
+        }
+    ]
+}

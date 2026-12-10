@@ -1,0 +1,2568 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>QML 学习方案：从 Qt Widgets 到「QML 前端 + C++ 业务」</title>
+<style>
+  :root {
+    --fg: #22262b;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --code-bg: #1f2430;
+    --code-fg: #e6e6e6;
+    --inline-bg: #f3f4f6;
+    --green: #15803d;
+    --green-bg: #f0fdf4;
+    --orange: #b45309;
+    --orange-bg: #fffbeb;
+    --purple: #6d28d9;
+    --purple-bg: #f5f3ff;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    padding: 0 20px 90px;
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    color: var(--fg);
+    background: #fff;
+    line-height: 1.8;
+    font-size: 16.5px;
+    overflow-wrap: break-word;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; }
+
+  /* ---------- 页头 ---------- */
+  header.hero {
+    max-width: 960px; margin: 0 auto; padding: 40px 0 22px;
+    border-bottom: 2px solid var(--line);
+  }
+  header.hero .badge {
+    display: inline-block; font-size: 12px; letter-spacing: .08em;
+    color: var(--accent); background: var(--accent-soft);
+    border-radius: 999px; padding: 3px 12px; margin-bottom: 12px;
+  }
+  header.hero h1 { font-size: 30px; margin: 0 0 10px; line-height: 1.35; }
+  header.hero .lead { color: var(--muted); margin: 0 0 16px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 0; padding: 0; list-style: none; }
+  .chips li {
+    font-size: 13px; color: #374151; background: #f9fafb;
+    border: 1px solid var(--line); border-radius: 6px; padding: 2px 9px;
+  }
+  .read-hint {
+    margin: 18px 0 0; font-size: 14px; color: #1e40af;
+    background: var(--accent-soft); border-left: 3px solid var(--accent);
+    border-radius: 0 6px 6px 0; padding: 9px 14px;
+  }
+
+  /* ---------- 目录 ---------- */
+  .toc-card {
+    max-width: 960px; margin: 22px auto 0; padding: 16px 22px 10px;
+    background: #f9fafb; border: 1px solid var(--line); border-radius: 10px;
+  }
+  .toc-title { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+  .toc-title .toc-hint { font-weight: 400; font-size: 12.5px; color: var(--muted); margin-left: 6px; }
+  .toc-card ul { list-style: none; padding-left: 0; margin: 0 0 8px; }
+  .toc-card > ul { column-count: 2; column-gap: 34px; }
+  .toc-card li { break-inside: avoid; margin: 5px 0; font-size: 14.5px; line-height: 1.55; }
+  .toc-card a { color: #374151; text-decoration: none; }
+  .toc-card a:hover { color: var(--accent); text-decoration: underline; }
+
+  /* ---------- 正文 ---------- */
+  main.doc { max-width: 960px; margin: 0 auto; }
+  h2 {
+    font-size: 24px; margin: 52px 0 16px; padding-top: 14px;
+    border-top: 1px solid var(--line); scroll-margin-top: 16px; line-height: 1.4;
+  }
+  h3 { font-size: 19px; margin: 32px 0 10px; scroll-margin-top: 16px; }
+  h4 {
+    font-size: 16.5px; margin: 26px 0 8px; padding: 8px 14px;
+    background: var(--purple-bg); border-left: 4px solid var(--purple);
+    border-radius: 0 6px 6px 0; scroll-margin-top: 16px;
+  }
+  h5, h6 { font-size: 15.5px; margin: 20px 0 6px; }
+  p { margin: 11px 0; }
+  ul, ol { margin: 11px 0; padding-left: 26px; }
+  li { margin: 5px 0; }
+  li > p { margin: 6px 0; }
+  a { color: var(--accent); text-decoration: none; overflow-wrap: anywhere; }
+  a:hover { text-decoration: underline; }
+  strong { color: #111827; }
+  hr { border: none; border-top: 1px solid var(--line); margin: 34px 0; }
+
+  /* 行内代码 */
+  code {
+    font-family: "Cascadia Code", Consolas, "SFMono-Regular", "Courier New", monospace;
+    background: var(--inline-bg); border-radius: 4px;
+    padding: 1px 5px; font-size: .88em;
+    overflow-wrap: anywhere;
+  }
+  /* 代码块 */
+  pre {
+    background: var(--code-bg); color: var(--code-fg);
+    border-radius: 8px; padding: 14px 16px; margin: 16px 0;
+    overflow-x: auto; font-size: 13.2px; line-height: 1.6;
+    -webkit-overflow-scrolling: touch;
+  }
+  pre code {
+    background: none; padding: 0; color: inherit;
+    font-size: inherit; white-space: pre;
+  }
+  div.sourceCode { margin: 16px 0; }
+  pre.sourceCode { margin: 0; }
+  code.sourceCode > span { color: inherit; text-decoration: inherit; }
+  code.sourceCode > span:empty { height: 1.2em; display: inline-block; }
+  pre > code.sourceCode { white-space: pre; position: relative; }
+  pre > code.sourceCode > span { display: inline-block; line-height: 1.6; }
+
+  /* 代码高亮（tango 风格，深色背景适配） */
+  code span.kw { color: #c792ea; font-weight: 600; }
+  code span.dt { color: #4ec9b0; }
+  code span.dv, code span.bn, code span.fl { color: #f78c6c; }
+  code span.ch, code span.st, code span.vs { color: #c3e88d; }
+  code span.co { color: #7d8799; font-style: italic; }
+  code span.ot { color: #ffcb6b; }
+  code span.al { color: #ff5370; font-weight: 600; }
+  code span.fu { color: #82aaff; }
+  code span.er { color: #ff5370; }
+  code span.wa { color: #ffcb6b; font-style: italic; }
+  code span.cn { color: #f78c6c; }
+  code span.sc { color: #c3e88d; }
+  code span.ss { color: #c3e88d; }
+  code span.im { color: #82aaff; }
+  code span.va { color: #e6e6e6; }
+  code span.cf { color: #c792ea; }
+  code span.op { color: #89ddff; }
+  code span.bu { color: #ffcb6b; }
+  code span.ex { color: #82aaff; }
+  code span.pp { color: #ffcb6b; }
+  code span.at { color: #ffcb6b; }
+  code span.do { color: #7d8799; font-style: italic; }
+
+  /* 表格 */
+  .table-wrap {
+    overflow-x: auto; margin: 16px 0;
+    border: 1px solid var(--line); border-radius: 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 1.65; }
+  th, td { border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); padding: 8px 11px; text-align: left; vertical-align: top; min-width: 108px; }
+  th:last-child, td:last-child { border-right: none; }
+  tr:last-child td { border-bottom: none; }
+  th { background: #f9fafb; font-weight: 600; white-space: nowrap; }
+  tbody tr:nth-child(even) { background: #fcfcfd; }
+
+  /* 引用块 = 提示框 */
+  blockquote {
+    margin: 18px 0; padding: 11px 16px;
+    background: var(--accent-soft); border-left: 4px solid var(--accent);
+    border-radius: 0 6px 6px 0; color: #1f2937;
+  }
+  blockquote p { margin: 6px 0; }
+  blockquote > p:first-child { margin-top: 0; }
+  blockquote > p:last-child { margin-bottom: 0; }
+  blockquote code { background: #dbeafe; }
+
+  /* 任务清单 */
+  ul.task-list { list-style: none; padding-left: 6px; }
+  ul.task-list li { position: relative; padding-left: 26px; }
+  ul.task-list input[type="checkbox"] {
+    position: absolute; left: 0; top: .55em;
+    width: 15px; height: 15px; accent-color: var(--accent);
+    pointer-events: none;
+  }
+
+  /* 回到目录 */
+  a.to-top {
+    position: fixed; right: 18px; bottom: 18px; z-index: 20;
+    width: 44px; height: 44px; line-height: 44px; text-align: center;
+    border-radius: 50%; background: rgba(37, 99, 235, .92); color: #fff;
+    font-size: 20px; text-decoration: none;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, .35);
+  }
+  a.to-top:hover { text-decoration: none; background: #1d4ed8; }
+
+  footer {
+    max-width: 960px; margin: 56px auto 0; padding-top: 18px;
+    border-top: 1px solid var(--line); color: var(--muted); font-size: 13px;
+  }
+
+  /* ---------- 手机 ---------- */
+  @media (max-width: 720px) {
+    body { padding: 0 14px 80px; font-size: 16px; line-height: 1.78; }
+    header.hero { padding: 26px 0 18px; }
+    header.hero h1 { font-size: 24px; }
+    .toc-card > ul { column-count: 1; }
+    .toc-card { padding: 14px 16px 8px; }
+    h2 { font-size: 21px; margin-top: 40px; }
+    h3 { font-size: 17.5px; }
+    h4 { font-size: 15.5px; padding: 7px 11px; }
+    table { font-size: 13.5px; }
+    th, td { padding: 7px 9px; }
+    th { white-space: normal; }
+    pre { font-size: 12.6px; padding: 12px 12px; border-radius: 6px; }
+    ul, ol { padding-left: 22px; }
+    a.to-top { right: 12px; bottom: 12px; width: 40px; height: 40px; line-height: 40px; font-size: 18px; }
+  }
+  @media print {
+    body { font-size: 11.5pt; padding: 0; }
+    .toc-card, a.to-top, .read-hint { display: none; }
+    h2 { page-break-after: avoid; }
+    h3, h4 { page-break-after: avoid; }
+    table, pre, blockquote { page-break-inside: avoid; }
+    pre { white-space: pre-wrap; }
+    a { color: #000; text-decoration: none; }
+  }
+</style>
+</head>
+<body id="top">
+
+<header class="hero">
+  <span class="badge">学习方案 · 16 周 · 4 阶段</span>
+  <h1>QML 学习方案：从 Qt Widgets 到「QML 前端 + C++ 业务」</h1>
+  <p class="lead">从 Qt Widgets 转向「QML 前端 + C++ 业务」，16 周把能力收束到一台能上电自启、断网自恢复的 RK3588 设备监控终端。</p>
+  <ul class="chips">
+    <li>Qt 6.12.1 · llvm-mingw 64</li>
+    <li>每周 6~10 h（共 120~160 h）</li>
+    <li>P1~P13 + P14a/b/c</li>
+    <li>目标板 RD-RK3588</li>
+    <li>更新 2026-12-08</li>
+  </ul>
+  <p class="read-hint">手机阅读：目录可点击跳转；代码块与表格可左右滑动；建议用浏览器「打印 → 另存为 PDF」存一份离线版。</p>
+</header>
+
+<div class="toc-card">
+  <div class="toc-title">目录<span class="toc-hint">点击跳转</span></div>
+  <ul>
+  <li><a href="#0-先读这一页tldr" id="toc-0-先读这一页tldr">0. 先读这一页（TL;DR）</a></li>
+  <li><a href="#1-目标起点与环境" id="toc-1-目标起点与环境">1. 目标、起点与环境</a></li>
+  <li><a href="#2-思维转换widgets-开发者最容易踩的坑" id="toc-2-思维转换widgets-开发者最容易踩的坑">2. 思维转换：Widgets 开发者最容易踩的坑</a></li>
+  <li><a href="#3-16-周路线总览" id="toc-3-16-周路线总览">3. 16 周路线总览</a></li>
+  <li><a href="#4-分阶段详细计划" id="toc-4-分阶段详细计划">4. 分阶段详细计划</a></li>
+  <li><a href="#5-综合项目deviceconsole-架构蓝图" id="toc-5-综合项目deviceconsole-架构蓝图">5. 综合项目：DeviceConsole 架构蓝图</a></li>
+  <li><a href="#6-嵌入式落地专题" id="toc-6-嵌入式落地专题">6. 嵌入式落地专题</a></li>
+  <li><a href="#7-调试性能与质量" id="toc-7-调试性能与质量">7. 调试、性能与质量</a></li>
+  <li><a href="#8-学习资源清单文档--书--视频--社区" id="toc-8-学习资源清单文档--书--视频--社区">8. 学习资源清单（文档 / 书 / 视频 / 社区）</a></li>
+  <li><a href="#9-每周执行模板与复盘方法" id="toc-9-每周执行模板与复盘方法">9. 每周执行模板与复盘方法</a></li>
+  <li><a href="#10-常见问题-faq" id="toc-10-常见问题-faq">10. 常见问题 FAQ</a></li>
+  <li><a href="#11-通勤碎片时间学习手机端" id="toc-11-通勤碎片时间学习手机端">11. 通勤碎片时间学习（手机端）</a></li>
+  <li><a href="#附录-a-术语表" id="toc-附录-a-术语表">附录 A. 术语表</a></li>
+  <li><a href="#附录-b-常用命令速查" id="toc-附录-b-常用命令速查">附录 B. 常用命令速查</a></li>
+  <li><a href="#附录-c-阶段自测题" id="toc-附录-c-阶段自测题">附录 C. 阶段自测题</a></li>
+  </ul>
+</div>
+
+<main class="doc">
+<h2 id="0-先读这一页tldr">0. 先读这一页（TL;DR）</h2>
+<p><strong>路线一句话</strong>：前 3 周只学「声明式 UI 思维」，第 4~11 周从 C++ 模型一路打通到串口/网络/曲线，第 12~13 周完成综合项目，第 14~16 周把它部署到 RK3588 上，做成一台能全屏运行、断电自恢复的设备监控终端。</p>
+<p><strong>三条原则</strong></p>
+<ol type="1">
+<li><strong>每个知识点都必须落在一个能跑的程序里</strong>——本方案共 13 个动手项目（P1~P13）+ 1 个 RK3588 部署实战（P14，分三周完成），每个都有验收标准。</li>
+<li><strong>QML 只做展示与交互，协议、状态机、线程、存储全部在 C++</strong>——从第 5 周开始强制自己遵守，避免学成「QML 里写业务」的坏习惯。</li>
+<li><strong>以官方文档 + 本地示例为主，视频只用来破冰</strong>——Qt 的 Examples 就在本机 <code>D:/Qt/Examples/Qt-6.12.1</code>，比大多数教程新且正确。</li>
+</ol>
+<p><strong>今天就能做的三件事（约 1 小时）</strong></p>
+<ol type="1">
+<li>打开 Qt Creator → Welcome → Examples，搜索 <code>coffee</code>，运行 <code>demos/coffee</code>，感受一下 QML 做出来的界面。</li>
+<li>用 Qt Creator 新建 <code>Qt Quick Application</code>（CMake，Qt 6.12），直接运行，然后改掉 <code>Main.qml</code> 里的文字再运行一次——先感受声明式 UI 的迭代方式（想边改边看，可以后面用 Qt Design Studio 的实时预览）。</li>
+<li>打开 <a href="https://www.qt.io/product/qt6/qml-book">The Qt 6 Book</a>，读 Preface + 第 1 章「Meet Qt 6」。</li>
+<li>拿起开发板，翻到背面/丝印确认<strong>板型型号</strong>，拍照记下来；再翻 <code>reference/RK3588-Linux使用指导文档.pdf</code> 的「板型介绍」和「源码编译」，确认你需要哪份 <code>BoardConfig</code> 和屏幕 DTS。这一步 10 分钟，能省后面两周。</li>
+</ol>
+<hr />
+<h2 id="1-目标起点与环境">1. 目标、起点与环境</h2>
+<h3 id="11-你的起点已知">1.1 你的起点（已知）</h3>
+<ul>
+<li>Qt C++、信号槽、QWidget/布局/Model-View、QSS、qmake/CMake 都熟。</li>
+<li>有串口/USB/网络对接设备的工程经验，懂「粘包、心跳、重连、协议帧」这些真实问题。</li>
+<li>缺的是：QML 语法与绑定机制、Qt Quick 的渲染/布局体系、C++ 与 QML 的边界设计、Qt Quick 在嵌入式上的部署与调优。</li>
+</ul>
+<h3 id="12-结业标准能力清单">1.2 结业标准（能力清单）</h3>
+<p>学完后应能独立完成：</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />用 CMake + <code>qt_add_qml_module</code> 从零搭建 QML 工程，并解释 <code>main.cpp</code> 的启动流程。</label></li>
+<li><label><input type="checkbox" />熟练使用属性绑定、<code>property alias</code>、<code>required property</code>、状态与动画，写出<strong>没有命令式赋值</strong>的界面。</label></li>
+<li><label><input type="checkbox" />设计并实现可复用组件库与主题系统（深浅色、字号、间距统一管理）。</label></li>
+<li><label><input type="checkbox" />用 <code>QAbstractListModel</code> + <code>QSortFilterProxyModel</code> 驱动 <code>ListView/TableView</code>，支持 10 万级数据检索。</label></li>
+<li><label><input type="checkbox" />用 <code>Q_PROPERTY / Q_INVOKABLE / signal</code> 设计 ViewModel，做到 QML 零业务逻辑。</label></li>
+<li><label><input type="checkbox" />独立实现串口/ TCP / UDP 设备客户端：帧解析、心跳、重连、超时、日志、异常恢复。</label></li>
+<li><label><input type="checkbox" />用 Qt Graphs 或 Qt Charts 做 100 Hz 实时曲线而不掉帧。</label></li>
+<li><label><input type="checkbox" />用工作线程 + 环形缓冲承接 1 kHz 数据，UI 稳定 60 fps。</label></li>
+<li><label><input type="checkbox" />用 Qt Test + QuickTest 写模型单测与 QML 用例。</label></li>
+<li><label><input type="checkbox" />在 <strong>RK3588</strong> 上完成系统 bring-up（烧写镜像、配屏、调串口/网口），交叉编译 Qt 6.12.1 并部署 QML 应用（EGLFS/Wayland），配置 systemd 自启动、看门狗、字体、触摸与虚拟键盘。</label></li>
+<li><label><input type="checkbox" />说清楚 LGPL/GPL 许可对闭源嵌入式产品的影响。</label></li>
+</ul>
+<h3 id="13-技术栈与版本决策">1.3 技术栈与版本决策</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>选择</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qt</td>
+<td>学习用 <strong>6.12.1</strong>（已装）</td>
+<td>量产建议评估官方 <strong>LTS 版本</strong>（长期支持），不要盲目追最新</td>
+</tr>
+<tr>
+<td>构建</td>
+<td><strong>CMake + Ninja</strong></td>
+<td>Qt 6 官方主推，<code>qt_add_qml_module</code> 集成最好</td>
+</tr>
+<tr>
+<td>UI</td>
+<td><strong>Qt Quick + Qt Quick Controls (Basic 风格定制)</strong></td>
+<td>不用 Material/Universal 默认皮肤，自己定制才像“设备软件”</td>
+</tr>
+<tr>
+<td>后端</td>
+<td>C++20，分层：Transport / Domain / ViewModel</td>
+<td>见第 5 章架构</td>
+</tr>
+<tr>
+<td>图表</td>
+<td>Qt Graphs（新）或 Qt Charts（成熟）</td>
+<td>注意许可差异，见 6.6</td>
+</tr>
+<tr>
+<td>串口/总线</td>
+<td>Qt SerialPort / Qt SerialBus</td>
+<td>已安装</td>
+</tr>
+<tr>
+<td>测试</td>
+<td>Qt Test + Qt Quick Test</td>
+<td>已安装</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>不要一上来就学 Qt Design Studio。它适合设计师做视觉稿和状态动画；你作为开发者，先用纯 QML + Creator 把机制搞懂，第 10 周后再用它做界面美化会更顺。</p>
+</blockquote>
+<h3 id="14-环境清单">1.4 环境清单</h3>
+<p><strong>已具备（本机）</strong></p>
+<ul>
+<li><code>D:/Qt/6.12.1/llvm-mingw_64</code> — Qt 库（主用 kit；同目录还有 <code>mingw_64</code>、<code>msvc2022_64</code>）</li>
+<li><code>D:/Qt/Tools/llvm-mingw2217_64</code> — 与 Qt 6.12.1 配套的 llvm-mingw 工具链（clang++）</li>
+<li><code>D:/Qt/Tools/QtCreator</code> — IDE / QML Profiler / qmllint（21.0.0）</li>
+<li><code>D:/Qt/Tools/QtDesignStudio-4.1.1-lts</code> — 可视化设计（后期用）</li>
+<li><code>D:/Qt/Tools/QtInstallerFramework</code> — 做 Windows 安装包（第 16 周用）</li>
+<li><code>D:/Qt/Examples/Qt-6.12.1</code> — 官方示例，重点目录：<code>quick/</code>、<code>quickcontrols/</code>、<code>demos/</code></li>
+<li><code>E:/qml_learning/reference/RK3588-Linux使用指导文档.pdf</code> — 厂商 Linux 指导（SDK 编译、镜像烧写、DTS/屏幕配置、常见问题）</li>
+</ul>
+<p><strong>建议补装（免费）</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>工具</th>
+<th>用途</th>
+<th>链接</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>com0com</td>
+<td>Windows 虚拟串口对，没有硬件也能调串口</td>
+<td><a href="https://sourceforge.net/projects/com0com/">https://sourceforge.net/projects/com0com/</a></td>
+</tr>
+<tr>
+<td>Wireshark</td>
+<td>抓 TCP/UDP，验证协议帧</td>
+<td><a href="https://www.wireshark.org/">https://www.wireshark.org/</a></td>
+</tr>
+<tr>
+<td>Python + pyserial / asyncio</td>
+<td>写设备模拟器（比买硬件更可控）</td>
+<td><a href="https://www.python.org/">https://www.python.org/</a></td>
+</tr>
+<tr>
+<td>Modbus Poll / Modbus Slave（试用）或 <code>pymodbus</code></td>
+<td>第 11 周 Modbus 练习</td>
+<td><a href="https://pymodbus.readthedocs.io/">https://pymodbus.readthedocs.io/</a></td>
+</tr>
+<tr>
+<td><strong>RK3588 开发板（已有）</strong></td>
+<td>第 14~16 周真实部署</td>
+<td>另需 12V 电源、Type-C 数据线、USB 转串口、网线；屏幕按板型选 MIPI/HDMI</td>
+</tr>
+<tr>
+<td><strong>Linux 编译主机</strong></td>
+<td>编译厂商 SDK / 交叉编译 Qt</td>
+<td>厂商 SDK 官方要求 <strong>Ubuntu 18.04 真机或 Windows 虚拟机</strong>，内存 ≥ 16 GB（分配 ≥ 12 GB）、≥ 2 线程，磁盘 ≥ 150 GB。20.04/22.04 也能编，但 SDK 脚本和老工具可能需要打补丁；WSL2 可以编译，USB 烧写与串口调试不如物理机方便</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>板端准备清单（第 14 周前搞定）：板子 + 电源 + Type-C 数据线（烧写用）+ USB 转 TTL 串口线（调试用）+ 网线 + 屏幕/触摸 + 一张 8 GB 以上 SD 卡（做备份/救砖）。</p>
+</blockquote>
+<hr />
+<h2 id="2-思维转换widgets-开发者最容易踩的坑">2. 思维转换：Widgets 开发者最容易踩的坑</h2>
+<p>这一章建议反复看。QML 的难点不是语法，而是<strong>范式</strong>。</p>
+<h3 id="21-核心差异对照">2.1 核心差异对照</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Qt Widgets（你熟悉的）</th>
+<th>QML / Qt Quick</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>编程范式</td>
+<td>命令式：创建对象、调 <code>setText()</code></td>
+<td>声明式：描述「界面应该是什么样」，由绑定自动更新</td>
+</tr>
+<tr>
+<td>布局</td>
+<td><code>QHBoxLayout</code> / <code>QVBoxLayout</code> / <code>QGridLayout</code></td>
+<td><code>anchors</code> + <code>Row/Column/Grid</code> + <code>QtQuick.Layouts</code></td>
+</tr>
+<tr>
+<td>样式</td>
+<td>QSS 字符串</td>
+<td>组件化 + <code>background/contentItem</code> 定制 + 主题单例</td>
+</tr>
+<tr>
+<td>绘制</td>
+<td><code>paintEvent</code> + <code>QPainter</code></td>
+<td><code>Rectangle</code>/<code>Shape</code>/<code>Canvas</code>/<code>ShaderEffect</code>/自定义 <code>QQuickItem</code></td>
+</tr>
+<tr>
+<td>数据</td>
+<td><code>QAbstractItemModel</code> + <code>QTableView</code></td>
+<td><code>ListModel</code> 或 C++ Model + <code>ListView/TableView</code>，delegate 声明式</td>
+</tr>
+<tr>
+<td>事件</td>
+<td><code>mousePressEvent</code> 重写</td>
+<td><code>MouseArea</code>、<code>TapHandler</code>、<code>HoverHandler</code>、<code>Keys</code></td>
+</tr>
+<tr>
+<td>对象生命周期</td>
+<td><code>new/delete</code>、父子对象</td>
+<td>QML 引擎管理；<code>Component.onCompleted/onDestruction</code>，<code>Loader</code> 动态加载</td>
+</tr>
+<tr>
+<td>线程</td>
+<td><code>QThread</code> + 信号槽</td>
+<td>C++ 侧完全一样；<strong>QML/UI 只能在主线程</strong></td>
+</tr>
+<tr>
+<td>调试</td>
+<td>断点、<code>qDebug</code></td>
+<td>断点、<code>console.log</code>、QML Profiler、<code>qmlformat/qmllint</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="22-七个高频坑每条都给正确做法">2.2 七个高频坑（每条都给“正确做法”）</h3>
+<ol type="1">
+<li><p><strong>用命令式赋值杀死绑定</strong></p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode qml"><code class="sourceCode qml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// 错误：一旦执行 onClicked，width 与父级的绑定就永久断开</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ot">Rectangle</span> { <span class="dt">width</span><span class="op">:</span> parent<span class="op">.</span><span class="at">width</span> <span class="op">*</span> <span class="fl">0.5</span><span class="op">;</span> <span class="dt">onClicked</span><span class="op">:</span> width <span class="op">=</span> <span class="dv">300</span> }</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">// 正确：用状态表达</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ot">Rectangle</span> {</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">width</span><span class="op">:</span> expanded <span class="op">?</span> parent<span class="op">.</span><span class="at">width</span> <span class="op">:</span> parent<span class="op">.</span><span class="at">width</span> <span class="op">*</span> <span class="fl">0.5</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">property</span> <span class="dt">bool</span> expanded: <span class="kw">false</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">onClicked</span><span class="op">:</span> expanded <span class="op">=</span> <span class="op">!</span>expanded</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>记住：<strong>给一个已绑定的属性赋值 = 断开绑定</strong>。需要动态改值就用状态变量。</p></li>
+<li><p><strong>把业务逻辑写进 QML</strong> QML 里的 JS 没有类型、难测试、难复用、调试差。协议解析、CRC、重连策略、数据缓存一律 C++。判断标准：<strong>如果这段代码需要单元测试，它就不该在 QML 里</strong>。</p></li>
+<li><p><strong>滥用 <code>setContextProperty</code> 暴露全局对象</strong> 它破坏静态检查、阻碍 QML 编译优化、命名冲突难查。正确做法：C++ 用 <code>QML_ELEMENT</code> / <code>QML_SINGLETON</code> 注册类型，QML 里 <code>import</code> 后直接实例化或引用单例。</p></li>
+<li><p><strong>Model 通知不配对</strong> <code>beginInsertRows/endInsertRows</code>、<code>beginResetModel/endResetModel</code> 必须成对，且行号语义正确；改字段要 <code>emit dataChanged(index, index, {Roles})</code>。否则界面不刷新，严重时崩溃。</p></li>
+<li><p><strong>在子线程里改 Model 或 QML 属性</strong> <code>QAbstractItemModel</code> 不是线程安全的，QML 对象有线程亲和性。工作线程只发信号，主线程落模型。</p></li>
+<li><p><strong>在 delegate 里写重绑定 / 访问外部大对象</strong> delegate 会被大量复用，里面每个绑定都参与求值。用 <code>required property</code> 接收模型角色，避免 <code>model.xxx</code> 动态查找，避免在 delegate 里做字符串拼接和函数调用。</p></li>
+<li><p><strong>忽略 <code>id</code> 的作用域</strong> 组件内部的 <code>id</code> 外部不可见（这是封装，不是 bug）。要对外暴露就用 <code>property alias</code>；不要靠“全局 id”串页面。</p></li>
+</ol>
+<h3 id="23-建议先建立的三个直觉">2.3 建议先建立的三个直觉</h3>
+<ul>
+<li><strong>绑定是图，不是语句</strong>：属性之间形成依赖图，源头变，末端自动重算；你要设计的是「数据流」。</li>
+<li><strong>组件即 API</strong>：写组件时先想清楚 <code>required property</code>、对外信号、默认尺寸，而不是先画 Rectangle。</li>
+<li><strong>C++ 提供能力，QML 提供表达</strong>：C++ 回答“设备现在怎么样”，QML 回答“用户看到什么”。</li>
+</ul>
+<hr />
+<h2 id="3-16-周路线总览">3. 16 周路线总览</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>周</th>
+<th>阶段</th>
+<th>主题</th>
+<th>动手项目</th>
+<th>关键 API / 能力</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>A. 语言与声明式 UI</td>
+<td>QML 语法、绑定、信号、组件生命周期</td>
+<td>P1 绑定实验台</td>
+<td><code>property</code>、<code>Binding</code>、<code>Connections</code>、<code>Component.onCompleted</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>A</td>
+<td>布局、自适应、高 DPI</td>
+<td>P2 响应式设备仪表盘外壳</td>
+<td><code>anchors</code>、<code>Layouts</code>、<code>StackView</code>、<code>Shortcut</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>A</td>
+<td>自定义组件、主题、Controls 定制</td>
+<td>P3 组件库 + 主题</td>
+<td><code>property alias</code>、<code>required</code>、<code>background/contentItem</code>、单例</td>
+</tr>
+<tr>
+<td>4</td>
+<td>B. 模型视图与 C++</td>
+<td>ListView / TableView / 代理模型</td>
+<td>P4 设备列表（假数据）</td>
+<td><code>ListModel</code>、delegate、<code>SortFilterProxyModel</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>B</td>
+<td>C++ 模型与服务层、类型注册</td>
+<td>P5 C++ DeviceModel + Service</td>
+<td><code>QAbstractListModel</code>、<code>QML_ELEMENT</code>、<code>QML_SINGLETON</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>B</td>
+<td>应用框架、设置、国际化</td>
+<td>P6 多页应用骨架</td>
+<td><code>StackView</code>、<code>QtCore.Settings</code>、<code>qsTr</code>、<code>qt_add_translations</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>C. 通信与真实业务</td>
+<td>串口、帧协议、粘包处理</td>
+<td><strong>P7 串口调试助手</strong></td>
+<td><code>QSerialPort</code>、状态机拆帧、CRC16、hex 视图</td>
+</tr>
+<tr>
+<td>8</td>
+<td>C</td>
+<td>TCP/UDP、心跳、重连、发现</td>
+<td>P8 网络设备客户端</td>
+<td><code>QTcpSocket</code>、<code>QUdpSocket</code>、JSON、退避重连</td>
+</tr>
+<tr>
+<td>9</td>
+<td>C</td>
+<td>实时曲线与渲染性能</td>
+<td>P9 四通道实时曲线</td>
+<td>Qt Graphs / Charts、降采样、批量刷新</td>
+</tr>
+<tr>
+<td>10</td>
+<td>C</td>
+<td>SQLite、日志、导出、OTA</td>
+<td>P10 采集记录 + 固件升级 UI</td>
+<td><code>QtSql</code>、事务、分块传输、CRC</td>
+</tr>
+<tr>
+<td>11</td>
+<td>C</td>
+<td>线程模型、背压、总线协议</td>
+<td>P11 1 kHz 采集管线 + Modbus</td>
+<td><code>QThread</code>、环形缓冲、<code>QModbusClient</code></td>
+</tr>
+<tr>
+<td>12</td>
+<td>D. 综合项目与上板实战</td>
+<td>综合项目（一）</td>
+<td>P12 DeviceConsole 设备接入</td>
+<td>分层架构、插件式协议、模拟器</td>
+</tr>
+<tr>
+<td>13</td>
+<td>D</td>
+<td>综合项目（二）</td>
+<td>P13 DeviceConsole 监控/告警/历史</td>
+<td>模型驱动、测试、CI</td>
+</tr>
+<tr>
+<td>14</td>
+<td>D</td>
+<td>RK3588 bring-up、交叉编译</td>
+<td>P14a 系统/显示/串口/网络 + Qt 6.12.1 aarch64</td>
+<td>镜像烧写、DTS、sysroot、交叉编译</td>
+</tr>
+<tr>
+<td>15</td>
+<td>D</td>
+<td>上板部署、硬件接入</td>
+<td>P14b DeviceConsole 跑在板上</td>
+<td>EGLFS/Wayland、Mali、串口/网口、触摸</td>
+</tr>
+<tr>
+<td>16</td>
+<td>D</td>
+<td>产品化、稳定性验收</td>
+<td>P14c 自启动/看门狗/72h/演示</td>
+<td>systemd、只读 rootfs、性能与许可</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>时间分配建议（以每周 8 小时计）</strong></p>
+<ul>
+<li>2 h 读官方文档 / 书（带着项目问题读，不要从头读到尾）</li>
+<li>1 h 看视频（仅限新概念破冰）</li>
+<li>4 h 写代码</li>
+<li>1 h 写复盘笔记 + 打 git tag</li>
+</ul>
+<hr />
+<h2 id="4-分阶段详细计划">4. 分阶段详细计划</h2>
+<blockquote>
+<p>统一要求：每个项目一个独立目录 <code>projects/0X-xxx</code>，用 CMake 工程；完成后打 tag（如 <code>p1-done</code>）；<code>README.md</code> 写「功能、运行方式、学到什么、遗留问题」。</p>
+</blockquote>
+<h3 id="阶段-a语言与声明式-ui第-13-周">阶段 A：语言与声明式 UI（第 1~3 周）</h3>
+<p>目标：完成从「命令式思维」到「绑定思维」的切换，能独立写出自适应、可复用、带主题的界面。</p>
+<h4 id="第-1-周--p1-绑定实验台">第 1 周 · P1 绑定实验台</h4>
+<blockquote>
+<p>实现指导已就绪：<code>projects/01-bindings/01-binding实现指导.html</code>。按文档一步步手写，不要直接抄完整工程；卡住再展开文档里的参考代码。完成后跑 <code>qmllint</code> 并打 <code>git tag p1-done</code>。</p>
+</blockquote>
+<p><strong>学什么</strong></p>
+<ul>
+<li>QML 文件结构、<code>import</code>、根元素、对象树、<code>id</code></li>
+<li>属性类型、<code>property</code> 自定义属性、<code>property alias</code>、<code>readonly property</code></li>
+<li>绑定（binding）与 <code>Binding</code> 元素、<code>Qt.binding()</code>、绑定被破坏的场景</li>
+<li>信号与信号处理器、<code>Connections</code>、自定义 <code>signal</code></li>
+<li>组件生命周期：<code>Component.onCompleted</code> / <code>onDestruction</code>、<code>Component</code> 与 <code>Loader</code> 的初步认识</li>
+<li>基础元素：<code>Item</code>、<code>Rectangle</code>、<code>Text</code>、<code>Image</code>、<code>MouseArea</code></li>
+</ul>
+<p><strong>做什么</strong></p>
+<ol type="1">
+<li>温度换算器：一个数据源 <code>celsius</code>，华氏只读绑定；反向输入时只更新 <code>celsius</code>（体验“单一数据源 + 派生值”）。</li>
+<li>滑块 → 进度条 → 文本 → 颜色 的联动演示，要求<strong>全程不写 <code>onValueChanged</code> 手动同步</strong>。</li>
+<li>计数器 + 撤销，用 <code>ListModel</code> 记录历史（提前感受模型）。</li>
+<li>一个「绑定破坏」演示页：按钮分别用赋值和状态两种方式改宽度，把差异可视化。</li>
+<li>简单的 <code>Component.onCompleted</code> 打印顺序实验，理解对象创建时机。</li>
+</ol>
+<p><strong>验收</strong></p>
+<ul>
+<li>代码里除用户输入外，没有“为了同步 UI 而写的赋值”。</li>
+<li>能口头解释：为什么 <code>width: parent.width</code> 之后再 <code>width = 100</code> 会永久断开。</li>
+<li><code>qmllint</code> 无警告。</li>
+</ul>
+<p><strong>参考</strong></p>
+<ul>
+<li><a href="https://doc.qt.io/qt-6/qmlfirststeps.html">First Steps with QML</a></li>
+<li><a href="https://doc.qt.io/qt-6/qtqml-syntax-propertybinding.html">Property Binding</a></li>
+<li><a href="https://doc.qt.io/qt-6/qml-codingconventions.html">QML Coding Conventions</a></li>
+<li>本地示例：<code>D:/Qt/Examples/Qt-6.12.1/quick/tutorials</code></li>
+</ul>
+<hr />
+<h4 id="第-2-周--p2-响应式设备仪表盘外壳">第 2 周 · P2 响应式设备仪表盘外壳</h4>
+<p><strong>学什么</strong></p>
+<ul>
+<li><code>anchors</code> 的完整规则（锚定、margin、centerIn、fill）与使用边界</li>
+<li><code>QtQuick.Layouts</code>：<code>RowLayout/ColumnLayout/GridLayout</code>、<code>Layout.fillWidth</code>、<code>Layout.preferredWidth</code>、<code>implicitWidth/Height</code></li>
+<li><code>Window</code>、<code>ApplicationWindow</code>、<code>Screen</code>、高 DPI 与缩放</li>
+<li><code>StackView</code> 基础导航、<code>Drawer</code>、<code>ToolBar</code></li>
+<li><code>Shortcut</code>、<code>Keys</code>、焦点与 <code>FocusScope</code></li>
+<li><code>TextMetrics</code>、字体、<code>FontLoader</code></li>
+</ul>
+<p><strong>做什么</strong></p>
+<p>做一个「设备上位机外壳」：</p>
+<ul>
+<li>左侧导航（宽屏固定展开 / 窄屏变 <code>Drawer</code>）</li>
+<li>顶部状态栏：设备连接指示灯、当前时间、用户/模式</li>
+<li>中间 <code>StackView</code> 内容区 + 页面切换动画</li>
+<li>底部状态提示条（可自动消失）</li>
+<li>窗口从 1280×800 缩到 800×480 不重叠、不裁切</li>
+<li>支持 <code>F1</code> 帮助、<code>Ctrl+1..4</code> 切页</li>
+</ul>
+<p><strong>验收</strong></p>
+<ul>
+<li>三种窗口尺寸截图对比无布局错乱。</li>
+<li>所有尺寸/间距来自统一常量（为下周主题化做准备）。</li>
+<li>能解释 <code>width</code> 与 <code>Layout.preferredWidth</code>、<code>implicitWidth</code> 的区别。</li>
+</ul>
+<p><strong>参考</strong></p>
+<ul>
+<li><a href="https://doc.qt.io/qt-6/qtquick-positioning-anchors.html">Anchors</a></li>
+<li><a href="https://doc.qt.io/qt-6/qtquicklayouts-index.html">Qt Quick Layouts</a></li>
+<li><a href="https://doc.qt.io/qt-6/qml-qtquick-controls-applicationwindow.html">ApplicationWindow</a></li>
+<li>本地示例：<code>quick/responsivelayouts</code>、<code>quick/positioners</code>、<code>quick/layouts</code></li>
+</ul>
+<hr />
+<h4 id="第-3-周--p3-组件库与主题">第 3 周 · P3 组件库与主题</h4>
+<p><strong>学什么</strong></p>
+<ul>
+<li>组件设计：<code>required property</code>、<code>property alias</code>、对外 <code>signal</code>、默认属性</li>
+<li>Qt Quick Controls 定制：<code>background</code>、<code>contentItem</code>、<code>indicator</code>、<code>handle</code></li>
+<li>控件状态：<code>hovered/pressed/checked/enabled</code>，<code>ButtonGroup</code></li>
+<li>主题方案：QML 单例 <code>Theme.qml</code>（<code>pragma Singleton</code>）+ 调色板 + 字号/间距 token</li>
+<li>图标：SVG 资源、字体图标（<code>FontLoader</code> + <code>Text</code>）</li>
+<li>资源嵌入：<code>qt_add_qml_module</code> 的 <code>RESOURCES</code> / <code>.qrc</code></li>
+<li>组件文档：每个组件顶部用 QML 注释写 API</li>
+</ul>
+<p><strong>做什么</strong></p>
+<p>做 8 个组件并配一个展示页（类似简易 Storybook）：</p>
+<p><code>AppButton</code>、<code>IconButton</code>、<code>StatusLed</code>、<code>LabeledField</code>、<code>Card</code>、<code>SectionHeader</code>、<code>ConfirmDialog</code>、<code>Toast</code></p>
+<p>再加：</p>
+<ul>
+<li><code>Theme.qml</code> 单例，支持 <code>dark</code> / <code>light</code> 切换</li>
+<li><code>Theme.qml</code> 中集中管理颜色、圆角、间距、字号</li>
+<li>组件内不允许出现硬编码颜色和魔法数字</li>
+</ul>
+<p><strong>验收</strong></p>
+<ul>
+<li>把主题从深色切到浅色，全部页面正确变色。</li>
+<li>任一组件复制到新工程可直接用（无隐式外部依赖）。</li>
+<li>组件 API 一眼能看懂（<code>required property</code> 明确、信号命名规范）。</li>
+</ul>
+<p><strong>参考</strong></p>
+<ul>
+<li><a href="https://doc.qt.io/qt-6/qtquickcontrols2-customize.html">Customizing Qt Quick Controls</a></li>
+<li><a href="https://doc.qt.io/qt-6/qtquickcontrols2-styles.html">Styles</a></li>
+<li><a href="https://doc.qt.io/qt-6/qt-add-qml-module.html">qt_add_qml_module</a></li>
+<li>本地示例：<code>quickcontrols/</code>、<code>quick/shapes</code></li>
+</ul>
+<hr />
+<h3 id="阶段-b模型视图与-c-集成第-46-周">阶段 B：模型视图与 C++ 集成（第 4~6 周）</h3>
+<p>目标：打通「C++ 数据/能力 → QML 展示/交互」，建立可长期维护的分层结构。这是整套方案的核心阶段。</p>
+<h4 id="第-4-周--p4-设备列表纯-qml-假数据">第 4 周 · P4 设备列表（纯 QML 假数据）</h4>
+<p><strong>学什么</strong></p>
+<ul>
+<li><code>ListView</code> / <code>GridView</code> / <code>TableView</code> 的差异与选择</li>
+<li>delegate 与 <code>required property</code>、<code>index</code>、<code>model</code> 角色访问</li>
+<li><code>ListModel</code>、<code>append/remove/set</code>、<code>ListElement</code></li>
+<li><code>ItemSelectionModel</code>（TableView）、单选/多选</li>
+<li><code>SortFilterProxyModel</code>（QML 侧）做搜索/过滤</li>
+<li>滚动性能：<code>cacheBuffer</code>、<code>reuseItems</code>、delegate 复杂度</li>
+<li>交互：<code>TapHandler</code>、<code>HoverHandler</code>、<code>ContextMenu</code>、<code>Keys</code></li>
+<li>空状态、加载状态、骨架屏</li>
+</ul>
+<p><strong>做什么</strong></p>
+<p>设备列表页：</p>
+<ul>
+<li>1000 条模拟设备（名称、地址、状态、固件版本、最后在线）</li>
+<li>搜索框实时过滤（名称/地址）</li>
+<li>状态筛选（在线/离线/告警）+ 排序（名称/时间）</li>
+<li>右键菜单（连接、断开、查看详情、删除）</li>
+<li>多选批量操作</li>
+<li>空结果与加载中状态</li>
+<li>详情侧栏（<code>SplitView</code> 或 <code>Drawer</code>）</li>
+</ul>
+<p><strong>验收</strong></p>
+<ul>
+<li>1000 条数据滚动稳定 60 fps（Qt Creator QML Profiler 验证）。</li>
+<li>搜索输入无卡顿（给自己定 &lt; 100 ms）。</li>
+<li>记录下「QML 侧过滤 1000 条已经变慢」的实测数据——引出第 5 周。</li>
+</ul>
+<p><strong>参考</strong></p>
+<ul>
+<li><a href="https://doc.qt.io/qt-6/qtquick-modelviewsdata-modelview.html">Models and Views</a></li>
+<li><a href="https://doc.qt.io/qt-6/qml-qtquick-listview.html">ListView</a></li>
+<li><a href="https://doc.qt.io/qt-6/qml-qtquick-tableview.html">TableView</a></li>
+<li>本地示例：<code>quick/models</code>、<code>quick/views</code>、<code>quick/tableview</code></li>
+</ul>
+<hr />
+<h4 id="第-5-周--p5-c-devicemodel--service关键周">第 5 周 · P5 C++ DeviceModel + Service（关键周）</h4>
+<p><strong>学什么</strong></p>
+<ul>
+<li>C++ 类型注册：<code>QML_ELEMENT</code>、<code>QML_NAMED_ELEMENT</code>、<code>QML_SINGLETON</code>、<code>QML_UNCREATABLE</code></li>
+<li><code>Q_PROPERTY</code> + <code>NOTIFY</code>、<code>Q_INVOKABLE</code>、信号到 QML</li>
+<li><code>QAbstractListModel</code>：<code>rowCount</code>、<code>data</code>、<code>roleNames</code>、<code>setData</code>、增删改的通知</li>
+<li>所有权与生命周期：C++ 对象谁创建、谁销毁；<code>QQmlEngine::setObjectOwnership</code></li>
+<li><code>QSortFilterProxyModel</code>：自定义 <code>filterAcceptsRow</code>、<code>lessThan</code></li>
+<li>值类型与 <code>QVariant</code>、<code>Q_ENUM</code> 到 QML 的映射</li>
+<li>为什么不用 <code>setContextProperty</code>；单例与依赖注入的取舍</li>
+<li>QML 侧 <code>Connections</code> 与 C++ 信号</li>
+</ul>
+<p><strong>做什么</strong></p>
+<p>把 P4 的数据层换成 C++：</p>
+<ol type="1">
+<li><code>Device</code> 值类型（<code>Q_GADGET</code> 或 <code>QObject</code>，说清取舍）</li>
+<li><code>DeviceListModel : QAbstractListModel</code>，角色：<code>name/address/state/version/lastSeen</code></li>
+<li><code>DeviceService</code>：模拟数据源（<code>QTimer</code> 随机状态变化），预留 <code>ITransport</code> 接口</li>
+<li><code>AppController</code> 单例：暴露 <code>deviceModel</code>、<code>connectDevice(id)</code>、<code>state</code></li>
+<li><code>DeviceFilterProxyModel</code>：搜索 + 状态筛选 + 排序</li>
+<li>QML 端只保留展示与调用，无任何过滤/排序逻辑</li>
+</ol>
+<p><strong>验收</strong></p>
+<ul>
+<li>10 万条数据，搜索响应 &lt; 50 ms（用 <code>QElapsedTimer</code> 实测）。</li>
+<li>增删改后视图立即正确刷新，无 QML 警告。</li>
+<li>模型单测覆盖：插入、删除、<code>setData</code>、角色名。</li>
+<li>能画清楚对象所有权关系图。</li>
+</ul>
+<p><strong>参考</strong></p>
+<ul>
+<li><a href="https://doc.qt.io/qt-6/qtquick-modelviewsdata-cppmodels.html">C++ Models</a></li>
+<li><a href="https://doc.qt.io/qt-6/qtqml-cppintegration-definetypes.html">Defining QML Types from C++</a></li>
+<li><a href="https://doc.qt.io/qt-6/qtqml-cppintegration-data.html">Data Sharing</a></li>
+<li><a href="https://doc.qt.io/qt-6/qtqml-cppintegration-interactqmlfromcpp.html">Interacting with QML from C++</a></li>
+<li><a href="https://doc.qt.io/qt-6/qtqml-cppintegration-contextproperties.html">Context Properties（读一下为什么慎用）</a></li>
+</ul>
+<hr />
+<h4 id="第-6-周--p6-多页应用骨架">第 6 周 · P6 多页应用骨架</h4>
+<p><strong>学什么</strong></p>
+<ul>
+<li><code>StackView</code>：<code>push/pop/replace</code>、传递参数、返回拦截</li>
+<li><code>QtCore.Settings</code>（Qt 6.5+，比 <code>Qt.labs.settings</code> 更正式）</li>
+<li>国际化：<code>qsTr()</code>、<code>qt_add_translations</code>、动态切换语言</li>
+<li>主题持久化、窗口几何持久化</li>
+<li>日志面板（C++ 日志 → QML）、<code>MessageDialog</code>、<code>FileDialog</code></li>
+<li>应用信息、关于页、快捷键帮助</li>
+<li>关闭确认与“最小化到托盘”（可选）</li>
+</ul>
+<p><strong>做什么</strong></p>
+<p>在 P5 基础上补全应用框架：</p>
+<ul>
+<li>侧边导航 + 4 个页面：设备、监控、日志、设置</li>
+<li>设置页：主题、语言、字号、刷新率、默认串口参数</li>
+<li>中/英切换即时生效（不重启）</li>
+<li>日志页：级别过滤、暂停滚动、清空、导出</li>
+<li>关于页：版本、构建信息、许可声明</li>
+<li>关闭时若有活动连接则确认</li>
+</ul>
+<p><strong>验收</strong></p>
+<ul>
+<li>重启后主题/语言/窗口大小/串口参数全部恢复。</li>
+<li>切换语言无布局溢出（用最长英文/中文各测一遍）。</li>
+<li><code>lupdate/lrelease</code> 流程能跑通。</li>
+</ul>
+<p><strong>参考</strong></p>
+<ul>
+<li><a href="https://doc.qt.io/qt-6/qml-qtquick-controls-stackview.html">StackView</a></li>
+<li><a href="https://doc.qt.io/qt-6/qml-qtcore-settings.html">QtCore Settings</a></li>
+<li><a href="https://doc.qt.io/qt-6/qtlinguist-cmake-qt-add-translations.html">qt_add_translations</a></li>
+<li><a href="https://doc.qt.io/qt-6/qtquick-bestpractices.html">Qt Quick Best Practices</a></li>
+</ul>
+<hr />
+<h3 id="阶段-c通信与真实业务第-711-周">阶段 C：通信与真实业务（第 7~11 周）</h3>
+<p>目标：把「设备上位机」的真实问题逐个打透。<strong>这 5 周的项目可以直接复用进你的工作项目</strong>。</p>
+<h4 id="第-7-周--p7-串口调试助手阶段核心">第 7 周 · P7 串口调试助手（阶段核心）</h4>
+<p><strong>学什么</strong></p>
+<ul>
+<li><code>QSerialPort</code> / <code>QSerialPortInfo</code>：枚举、打开、参数、错误处理</li>
+<li><code>readyRead</code>、读缓冲、写队列、<code>bytesWritten</code></li>
+<li><strong>帧协议设计</strong>：<code>0xAA 0x55 | len(2, LE) | cmd(1) | payload | crc16(2)</code></li>
+<li>拆帧状态机：粘包、半包、噪声、超长帧丢弃</li>
+<li>环形缓冲、数据限流（UI 刷新 30 Hz，而不是每字节刷新）</li>
+<li>HEX/ASCII 视图、时间戳、收发计数、日志落盘</li>
+<li>定时发送、CRC 校验、错误统计</li>
+<li>线程：串口读写在 worker 线程，UI 只收信号</li>
+</ul>
+<p><strong>做什么</strong></p>
+<p>一个能替代 SSCOM/XCOM 的串口工具：</p>
+<ol type="1">
+<li>端口/波特率/数据位/校验/停止位/流控配置，热插拔刷新</li>
+<li>ASCII / HEX 收发切换、自动换行、时间戳、发送回显</li>
+<li>定时发送（可配周期）、多条发送预设</li>
+<li>协议模式：按上面的帧格式解析，表格展示 cmd/payload/CRC 状态</li>
+<li>日志保存（带时间戳）、错误帧计数、清空/暂停</li>
+<li>状态栏：RX/TX 字节数、速率、错误数</li>
+<li>配套写一个<strong>设备模拟器</strong>（Python + pyserial，或 Qt 小程序），随机上报 + 应答</li>
+</ol>
+<p><strong>验收</strong></p>
+<ul>
+<li>用 com0com 虚拟串口，921600 波特率连续跑 30 分钟：无丢帧、UI 不卡、内存平稳。</li>
+<li>人为制造半包/粘包/错误 CRC，解析器能正确恢复。</li>
+<li>拔插 USB 转串口后能重新枚举并打开。</li>
+</ul>
+<p><strong>参考</strong></p>
+<ul>
+<li><a href="https://doc.qt.io/qt-6/qtserialport-index.html">Qt Serial Port</a></li>
+<li>本地示例：<code>D:/Qt/Examples/Qt-6.12.1/serialport/</code></li>
+<li>协议参考：Modbus RTU 帧格式（不必实现协议，只看帧设计）</li>
+</ul>
+<hr />
+<h4 id="第-8-周--p8-网络设备客户端">第 8 周 · P8 网络设备客户端</h4>
+<p><strong>学什么</strong></p>
+<ul>
+<li><code>QTcpSocket</code> 生命周期、<code>QAbstractSocket::SocketState</code></li>
+<li>心跳包、请求-响应匹配（seq id + 超时表）</li>
+<li>指数退避重连、网络切换恢复</li>
+<li><code>QUdpSocket</code> 广播发现（设备上线）</li>
+<li>JSON 协议（<code>QJsonDocument</code>）与二进制协议的选择</li>
+<li>拆包：长度字段 + 缓冲；最大包限制</li>
+<li>连接状态机：<code>Disconnected → Connecting → Handshaking → Online → Reconnecting</code></li>
+<li>可选：Qt SCXML 管理状态；Wireshark 验证</li>
+</ul>
+<p><strong>做什么</strong></p>
+<p>TCP 设备客户端：</p>
+<ol type="1">
+<li>输入 IP/端口连接，或 UDP 广播自动发现局域网设备</li>
+<li>登录/握手、心跳（3 s）、超时（5 s）、断线自动重连（1/2/4/8 s 退避）</li>
+<li>请求-响应：<code>getStatus</code>、<code>setParam</code>、<code>reboot</code>，带超时与错误提示</li>
+<li>设备主动上报 → 更新模型</li>
+<li>网络面板：延迟、丢包/超时计数、当前状态、重连次数</li>
+<li>用 Python asyncio 写模拟服务端：支持随机断线、延迟、错误包</li>
+</ol>
+<p><strong>验收</strong></p>
+<ul>
+<li>服务端重启 / 拔网线 / 休眠唤醒 各 10 次，客户端均能自动恢复。</li>
+<li>请求超时不泄漏（用 <code>QPointer</code>/定时器清理验证）。</li>
+<li>Wireshark 抓包能对上心跳与帧格式。</li>
+</ul>
+<p><strong>参考</strong></p>
+<ul>
+<li><a href="https://doc.qt.io/qt-6/qtnetwork-index.html">Qt Network</a></li>
+<li><a href="https://doc.qt.io/qt-6/qtscxml-index.html">Qt State Machine</a></li>
+<li>本地示例：<code>network/</code>、<code>network/torrent</code>（只看结构，不必全读）</li>
+</ul>
+<hr />
+<h4 id="第-9-周--p9-实时曲线与渲染性能">第 9 周 · P9 实时曲线与渲染性能</h4>
+<p><strong>学什么</strong></p>
+<ul>
+<li>Qt Graphs 2D/3D 与 Qt Charts 的能力/许可差异</li>
+<li>数据管线：采集 → 环形缓冲 → 降采样 → 30 Hz 批量推给图</li>
+<li>为什么<strong>不能</strong>每个采样点触发一次 QML 绑定</li>
+<li>时间窗滚动、暂停/继续、缩放、游标读数、图例</li>
+<li><code>Canvas</code> 自绘 vs 图表模块：什么时候自己画</li>
+<li>性能测量：QML Profiler（绑定/绘制/内存）、帧率、CPU</li>
+<li>导出 CSV</li>
+</ul>
+<p><strong>做什么</strong></p>
+<p>四通道实时曲线面板：</p>
+<ul>
+<li>4 路 100 Hz 模拟信号（正弦 + 噪声 + 突变）</li>
+<li>10 分钟滚动窗口，暂停后可缩放/拖动查看</li>
+<li>十字游标显示各通道数值与时间</li>
+<li>阈值线 + 越限高亮</li>
+<li>导出当前窗口 CSV</li>
+<li>对比实验：逐点 append vs 批量 replace，记录帧率/CPU 差异</li>
+</ul>
+<p><strong>验收</strong></p>
+<ul>
+<li>100 Hz × 4 通道，UI 稳定 ≥ 55 fps，CPU 占用可接受。</li>
+<li>暂停/恢复无内存增长，切换页面图表正确释放。</li>
+<li>附一份「优化前后」性能对比表。</li>
+</ul>
+<p><strong>参考</strong></p>
+<ul>
+<li><a href="https://doc.qt.io/qt-6/qtgraphs-index.html">Qt Graphs</a></li>
+<li><a href="https://doc.qt.io/qt-6/qtcharts-index.html">Qt Charts</a></li>
+<li><a href="https://doc.qt.io/qt-6/qtquick-performance.html">Qt Quick Performance</a></li>
+<li>本地示例：<code>graphs/</code>、<code>charts/</code></li>
+</ul>
+<blockquote>
+<p>许可提醒：Qt Charts 历来是 GPLv3 / 商业双许可；Qt Graphs 的许可条款请以官方页面为准。闭源产品选型前务必确认，别到量产才发现问题。</p>
+</blockquote>
+<hr />
+<h4 id="第-10-周--p10-数据持久化--固件升级-ui">第 10 周 · P10 数据持久化 + 固件升级 UI</h4>
+<p><strong>学什么</strong></p>
+<ul>
+<li><code>QtSql</code> + SQLite：连接、建表、预编译、事务、批量插入</li>
+<li>分页查询、索引、时间范围过滤</li>
+<li>CSV/JSON 导出、大文件写入</li>
+<li>日志轮转（按大小/日期）</li>
+<li>文件分块传输协议、CRC32、断点续传、进度与失败重试</li>
+<li><code>QStandardPaths</code>、路径与权限</li>
+<li><code>QCryptographicHash</code>、固件版本比较</li>
+</ul>
+<p><strong>做什么</strong></p>
+<p>在 P9 基础上：</p>
+<ol type="1">
+<li>采集会话表、采样表、告警表（SQLite）</li>
+<li>历史查询页：时间范围 + 通道 + 分页，图表回放</li>
+<li>导出 CSV，100 万行不阻塞 UI（worker + 进度）</li>
+<li>固件升级页：选择文件 → 校验 → 分块下发 → 进度 → 失败重试 → 结果</li>
+<li>日志轮转与「打开日志目录」</li>
+</ol>
+<p><strong>验收</strong></p>
+<ul>
+<li>100 万行插入 &lt; 10 s（事务 + 预编译）。</li>
+<li>分页查询 &lt; 100 ms。</li>
+<li>升级中途拔线，重连后可续传或安全回滚。</li>
+</ul>
+<p><strong>参考</strong></p>
+<ul>
+<li><a href="https://doc.qt.io/qt-6/qtsql-index.html">Qt SQL</a></li>
+<li>本地示例：<code>sql/</code>、<code>quick/localstorage</code>（了解 QML 本地存储的边界）</li>
+</ul>
+<hr />
+<h4 id="第-11-周--p11-1-khz-采集管线--总线协议选一">第 11 周 · P11 1 kHz 采集管线 + 总线协议（选一）</h4>
+<p><strong>学什么</strong></p>
+<ul>
+<li><code>QThread</code> 两种用法：子类 vs <code>moveToThread</code>（推荐后者）</li>
+<li>工作线程 → 主线程的数据通道：队列信号、环形缓冲、批量投递</li>
+<li>背压策略：丢弃最旧 / 合并 / 降采样</li>
+<li>线程退出与资源释放（<code>quit/wait</code>、<code>deleteLater</code>）</li>
+<li>性能定位：锁、拷贝、分配、日志</li>
+<li>可选总线：Modbus RTU/TCP（<code>QModbusClient</code>）、CAN（<code>QtSerialBus</code>）、USB HID（hidapi 封装）</li>
+</ul>
+<p><strong>做什么</strong></p>
+<ol type="1">
+<li>模拟 8 通道 1 kHz 采集，worker 线程生成/解析，主线程 30 Hz 更新 UI</li>
+<li>环形缓冲 + 统计（生产/消费速率、丢弃数）</li>
+<li>压测：故意让 UI 卡 200 ms，验证不丢关键数据、内存不爆</li>
+<li>任选其一：
+<ul>
+<li>Modbus：读 10 个保持寄存器，周期 100 ms，异常码处理</li>
+<li>CAN：用 <code>QCanBus</code> + <code>virtualcan</code> 插件收发</li>
+<li>USB HID：hidapi 读报文，封装为 <code>ITransport</code>（三种 USB 形态见 6.7）</li>
+</ul></li>
+</ol>
+<p><strong>验收</strong></p>
+<ul>
+<li>1 kHz 连续 1 小时：UI 60 fps、内存曲线平稳、线程干净退出。</li>
+<li>能说清「为什么模型更新必须回主线程」「背压丢哪一类数据」。</li>
+</ul>
+<p><strong>参考</strong></p>
+<ul>
+<li><a href="https://doc.qt.io/qt-6/qthread.html">QThread</a></li>
+<li><a href="https://doc.qt.io/qt-6/qtserialbus-index.html">Qt SerialBus</a></li>
+<li><a href="https://doc.qt.io/qt-6/qmodbusclient.html">QModbusClient</a></li>
+<li>本地示例：<code>serialbus/</code>、<code>corelib/threads</code></li>
+</ul>
+<hr />
+<h3 id="阶段-d综合项目与-rk3588-上板实战第-1216-周">阶段 D：综合项目与 RK3588 上板实战（第 12~16 周）</h3>
+<blockquote>
+<p>这一阶段的目标不是「在板子上跑个 demo」，而是把前 11 周的能力收束成一台<strong>能上电自启、断网自恢复、连续跑 72 小时</strong>的设备监控终端。桌面端和板端共用同一套 QML/C++ 代码，只换平台插件和部署方式。</p>
+</blockquote>
+<h4 id="第-1213-周--p12p13-综合项目-deviceconsole桌面完成">第 12~13 周 · P12/P13 综合项目 DeviceConsole（桌面完成）</h4>
+<p>见第 5 章架构。要求：</p>
+<ul>
+<li>QML 层零协议、零线程、零数据库代码</li>
+<li>C++ 分层清晰，<code>ITransport</code> 可替换（串口/TCP/UDP/模拟器）</li>
+<li>协议以插件/策略方式接入，新增一种设备不改 UI</li>
+<li>有设备模拟器，可无硬件演示</li>
+<li>有测试：模型单测 + 关键 QML 用例</li>
+<li>有 CI（GitHub Actions / Jenkins 均可）：构建 + 测试 + qmllint</li>
+<li><strong>分辨率自适应</strong>：至少在 1280×800 和 1200×1920（竖屏）两种尺寸下不重叠</li>
+</ul>
+<p><strong>两个里程碑</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>里程碑</th>
+<th>内容</th>
+<th>验收</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1（第 12 周末）</td>
+<td>设备发现、连接、参数读写、状态展示</td>
+<td>串口 + TCP 各接一台模拟设备，稳定 2 小时</td>
+</tr>
+<tr>
+<td>M2（第 13 周末）</td>
+<td>实时监控、告警、历史、日志、OTA、设置</td>
+<td>全流程演示脚本可复现；异常场景有提示</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h4 id="第-14-周--p14a-rk3588-bring-up-与交叉编译">第 14 周 · P14a RK3588 bring-up 与交叉编译</h4>
+<p><strong>本周目标</strong>：板子能启动、屏幕能亮、串口能登录，桌面上写的 QML 能全屏显示在板子上。</p>
+<p><strong>先确认（很重要）</strong></p>
+<ul>
+<li>你的板型是文档中的哪一种：<code>RD-RK3588</code>、<code>DR4-RK3588</code>、<code>RD-BOX-RK3588</code> 还是 <code>RP-RK3588s</code>？不同板型的接口、DTS、烧写方式不同。<strong>本项目已确认是 <code>RD-RK3588</code></strong>，对应 <code>BoardConfig-rd-rk3588-*.mk</code>（或多 dtb 版 <code>BoardConfig-multi-dtb-rd-rk3588-*.mk</code>）与 <code>kernel/arch/arm64/boot/dts/rockchip/rd-rk3588.dts</code>。</li>
+<li>屏幕：MIPI DSI（文档示例为 8 寸 1200×1920、10 寸 1200×1920 等）、eDP（13.3/15.6 1920×1080）还是 HDMI？触摸是电容还是电阻？</li>
+<li>厂商资料包是否齐全：SDK 源码、Debian/Ubuntu 根文件系统、<code>DriverAssitant_v5.1.1</code>、<code>RKDevTool_Release_v2.92</code>（版本必须匹配，PDF 第 7 章明确要求）。</li>
+</ul>
+<p><strong>学什么</strong></p>
+<ul>
+<li>厂商 Linux SDK 结构：<code>build.sh init</code> 选择 <code>BoardConfig-*-debian.mk</code> / <code>-ubuntu.mk</code> / <code>-buildroot.mk</code>，<code>./build.sh</code> 全量编译，<code>rockdev/update-*.img</code> 整包</li>
+<li>烧写链路：Type-C OTG + 升级键 + Loader 模式；<code>MiniLoaderAll.bin</code>、<code>parameter.txt</code>、<code>boot.img</code>、<code>uboot.img</code> 的作用</li>
+<li>屏幕配置：修改 <code>kernel/arch/arm64/boot/dts/rockchip/rd-rk3588.dts</code>，只保留一个 <code>#include "rp-lcd-...dtsi"</code>；HDMI 则通常免配置</li>
+<li>aarch64 交叉编译：工具链、sysroot、Qt 6.12.1 <code>configure</code>、<code>qt-cmake</code>/toolchain 文件</li>
+<li>渲染后端：RK3588 的 Mali-G610 + 厂商 <code>libmali</code>；EGLFS（GBM/KMS）与 Wayland 的取舍</li>
+<li>调试：<code>QSG_INFO=1</code>、<code>QT_LOGGING_RULES</code>、<code>strace</code>、<code>gdbserver</code></li>
+</ul>
+<p><strong>做什么</strong></p>
+<ol type="1">
+<li>备份原厂镜像和分区表；记录板型、屏幕型号/分辨率/触摸类型、调试串口波特率</li>
+<li>用厂商工具烧写 Debian 或 Ubuntu（优先较新的 rootfs；如果只有 Ubuntu 18.04，先确认 glibc 版本）。注意 PDF 6.3 的硬性命名：Debian 放 <code>debian/linaro-rootfs.img</code>、Ubuntu 放 <code>ubuntu/ubuntu-rootfs.img</code></li>
+<li><strong>按 PDF 第 6 章要求，先用 <code>./build.sh</code> 全量编一次 buildroot</strong>（避免后续缺工具链依赖），再切到 Debian/Ubuntu 配置</li>
+<li>调试串口登录；配置网络（DHCP 或静态 IP）、SSH、NTP；能 <code>scp/rsync</code> 传文件</li>
+<li>按 PDF 6.2 点亮屏幕（改 DTS → <code>./build.sh kernel</code> → 烧 <code>boot.img</code>），或直接接 HDMI</li>
+<li>用 <code>glmark2-es2</code> / <code>es2_info</code>（镜像自带的话）验证 GPU；记录 <code>QSG_INFO=1</code> 输出</li>
+<li>准备 sysroot：从板子 rootfs 或厂商 rootfs 提取，保证 glibc/ABI 一致</li>
+<li>交叉编译 Qt 6.12.1（至少 qtbase、qtdeclarative、qtquickcontrols2、qtserialport、qtserialbus、qtcharts 或 qtgraphs、qtsvg、qtvirtualkeyboard），安装到 sysroot 的 <code>/opt/qt6</code></li>
+<li>用 <code>qt-cmake</code> 编译一个 <code>HelloRK3588</code> QML，<code>rsync</code> 到板子，<code>-platform eglfs</code> 全屏运行</li>
+<li>写 <code>docs/rk3588-bringup.md</code>：镜像版本、分区、屏幕参数、环境变量、踩坑记录</li>
+</ol>
+<p><strong>验收</strong></p>
+<ul>
+<li>板子冷启动进入系统，SSH 可登录，网络通</li>
+<li><code>HelloRK3588</code> 全屏显示，触摸可用；<code>QSG_INFO=1</code> 能看到 GPU/EGL 后端</li>
+<li>记录：分辨率、刷新率、冷启动时间、CPU/GPU 温度、可用内存</li>
+<li>断电重启 3 次仍能进系统</li>
+</ul>
+<p><strong>风险与备选（务必提前想好）</strong></p>
+<ul>
+<li><strong>glibc 太旧</strong>：Qt 6.12.1 对 glibc 有最低要求。若厂商只有 Ubuntu 18.04 且无法升级，优先换 Debian 12 / Ubuntu 22.04 rootfs，或改用与 rootfs 匹配的 Qt 6.8 LTS，或自建 Buildroot/Yocto。不要硬把新 Qt 塞进老 rootfs。</li>
+<li><strong>交叉编译 Qt 时间超预期</strong>：允许「先用板载/apt 的 Qt 6.x 跑通 UI，再补 6.12.1」；但最终交付文档要写清板端 Qt 版本。</li>
+<li><strong>libmali 只支持 Wayland</strong>：直接用 Weston + <code>QT_QPA_PLATFORM=wayland</code>，不要死磕 EGLFS。</li>
+<li><strong>屏幕点不亮</strong>：先确认 DTS 只选中了一个 panel、分辨率/时序与实物一致，再查供电和背光。</li>
+</ul>
+<p><strong>参考</strong></p>
+<ul>
+<li>本地 PDF：第 3 章（SDK 环境）、第 5 章（源码获取）、第 6 章（源码编译/屏幕/文件系统）、第 7 章（烧写）、第 12 章（源码路径）</li>
+<li><a href="https://doc.qt.io/qt-6/embedded-linux.html">Qt for Embedded Linux</a></li>
+<li><a href="https://doc.qt.io/qt-6/configure-linux-device.html">Configure a Linux Device</a></li>
+<li><a href="https://doc.qt.io/qt-6/linux-deployment.html">Qt Deployment</a></li>
+<li><a href="https://github.com/rockchip-linux">Rockchip open source</a>、<a href="https://docs.radxa.com/en/rock5/rock5b">Radxa Rock 5B 文档</a>（通用参考，板级细节以厂商资料为准）</li>
+</ul>
+<hr />
+<h4 id="第-15-周--p14b-部署联调与硬件接入">第 15 周 · P14b 部署联调与硬件接入</h4>
+<p><strong>本周目标</strong>：DeviceConsole 在板子上真正接上设备，触摸、串口、网口、曲线、告警都可用。</p>
+<p><strong>学什么</strong></p>
+<ul>
+<li>部署布局：<code>/opt/deviceconsole/{bin,lib,qml,plugins}</code> + <code>qt.conf</code> + <code>LD_LIBRARY_PATH</code></li>
+<li>平台插件切换：<code>eglfs</code> / <code>wayland</code> / <code>linuxfb</code> / <code>QT_QUICK_BACKEND=software</code></li>
+<li>触摸：<code>libinput</code>（Wayland/EGLFS）、<code>tslib</code>（电阻屏）、旋转与坐标映射</li>
+<li>串口/RS485：<code>/dev/ttyS*</code>、<code>/dev/ttyUSB*</code>、<code>dialout</code> 权限、udev 固定设备名、RS485 方向控制</li>
+<li>网口：静态 IP、TCP/UDP、断线重连、NTP 对时</li>
+<li>系统指标：<code>/sys/class/thermal/thermal_zone*/temp</code>、<code>/proc/stat</code>、<code>/proc/meminfo</code>、<code>QStorageInfo</code></li>
+<li>屏幕亮度：<code>/sys/class/backlight/*/brightness</code>；GPIO：<code>libgpiod</code>（可选）</li>
+<li>systemd：<code>Restart=always</code>、<code>After=network.target</code>、启动依赖</li>
+</ul>
+<p><strong>做什么</strong></p>
+<ol type="1">
+<li>把 DeviceConsole 交叉编译、部署到板子，<code>-platform eglfs</code> 或 Wayland 全屏启动</li>
+<li>接设备（没有硬件就用模拟器 + USB-RS485/USB-TTL）：
+<ul>
+<li>RS485/Modbus RTU 接 MCU 或温湿度/继电器模块</li>
+<li>网口 TCP/UDP 接 PC 模拟器</li>
+<li>本地 CPU/GPU 温度、负载、磁盘作为附加数据源</li>
+</ul></li>
+<li>按实际屏幕适配：1200×1920 竖屏或 1920×1080 横屏；字号、间距、触摸热区、软键盘</li>
+<li>设置页接入真实串口参数、网络参数、亮度、主题、语言</li>
+<li>配置 systemd 服务和看门狗；测试拔串口、拔网线、<code>systemctl restart</code></li>
+<li>记录板端帧率、CPU/GPU 温度、内存、启动时间</li>
+</ol>
+<p><strong>验收</strong></p>
+<ul>
+<li>上电 → 全屏 UI → 自动连接 → 曲线/告警/历史/设置全流程可用</li>
+<li>触摸准确；UI 稳定 ≥ 30 fps（目标 60）</li>
+<li>拔插串口、断网、重启服务后自动恢复</li>
+<li>连续运行 24 小时无崩溃、无内存增长</li>
+</ul>
+<p><strong>参考</strong></p>
+<ul>
+<li>本地 PDF：第 12 章（源码路径）、第 14 章（OTG 模式切换、摄像头预览）</li>
+<li><a href="https://doc.qt.io/qt-6/embedded-linux.html">Qt for Embedded Linux</a></li>
+<li><a href="https://doc.qt.io/qt-6/qtvirtualkeyboard-index.html">Qt Virtual Keyboard</a></li>
+<li>libgpiod / SocketCAN / Modbus 官方文档</li>
+</ul>
+<blockquote>
+<p>可选加分：用 PDF 14.1 的 GStreamer 命令接 AHD 摄像头，在 QML 里做一路视频预览（<code>VideoOutput</code> + QtMultimedia，或自定义 <code>QQuickFramebufferObject</code>）。这不影响主线，做不出来可以砍。</p>
+</blockquote>
+<hr />
+<h4 id="第-16-周--p14c-产品化与验收">第 16 周 · P14c 产品化与验收</h4>
+<p><strong>本周目标</strong>：从「能跑」变成「能交付」：断电自恢复、只读系统、看门狗、部署手册、演示视频。</p>
+<p><strong>学什么</strong></p>
+<ul>
+<li>只读 rootfs + 可写数据分区（<code>/var/lib/deviceconsole</code> 存 SQLite/日志/配置）</li>
+<li>看门狗：<code>/dev/watchdog</code>、systemd <code>RuntimeWatchdogSec</code>、应用心跳</li>
+<li>启动优化：<code>qmlcachegen</code>、首屏延迟加载、裁剪 systemd 依赖、并行启动</li>
+<li>OTA：厂商整包升级（RKDevTool/SD 卡）与应用级升级的边界；A/B 分区思路</li>
+<li>许可合规：Qt LGPL 动态链接、libmali/厂商 SDK/字体许可</li>
+<li>交付物：部署手册、接线图、验收清单、演示脚本和视频</li>
+</ul>
+<p><strong>做什么</strong></p>
+<ol type="1">
+<li>数据分区与日志轮转；rootfs 只读（或 overlayfs），断电不损坏数据库</li>
+<li>看门狗 + 断电重启 20 次；异常进程自动拉起</li>
+<li>冷启动计时并优化（目标 &lt; 10 s，按实测写报告）</li>
+<li>打 release 包：二进制 + Qt 库 + QML + 字体 + 插件 + <code>qt.conf</code> + systemd unit</li>
+<li>写《RK3588 部署手册》：烧写、依赖、环境变量、平台插件、故障排查、恢复出厂</li>
+<li>录 3~5 分钟演示：上电自启、设备接入、实时曲线、告警、历史、设置、断电恢复</li>
+<li>列许可清单，确认动态链接与可替换性</li>
+</ol>
+<p><strong>验收</strong></p>
+<ul>
+<li>断电重启后自动进入应用并恢复连接</li>
+<li>72 小时拷机：无崩溃、无内存增长、温度正常（建议 &lt; 80℃）</li>
+<li>演示视频 + 部署手册 + 验收清单齐全</li>
+<li>能解释每个环境变量/平台插件/系统服务的作用，而不是「照着抄能跑」</li>
+</ul>
+<p><strong>参考</strong></p>
+<ul>
+<li>本地 PDF：第 7~9 章（烧写 uboot/内核）、第 13 章（SD 卡升级）</li>
+<li><a href="https://doc.qt.io/qt-6/linux-deployment.html">Qt Deployment</a></li>
+<li>systemd <code>watchdog</code> / <code>systemd.service</code> 手册</li>
+</ul>
+<hr />
+<h2 id="5-综合项目deviceconsole-架构蓝图">5. 综合项目：DeviceConsole 架构蓝图</h2>
+<h3 id="51-分层">5.1 分层</h3>
+<pre class="text"><code>┌──────────────────────────── QML（View）────────────────────────────┐
+│  Pages / Components / Theme / i18n                                 │
+│  只做：展示、动画、输入、导航。禁止：协议、线程、SQL、CRC           │
+└───────────────▲──────────────────────────────────┬─────────────────┘
+                │ 属性绑定（状态）                  │ Q_INVOKABLE（命令）
+┌───────────────┴──────────────────────────────────▼─────────────────┐
+│ ViewModel（QObject）                                                │
+│  DeviceListModel / ConnectionVM / MonitorVM / HistoryVM             │
+│  职责：把领域状态翻译成 UI 状态；参数校验；错误文案                 │
+└───────────────▲──────────────────────────────────┬─────────────────┘
+                │ 信号                              │ 调用
+┌───────────────┴──────────────────────────────────▼─────────────────┐
+│ Domain / Service                                                    │
+│  DeviceManager / Session / ProtocolCodec / AlarmService / OtaService│
+│  职责：业务规则、协议编解码、状态机、重试策略                       │
+└───────────────▲──────────────────────────────────┬─────────────────┘
+                │ 数据/事件                         │ 发送
+┌───────────────┴──────────────────────────────────▼─────────────────┐
+│ Transport（抽象接口 ITransport）                                    │
+│  SerialTransport / TcpTransport / UdpTransport / ModbusTransport    │
+│  / MockTransport                                                    │
+│  职责：字节流收发、连接管理。不含业务语义                           │
+└─────────────────────────────────────────────────────────────────────┘</code></pre>
+<p><strong>边界规则（贴在显示器上）</strong></p>
+<ol type="1">
+<li>QML 不 <code>import</code> 任何通信/数据库模块。</li>
+<li>Transport 不认识「设备」，只认识字节和连接状态。</li>
+<li>Domain 不依赖 QML，可被纯 C++ 测试。</li>
+<li>ViewModel 是唯一对 QML 暴露的层，模型驱动而非“查询式拉取”。</li>
+<li>单例只允许 <code>AppController</code>、<code>Settings</code>、<code>Logger</code> 这类应用级对象。</li>
+</ol>
+<h3 id="52-目录结构">5.2 目录结构</h3>
+<pre class="text"><code>qml_learning/
+├── CMakeLists.txt
+├── README.md
+├── docs/                      # 每周笔记、架构决策记录（ADR）
+├── projects/                  # P1~P13 练习工程 + P14 上板产物（独立可运行）
+│   ├── 01-bindings/
+│   ├── 02-shell/
+│   ├── ...
+│   ├── 13-device-console/
+│   └── 14-rk3588/             # HelloRK3588、toolchain 文件、部署脚本、systemd unit
+├── src/                       # 综合项目源码
+│   ├── main.cpp
+│   ├── app/                   # AppController、启动、日志
+│   ├── domain/                # Device、Protocol、Alarm、Ota
+│   ├── transport/             # ITransport 及各实现
+│   ├── viewmodels/            # DeviceListModel、ConnectionVM...
+│   └── platform/              # 串口枚举、路径、系统信息
+├── qml/
+│   ├── Main.qml
+│   ├── pages/
+│   ├── components/
+│   ├── dialogs/
+│   └── theme/Theme.qml        # pragma Singleton
+├── tests/
+│   ├── tst_devicemodel.cpp
+│   └── qml/tst_main.qml
+└── tools/
+    └── device_simulator/      # Python / Qt 模拟设备</code></pre>
+<blockquote>
+<p>每个练习项目目录里都有一份 <code>&lt;序号&gt;-&lt;英文短名&gt;实现指导.html</code>（如 <code>projects/01-bindings/01-binding实现指导.html</code>）：写明步骤、知识点、检查点与验收标准，代码自己手写，卡住再展开里面的参考实现。</p>
+</blockquote>
+<h3 id="53-工程骨架参考骨架建议自己敲一遍">5.3 工程骨架（参考骨架，建议自己敲一遍）</h3>
+<p><code>CMakeLists.txt</code>：</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode cmake"><code class="sourceCode cmake"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">cmake_minimum_required</span>(<span class="ot">VERSION</span> <span class="dt">3.21</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">project</span>(DeviceConsole <span class="ot">VERSION</span> <span class="dt">0.1</span> <span class="ot">LANGUAGES</span> <span class="ot">CXX</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="kw">set</span>(<span class="dv">CMAKE_CXX_STANDARD</span> 20)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="kw">set</span>(<span class="dv">CMAKE_CXX_STANDARD_REQUIRED</span> <span class="ot">ON</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 写 6.8 是为了兼容板端可能只有 6.8 的情况；本机 6.12.1 满足该要求。</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="kw">find_package</span>(Qt6 <span class="dt">6.8</span> <span class="ot">REQUIRED</span> <span class="ot">COMPONENTS</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    Quick QuickControls2 SerialPort Network Sql Test)</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="fu">qt_standard_project_setup</span>(REQUIRES <span class="dt">6.8</span>)</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="fu">qt_add_executable</span>(DeviceConsole src/main.cpp)</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="fu">qt_add_qml_module</span>(DeviceConsole</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    URI DeviceConsole</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    VERSION <span class="dt">1.0</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    QML_FILES</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>        qml/Main.qml</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    SOURCES</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>        src/app/AppController.h</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>        src/app/AppController.cpp</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>        src/viewmodels/DeviceListModel.h</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>        src/viewmodels/DeviceListModel.cpp</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 图片、字体、图标等非 QML 资源放这里（也可以继续用 .qrc）</span></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>    <span class="co"># RESOURCES assets/icons/home.svg</span></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a><span class="kw">target_link_libraries</span>(<span class="bn">DeviceConsole</span> <span class="ot">PRIVATE</span></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>    <span class="bn">Qt6::Quick</span> <span class="bn">Qt6::QuickControls2</span> <span class="bn">Qt6::SerialPort</span> <span class="bn">Qt6::Network</span> <span class="bn">Qt6::Sql</span>)</span></code></pre></div>
+<blockquote>
+<p>说明：<code>qt_add_qml_module</code> 会把 <code>QML_FILES</code> 里的<strong>文件名注册为 QML 类型</strong>（放在子目录只影响资源路径，不影响类型名），并自动生成 <code>qmldir</code>、<code>*.qmltypes</code>；这正是 <code>loadFromModule("DeviceConsole", "Main")</code> 能工作的原因。上面的骨架已在本机 Qt 6.12.1 上实际编译通过。</p>
+</blockquote>
+<p><code>src/main.cpp</code>：</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;QGuiApplication&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;QQmlApplicationEngine&gt;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">int</span> argc<span class="op">,</span> <span class="dt">char</span> <span class="op">*</span>argv<span class="op">[])</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="ex">QGuiApplication</span> app<span class="op">(</span>argc<span class="op">,</span> argv<span class="op">);</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="ex">QGuiApplication::setOrganizationName</span><span class="op">(</span><span class="st">&quot;YourCompany&quot;</span><span class="op">);</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="ex">QGuiApplication::setApplicationName</span><span class="op">(</span><span class="st">&quot;DeviceConsole&quot;</span><span class="op">);</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    <span class="ex">QQmlApplicationEngine</span> engine<span class="op">;</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="ex">QObject::connect</span><span class="op">(&amp;</span>engine<span class="op">,</span> <span class="op">&amp;</span><span class="ex">QQmlApplicationEngine::objectCreationFailed</span><span class="op">,</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>                     <span class="op">&amp;</span>app<span class="op">,</span> <span class="op">[]</span> <span class="op">{</span> <span class="ex">QCoreApplication::exit</span><span class="op">(-</span><span class="dv">1</span><span class="op">);</span> <span class="op">},</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>                     <span class="ex">Qt::QueuedConnection</span><span class="op">);</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    engine<span class="op">.</span>loadFromModule<span class="op">(</span><span class="st">&quot;DeviceConsole&quot;</span><span class="op">,</span> <span class="st">&quot;Main&quot;</span><span class="op">);</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> app<span class="op">.</span>exec<span class="op">();</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>C++ 单例 + 属性（Qt 6 写法）：</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;QObject&gt;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;QtQml/qqmlregistration.h&gt;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> AppController <span class="op">:</span> <span class="kw">public</span> <span class="ex">QObject</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="ex">Q_OBJECT</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="ex">QML_ELEMENT</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="ex">QML_SINGLETON</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="ex">Q_PROPERTY</span><span class="op">(</span>State state READ state NOTIFY stateChanged<span class="op">)</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    <span class="kw">enum</span> State <span class="op">{</span> Disconnected<span class="op">,</span> Connecting<span class="op">,</span> Online <span class="op">};</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    <span class="ex">Q_ENUM</span><span class="op">(</span>State<span class="op">)</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    State state<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">m_state</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    <span class="ex">Q_INVOKABLE</span> <span class="dt">void</span> connectToDevice<span class="op">(</span><span class="at">const</span> <span class="ex">QString</span> <span class="op">&amp;</span>address<span class="op">)</span> <span class="op">{</span> <span class="co">/* 调用 Service */</span> <span class="op">}</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a><span class="ex">signals</span><span class="op">:</span></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> stateChanged<span class="op">();</span></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>    State <span class="va">m_state</span> <span class="op">=</span> Disconnected<span class="op">;</span></span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p>QML 里：</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode qml"><code class="sourceCode qml"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span><span class="im"> DeviceConsole</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="ot">Text</span> {</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">text</span><span class="op">:</span> <span class="ex">AppController</span><span class="op">.</span><span class="at">state</span> <span class="op">===</span> <span class="ex">AppController</span><span class="op">.</span><span class="at">Online</span> <span class="op">?</span> <span class="fu">qsTr</span>(<span class="st">&quot;在线&quot;</span>) <span class="op">:</span> <span class="fu">qsTr</span>(<span class="st">&quot;离线&quot;</span>)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<h3 id="54-协议与模拟器建议">5.4 协议与模拟器建议</h3>
+<ul>
+<li>统一帧：<code>magic(2) | version(1) | cmd(1) | seq(2) | len(2) | payload | crc16(2)</code></li>
+<li>上行：设备主动上报（状态、采样、告警）</li>
+<li>下行：请求-响应（读参数、写参数、升级、重启）</li>
+<li>每条请求带 <code>seq</code>，超时重发不超过 3 次</li>
+<li>模拟器支持：正常上报、随机断线、错误 CRC、延迟、慢响应、半包发送</li>
+<li>模拟器与真实设备共用同一份协议文档；协议变更先改文档</li>
+</ul>
+<hr />
+<h2 id="6-嵌入式落地专题">6. 嵌入式落地专题</h2>
+<h3 id="61-平台与渲染后端">6.1 平台与渲染后端</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>平台插件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>有 GPU、无桌面</td>
+<td><code>eglfs</code></td>
+<td>最常见，直接 KMS/EGL。RK3588（Mali-G610）需厂商 <code>libmali</code> 支持</td>
+</tr>
+<tr>
+<td>Wayland 合成器</td>
+<td><code>wayland</code></td>
+<td>多窗口/多应用</td>
+</tr>
+<tr>
+<td>无 GPU</td>
+<td><code>linuxfb</code> / <code>eglfs</code> + <code>QT_QUICK_BACKEND=software</code></td>
+<td>软件渲染，注意帧率</td>
+</tr>
+<tr>
+<td>Windows 上位机</td>
+<td><code>windows</code></td>
+<td>开发调试主力</td>
+</tr>
+</tbody>
+</table></div>
+<p>环境变量速查：</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">QT_QPA_PLATFORM</span><span class="op">=</span>eglfs          <span class="co"># 或 wayland / linuxfb</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">QT_QPA_EGLFS_KMS_CONFIG</span><span class="op">=</span>/etc/qt/kms.json</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">QT_QUICK_BACKEND</span><span class="op">=</span>software      <span class="co"># 无 GPU 时</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">QSG_INFO</span><span class="op">=</span>1                     <span class="co"># 打印渲染后端信息</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">QSG_RENDER_LOOP</span><span class="op">=</span>basic          <span class="co"># 渲染异常时排查（默认 threaded）</span></span></code></pre></div>
+<h3 id="62-交叉编译两条路">6.2 交叉编译两条路</h3>
+<ol type="1">
+<li><strong>Boot to Qt / Qt for Device Creation</strong>：官方预构建镜像 + 工具链，最快出效果，商业授权。官方镜像对 RK3588 支持有限，多半要自己做板级适配。</li>
+<li><strong>自建</strong>：Yocto（<code>meta-qt6</code>）或 buildroot，产出 SDK 后用 CMake toolchain file 构建。适合量产、可控。</li>
+<li><strong>厂商 SDK + 自己编 Qt</strong>（本项目走这条）：直接用厂商 Debian/Ubuntu rootfs，从同一份 rootfs 抽 sysroot，交叉编译 Qt 6.12.1 装进 <code>/opt/qt6</code>。风险最低、可控性最高，代价是要自己解决依赖和编译时间。</li>
+</ol>
+<p>不管哪条路，注意：</p>
+<ul>
+<li>目标板与主机的 Qt 版本、编译器 ABI 必须一致</li>
+<li>QML 模块需要随程序部署（<code>qt_add_qml_module</code> 会处理大部分）</li>
+<li>中文字体必须打包，否则现场全是方块</li>
+<li>触摸板要设置 <code>QT_QPA_EGLFS_PHYSICAL_WIDTH/HEIGHT</code> 或 <code>QT_SCALE_FACTOR</code></li>
+</ul>
+<h3 id="63-rk3588-具体路径本项目采用">6.3 RK3588 具体路径（本项目采用）</h3>
+<blockquote>
+<p>依据 <code>reference/RK3588-Linux使用指导文档.pdf</code> + 实际板型。板型不同，DTS、屏幕、烧写细节不同，通用步骤一致。</p>
+</blockquote>
+<p><strong>第一步：确认板型与屏幕</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>你要确认的</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>板型（RD / DR4 / RD-BOX / RP-RK3588s）</td>
+<td>决定 <code>BoardConfig-*.mk</code>、DTS、接口布局</td>
+</tr>
+<tr>
+<td>屏幕接口（MIPI DSI / eDP / HDMI）与分辨率</td>
+<td>决定 <code>rp-lcd-*.dtsi</code> 包含哪一个；PDF 示例有 8 寸/10 寸 1200×1920 竖屏、13.3/15.6 1920×1080</td>
+</tr>
+<tr>
+<td>触摸类型（电容 I2C / USB / 电阻）</td>
+<td>决定 <code>libinput</code> 还是 <code>tslib</code></td>
+</tr>
+<tr>
+<td>调试串口波特率（通常 1500000 或 115200）</td>
+<td>板子起不来时唯一的救命通道</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>第二步：编译并烧写系统镜像（PDF 第 3、5、6、7 章）</strong></p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 在 Ubuntu 主机（不是 Windows）上</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./build.sh</span> init                       <span class="co"># 选择 BoardConfig-*-debian.mk / -ubuntu.mk</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co"># 配屏：编辑 kernel/arch/arm64/boot/dts/rockchip/rd-rk3588.dts，只保留一个 #include &quot;rp-lcd-....dtsi&quot;</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="ex">./build.sh</span>                            <span class="co"># 全量编译，产物在 rockdev/</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Windows 端用 DriverAssitant + RKDevTool 加载 update-*.img 整包烧写</span></span></code></pre></div>
+<ul>
+<li>烧写前先<strong>备份原厂镜像和分区表</strong>，记下 <code>parameter.txt</code> 分区布局</li>
+<li>只改内核后可以只烧 <code>boot.img</code>，不必全量</li>
+<li>烧写工具版本必须与文档要求匹配（PDF 7.1/7.2 明确写了版本号）</li>
+</ul>
+<p><strong>第三步：抽 sysroot + 交叉编译 Qt 6.12.1</strong></p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1) 用板子自己的 rootfs 做 sysroot（保证 glibc 一致）</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-a</span> root@<span class="op">&lt;</span>board<span class="op">&gt;</span>:/usr/include ./sysroot/usr/</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-a</span> root@<span class="op">&lt;</span>board<span class="op">&gt;</span>:/usr/lib     ./sysroot/usr/</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-a</span> root@<span class="op">&lt;</span>board<span class="op">&gt;</span>:/lib         ./sysroot/lib</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="co"># 2) 写 toolchain file（aarch64-linux-gnu-g++ 或厂商 SDK 自带工具链）</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="co">#    CMAKE_SYSROOT=./sysroot</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="co">#    CMAKE_FIND_ROOT_PATH_MODE_PROGRAM=NEVER / LIBRARY=ONLY / INCLUDE=ONLY</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="co"># 3) 配置并编译（砍掉不需要的模块，否则要编很久）</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="ex">../qt-everywhere-src-6.12.1/configure</span> <span class="dt">\</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">-release</span> <span class="at">-opensource</span> <span class="at">-confirm-license</span> <span class="dt">\</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">-prefix</span> /opt/qt6 <span class="at">-sysroot</span> ./sysroot <span class="dt">\</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">-xplatform</span> linux-aarch64-gnu-g++ <span class="dt">\</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">-opengl</span> es2 <span class="at">-eglfs</span> <span class="at">-no-xcb</span> <span class="at">-no-openssl</span> <span class="dt">\</span></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">-skip</span> qtwebengine <span class="at">-skip</span> qt3d <span class="at">-skip</span> qtdatavis3d <span class="dt">\</span></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">-nomake</span> examples <span class="at">-nomake</span> tests</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a><span class="co"># 需要视频预览（第 15 周加分项）就别 skip qtmultimedia；其余按需保留</span></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">--build</span> . <span class="at">--parallel</span></span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">--install</span> .</span></code></pre></div>
+<ul>
+<li>至少要包含：<code>qtbase</code>、<code>qtdeclarative</code>、<code>qtquickcontrols2</code>、<code>qtserialport</code>、<code>qtserialbus</code>、<code>qtsvg</code>、<code>qtvirtualkeyboard</code>、<code>qtcharts</code>（或 <code>qtgraphs</code>）</li>
+<li>编译机建议 16 GB 内存 + 8 核以上，全量编译按小时算；先用最小模块集合跑通，再按需加</li>
+<li>装到 sysroot 后，用 <code>qt-cmake</code>（sysroot 里的版本）验证一个最小 QML 工程</li>
+</ul>
+<p><strong>第四步：在板子上运行</strong></p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">scp</span> <span class="at">-r</span> DeviceConsole root@<span class="op">&lt;</span>board<span class="op">&gt;</span>:/opt/deviceconsole/</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> root@<span class="op">&lt;</span>board<span class="op">&gt;</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">QT_QPA_PLATFORM</span><span class="op">=</span>eglfs</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">QSG_INFO</span><span class="op">=</span>1</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="ex">/opt/deviceconsole/bin/DeviceConsole</span></span></code></pre></div>
+<p><strong>常见坑（按出现频率排序）</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因 / 处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>启动报 <code>libQt6Core.so.6: version GLIBCXX_3.4.xx not found</code></td>
+<td>工具链的 libstdc++ 比板端新，改用板端同版本工具链或静态链接 libstdc++</td>
+</tr>
+<tr>
+<td>屏幕全黑但程序在跑</td>
+<td>DTS 没选中面板、背光没开、<code>QT_QPA_PLATFORM</code> 不对</td>
+</tr>
+<tr>
+<td>EGLFS 报 <code>EGL not available</code></td>
+<td><code>libmali</code> 路径/版本不匹配，或只支持 Wayland → 换 <code>QT_QPA_PLATFORM=wayland</code></td>
+</tr>
+<tr>
+<td>中文全是方块</td>
+<td>字体没打包或 <code>fontconfig</code> 缓存没生成；把 <code>.ttf</code> 放 <code>/usr/share/fonts</code> 并 <code>fc-cache -fv</code></td>
+</tr>
+<tr>
+<td>触摸坐标错位/反向</td>
+<td>屏幕旋转与触摸矩阵不一致；EGLFS 下用 <code>QT_QPA_EGLFS_PHYSICAL_WIDTH/HEIGHT</code> + <code>libinput</code> 校准</td>
+</tr>
+<tr>
+<td>串口打不开</td>
+<td>用户不在 <code>dialout</code> 组、设备名不固定（写 udev 规则）、RS485 方向脚没控</td>
+</tr>
+<tr>
+<td>一跑就 OOM</td>
+<td>板端内存小 + QML 缓存太大；裁剪页面、<code>Loader</code> 异步、减小图片</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="64-启动与运行">6.4 启动与运行</h3>
+<ul>
+<li>systemd 服务：<code>After=network.target</code>、<code>Restart=always</code>、<code>WatchdogSec</code></li>
+<li>只读 rootfs + 可写数据分区（日志、数据库）</li>
+<li>启动画面：<code>QT_QPA_EGLFS_ALWAYS_SET_MODE</code>、自定义 splash</li>
+<li>关机/重启前保存状态，避免数据库损坏</li>
+</ul>
+<h3 id="65-性能要点嵌入式尤其重要">6.5 性能要点（嵌入式尤其重要）</h3>
+<ul>
+<li>首屏只加载必要页面，其余 <code>Loader { asynchronous: true }</code></li>
+<li>图片使用合适分辨率，避免运行时大图缩放</li>
+<li>列表 delegate 保持简单；<code>cacheBuffer</code> 适度</li>
+<li>数据用 C++ 缓冲 + 定时批量刷新，绝不逐点绑定</li>
+<li>动画优先 <code>transform</code>（<code>x/y/scale/rotation/opacity</code>），避免触发重排</li>
+<li>用 <code>qmlcachegen</code>（<code>qt_add_qml_module</code> 默认已启用）减少启动解析</li>
+<li>用 QML Profiler 找“绑定求值最多”和“绘制最慢”的项</li>
+</ul>
+<h3 id="66-许可合规务必提前确认">6.6 许可合规（务必提前确认）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>模块</th>
+<th>许可（概括）</th>
+<th>闭源产品注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qt Core/Gui/Quick/Network/SerialPort</td>
+<td>LGPLv3 或商业</td>
+<td>动态链接 + 允许替换 Qt 库；静态链接需商业授权或提供目标文件</td>
+</tr>
+<tr>
+<td>Qt Charts</td>
+<td>GPLv3 或商业</td>
+<td>闭源分发通常需要商业授权</td>
+</tr>
+<tr>
+<td>Qt Graphs</td>
+<td>以官方许可页为准</td>
+<td>选型前核对</td>
+</tr>
+<tr>
+<td>Qt Virtual Keyboard</td>
+<td>GPLv3 或商业</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>Boot to Qt</td>
+<td>商业</td>
+<td>量产设备需授权</td>
+</tr>
+<tr>
+<td>厂商 SDK / rootfs（Rockchip Debian/Ubuntu）</td>
+<td>各组件许可混杂（GPL/LGPL/非自由固件）</td>
+<td>只取需要的组件；<code>libmali</code> 等 GPU 二进制需确认再分发条款</td>
+</tr>
+<tr>
+<td>中文字体（思源黑体/Noto）</td>
+<td>OFL / Apache 等</td>
+<td>可随应用分发，保留许可文件</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>以上只是学习阶段的提醒，正式项目请让法务/采购核对 Qt 官方许可页与你的链接方式。</p>
+</blockquote>
+<h3 id="67-usb-接入的三种形态选型先确认固件">6.7 USB 接入的三种形态（选型先确认固件）</h3>
+<p>你提到 USB，实际项目里通常是下面三类之一，别混为一谈：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>形态</th>
+<th>设备侧</th>
+<th>上位机方案</th>
+<th>适用场景</th>
+<th>注意点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>USB CDC / ACM</strong>（虚拟串口）</td>
+<td>固件实现 CDC 类</td>
+<td><strong><code>QSerialPort</code> 直接用</strong>（Windows 出 COM 口，Linux 出 <code>/dev/ttyACM*</code>）</td>
+<td>数据量中等、协议简单、想复用串口代码</td>
+<td>驱动/枚举稳定；Linux 需 <code>dialout</code> 权限或 udev 规则</td>
+</tr>
+<tr>
+<td><strong>USB HID</strong></td>
+<td>自定义 HID 报告</td>
+<td><strong>hidapi</strong>（跨平台）封装成 <code>ITransport</code>；Qt 无官方 HID 模块</td>
+<td>控制命令、小数据量、免驱</td>
+<td>报告描述符、64 字节包长、读写超时、拔插重枚举</td>
+</tr>
+<tr>
+<td><strong>USB Bulk / WinUSB / libusb</strong></td>
+<td>厂商自定义</td>
+<td>libusb / WinUSB，封装成异步读写 + 完成回调</td>
+<td>图像、固件、高吞吐</td>
+<td>Windows 需驱动（WinUSB/libusbK）；Linux 需 udev 规则；注意带宽与缓冲</td>
+</tr>
+</tbody>
+</table></div>
+<p>实践建议：</p>
+<ul>
+<li>先看设备固件用的是哪种 USB 类，再决定上位机方案；<strong>不要默认“USB = 串口”</strong>。</li>
+<li>无论哪种，最终都实现同一个 <code>ITransport</code> 接口（<code>open/close/write</code> + <code>dataReceived/errorOccurred</code>），UI 与协议层不变。</li>
+<li>热插拔要做防抖：Windows 的 <code>WM_DEVICECHANGE</code>、Linux 的 udev/netlink，或简单定时轮询设备列表。</li>
+<li>HID/Bulk 的读写放到工作线程，避免阻塞 UI；注意取消与超时。</li>
+<li>Linux 下非 root 访问 USB，需要写 udev 规则（<code>SUBSYSTEM=="usb"</code> + <code>MODE="0666"</code> 或用户组）。</li>
+</ul>
+<p>参考：hidapi <a href="https://github.com/libusb/hidapi">https://github.com/libusb/hidapi</a> ，libusb <a href="https://libusb.info/">https://libusb.info/</a> ，Qt SerialPort <a href="https://doc.qt.io/qt-6/qtserialport-index.html">https://doc.qt.io/qt-6/qtserialport-index.html</a></p>
+<hr />
+<h2 id="7-调试性能与质量">7. 调试、性能与质量</h2>
+<h3 id="71-工具">7.1 工具</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>工具</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qt Creator 调试器</td>
+<td>QML/JS 断点、C++ 断点、混合调用栈</td>
+</tr>
+<tr>
+<td><strong>QML Profiler</strong></td>
+<td>绑定、信号、绘制、内存、帧率；定位卡顿第一工具</td>
+</tr>
+<tr>
+<td><code>qmllint</code></td>
+<td>静态检查（未定义属性、类型错误、绑定问题）</td>
+</tr>
+<tr>
+<td><code>qmlformat</code></td>
+<td>统一格式</td>
+</tr>
+<tr>
+<td><code>qml</code> 运行时</td>
+<td>不建工程直接跑单个 QML 文件</td>
+</tr>
+<tr>
+<td>GammaRay</td>
+<td>运行时对象树/属性/信号窥探（KDAB，免费）</td>
+</tr>
+<tr>
+<td><code>QSG_INFO=1</code></td>
+<td>查看渲染后端与线程</td>
+</tr>
+<tr>
+<td><code>QT_LOGGING_RULES="qt.qml.binding.removal.info=true"</code></td>
+<td>找出被意外断开的绑定</td>
+</tr>
+<tr>
+<td>Wireshark</td>
+<td>网络协议验证</td>
+</tr>
+<tr>
+<td>Serial Port Monitor / 串口助手</td>
+<td>串口对拍</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="72-性能检查清单每个项目过一遍">7.2 性能检查清单（每个项目过一遍）</h3>
+<ul class="task-list">
+<li><label><input type="checkbox" />没有在 <code>onXxxChanged</code> 里手动同步 UI</label></li>
+<li><label><input type="checkbox" />delegate 使用 <code>required property</code>，无动态 <code>model.xxx</code> 查找</label></li>
+<li><label><input type="checkbox" />列表数据来自 C++ 模型，不在 QML 里 <code>filter/map</code> 大数组</label></li>
+<li><label><input type="checkbox" />高频数据批量刷新（≥30 Hz 合并），不是逐条触发</label></li>
+<li><label><input type="checkbox" />页面切换后无对象泄漏（QML Profiler / GammaRay 查看）</label></li>
+<li><label><input type="checkbox" />图片尺寸与显示尺寸匹配</label></li>
+<li><label><input type="checkbox" />首屏加载 &lt; 2 s（PC）/ &lt; 5 s（ARM）</label></li>
+<li><label><input type="checkbox" />空闲 CPU 接近 0（没有无意义的重绘/定时器）</label></li>
+</ul>
+<h3 id="73-测试策略">7.3 测试策略</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>层</th>
+<th>工具</th>
+<th>测什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>协议/领域</td>
+<td>Qt Test</td>
+<td>拆帧、CRC、重连策略、状态机（纯 C++，最快）</td>
+</tr>
+<tr>
+<td>ViewModel</td>
+<td>Qt Test</td>
+<td>模型增删改、角色、代理过滤</td>
+</tr>
+<tr>
+<td>QML</td>
+<td>Qt Quick Test</td>
+<td>组件行为、页面导航、绑定</td>
+</tr>
+<tr>
+<td>端到端</td>
+<td>手动脚本 + 模拟器</td>
+<td>连接、采集、告警、升级全流程</td>
+</tr>
+</tbody>
+</table></div>
+<p>原则：<strong>能在 C++ 测的，不要放到 QML 测</strong>。</p>
+<hr />
+<h2 id="8-学习资源清单文档--书--视频--社区">8. 学习资源清单（文档 / 书 / 视频 / 社区）</h2>
+<h3 id="81-官方文档按学习顺序标--为必读">8.1 官方文档（按学习顺序，标 ★ 为必读）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>顺序</th>
+<th>文档</th>
+<th>链接</th>
+<th>对应周</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 ★</td>
+<td>QML 应用总览</td>
+<td><a href="https://doc.qt.io/qt-6/qmlapplications.html">https://doc.qt.io/qt-6/qmlapplications.html</a></td>
+<td>1</td>
+</tr>
+<tr>
+<td>2 ★</td>
+<td>First Steps with QML</td>
+<td><a href="https://doc.qt.io/qt-6/qmlfirststeps.html">https://doc.qt.io/qt-6/qmlfirststeps.html</a></td>
+<td>1</td>
+</tr>
+<tr>
+<td>3 ★</td>
+<td>属性绑定</td>
+<td><a href="https://doc.qt.io/qt-6/qtqml-syntax-propertybinding.html">https://doc.qt.io/qt-6/qtqml-syntax-propertybinding.html</a></td>
+<td>1</td>
+</tr>
+<tr>
+<td>4 ★</td>
+<td>QML 编码规范</td>
+<td><a href="https://doc.qt.io/qt-6/qml-codingconventions.html">https://doc.qt.io/qt-6/qml-codingconventions.html</a></td>
+<td>1</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Anchors 布局</td>
+<td><a href="https://doc.qt.io/qt-6/qtquick-positioning-anchors.html">https://doc.qt.io/qt-6/qtquick-positioning-anchors.html</a></td>
+<td>2</td>
+</tr>
+<tr>
+<td>6 ★</td>
+<td>Qt Quick Layouts</td>
+<td><a href="https://doc.qt.io/qt-6/qtquicklayouts-index.html">https://doc.qt.io/qt-6/qtquicklayouts-index.html</a></td>
+<td>2</td>
+</tr>
+<tr>
+<td>7 ★</td>
+<td>Controls 定制</td>
+<td><a href="https://doc.qt.io/qt-6/qtquickcontrols2-customize.html">https://doc.qt.io/qt-6/qtquickcontrols2-customize.html</a></td>
+<td>3</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Controls 样式</td>
+<td><a href="https://doc.qt.io/qt-6/qtquickcontrols2-styles.html">https://doc.qt.io/qt-6/qtquickcontrols2-styles.html</a></td>
+<td>3</td>
+</tr>
+<tr>
+<td>9 ★</td>
+<td>Model/View 编程</td>
+<td><a href="https://doc.qt.io/qt-6/qtquick-modelviewsdata-modelview.html">https://doc.qt.io/qt-6/qtquick-modelviewsdata-modelview.html</a></td>
+<td>4</td>
+</tr>
+<tr>
+<td>10 ★</td>
+<td>C++ 模型</td>
+<td><a href="https://doc.qt.io/qt-6/qtquick-modelviewsdata-cppmodels.html">https://doc.qt.io/qt-6/qtquick-modelviewsdata-cppmodels.html</a></td>
+<td>5</td>
+</tr>
+<tr>
+<td>11 ★</td>
+<td>C++ 定义 QML 类型</td>
+<td><a href="https://doc.qt.io/qt-6/qtqml-cppintegration-definetypes.html">https://doc.qt.io/qt-6/qtqml-cppintegration-definetypes.html</a></td>
+<td>5</td>
+</tr>
+<tr>
+<td>12 ★</td>
+<td>C++ 与 QML 数据交互</td>
+<td><a href="https://doc.qt.io/qt-6/qtqml-cppintegration-data.html">https://doc.qt.io/qt-6/qtqml-cppintegration-data.html</a></td>
+<td>5</td>
+</tr>
+<tr>
+<td>13</td>
+<td>从 C++ 操作 QML</td>
+<td><a href="https://doc.qt.io/qt-6/qtqml-cppintegration-interactqmlfromcpp.html">https://doc.qt.io/qt-6/qtqml-cppintegration-interactqmlfromcpp.html</a></td>
+<td>5</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Context Property 的坑</td>
+<td><a href="https://doc.qt.io/qt-6/qtqml-cppintegration-contextproperties.html">https://doc.qt.io/qt-6/qtqml-cppintegration-contextproperties.html</a></td>
+<td>5</td>
+</tr>
+<tr>
+<td>15 ★</td>
+<td>qt_add_qml_module</td>
+<td><a href="https://doc.qt.io/qt-6/qt-add-qml-module.html">https://doc.qt.io/qt-6/qt-add-qml-module.html</a></td>
+<td>5</td>
+</tr>
+<tr>
+<td>16 ★</td>
+<td>Best Practices</td>
+<td><a href="https://doc.qt.io/qt-6/qtquick-bestpractices.html">https://doc.qt.io/qt-6/qtquick-bestpractices.html</a></td>
+<td>6</td>
+</tr>
+<tr>
+<td>17 ★</td>
+<td>性能注意事项</td>
+<td><a href="https://doc.qt.io/qt-6/qtquick-performance.html">https://doc.qt.io/qt-6/qtquick-performance.html</a></td>
+<td>9</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Qt SerialPort</td>
+<td><a href="https://doc.qt.io/qt-6/qtserialport-index.html">https://doc.qt.io/qt-6/qtserialport-index.html</a></td>
+<td>7</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Qt Network</td>
+<td><a href="https://doc.qt.io/qt-6/qtnetwork-index.html">https://doc.qt.io/qt-6/qtnetwork-index.html</a></td>
+<td>8</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Qt Graphs</td>
+<td><a href="https://doc.qt.io/qt-6/qtgraphs-index.html">https://doc.qt.io/qt-6/qtgraphs-index.html</a></td>
+<td>9</td>
+</tr>
+<tr>
+<td>21</td>
+<td>Qt Charts</td>
+<td><a href="https://doc.qt.io/qt-6/qtcharts-index.html">https://doc.qt.io/qt-6/qtcharts-index.html</a></td>
+<td>9</td>
+</tr>
+<tr>
+<td>22</td>
+<td>Qt SQL</td>
+<td><a href="https://doc.qt.io/qt-6/qtsql-index.html">https://doc.qt.io/qt-6/qtsql-index.html</a></td>
+<td>10</td>
+</tr>
+<tr>
+<td>23</td>
+<td>Qt SerialBus</td>
+<td><a href="https://doc.qt.io/qt-6/qtserialbus-index.html">https://doc.qt.io/qt-6/qtserialbus-index.html</a></td>
+<td>11</td>
+</tr>
+<tr>
+<td>24</td>
+<td>Qt Quick Test</td>
+<td><a href="https://doc.qt.io/qt-6/qtquicktest-index.html">https://doc.qt.io/qt-6/qtquicktest-index.html</a></td>
+<td>13</td>
+</tr>
+<tr>
+<td>25 ★</td>
+<td>Embedded Linux</td>
+<td><a href="https://doc.qt.io/qt-6/embedded-linux.html">https://doc.qt.io/qt-6/embedded-linux.html</a></td>
+<td>14</td>
+</tr>
+<tr>
+<td>26</td>
+<td>Boot to Qt</td>
+<td><a href="https://doc.qt.io/Boot2Qt/">https://doc.qt.io/Boot2Qt/</a></td>
+<td>14</td>
+</tr>
+<tr>
+<td>27 ★</td>
+<td>Configure a Linux Device（交叉编译 sysroot/toolchain 写法）</td>
+<td><a href="https://doc.qt.io/qt-6/configure-linux-device.html">https://doc.qt.io/qt-6/configure-linux-device.html</a></td>
+<td>14</td>
+</tr>
+<tr>
+<td>28 ★</td>
+<td>Qt Deployment</td>
+<td><a href="https://doc.qt.io/qt-6/linux-deployment.html">https://doc.qt.io/qt-6/linux-deployment.html</a></td>
+<td>15</td>
+</tr>
+<tr>
+<td>29</td>
+<td>Qt Creator 手册</td>
+<td><a href="https://doc.qt.io/qtcreator/">https://doc.qt.io/qtcreator/</a></td>
+<td>全程</td>
+</tr>
+<tr>
+<td>30</td>
+<td>QML Profiler</td>
+<td><a href="https://doc.qt.io/qtcreator/creator-qml-performance-monitor.html">https://doc.qt.io/qtcreator/creator-qml-performance-monitor.html</a></td>
+<td>9、13</td>
+</tr>
+<tr>
+<td>31</td>
+<td>Qt Design Studio</td>
+<td><a href="https://doc.qt.io/qtdesignstudio/">https://doc.qt.io/qtdesignstudio/</a></td>
+<td>10 周后</td>
+</tr>
+<tr>
+<td>32</td>
+<td>Qt SCXML 状态机</td>
+<td><a href="https://doc.qt.io/qt-6/qtscxml-index.html">https://doc.qt.io/qt-6/qtscxml-index.html</a></td>
+<td>8</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="82-电子书">8.2 电子书</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>书</th>
+<th>说明</th>
+<th>链接</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>The Qt 6 Book（官方 QML 书，免费）</strong></td>
+<td>最系统、与 Qt 6 同步；第 1~9 章按顺序读，10 章后按需</td>
+<td><a href="https://www.qt.io/product/qt6/qml-book">https://www.qt.io/product/qt6/qml-book</a></td>
+</tr>
+<tr>
+<td>同上 PDF 版</td>
+<td>适合离线/平板阅读</td>
+<td><a href="https://qt.io/hubfs/_website/QML%20Book/qt6book-with-frontpage.pdf">https://qt.io/hubfs/_website/QML%20Book/qt6book-with-frontpage.pdf</a></td>
+</tr>
+<tr>
+<td><strong>QML Book（Qt 5 版，免费在线）</strong></td>
+<td>内容与 Qt 6 版高度重合，示例更老但概念仍准确，可当第二遍复习</td>
+<td><a href="https://qmlbook.github.io/">https://qmlbook.github.io/</a></td>
+</tr>
+<tr>
+<td>《Qt Quick 核心编程》（仇国平）</td>
+<td>中文，Qt 5 时代，绑定/模型/动画/Canvas 章节仍有价值；Qt 6 差异以官方文档为准</td>
+<td>豆瓣搜索：<a href="https://search.douban.com/book/subject_search?search_text=Qt+Quick+核心编程">https://search.douban.com/book/subject_search?search_text=Qt+Quick+核心编程</a></td>
+</tr>
+<tr>
+<td>《Qt Creator 快速入门》（霍亚飞）</td>
+<td>中文，偏 Widgets/Qt 基础；QML 部分可翻阅，不建议作为主线</td>
+<td>豆瓣搜索：<a href="https://search.douban.com/book/subject_search?search_text=Qt+Creator+快速入门">https://search.douban.com/book/subject_search?search_text=Qt+Creator+快速入门</a></td>
+</tr>
+<tr>
+<td>Mastering Qt 5（Packt）</td>
+<td>有完整 QML 项目章节（聊天/图表），英文，版本较老，选读</td>
+<td>出版社/亚马逊搜索书名即可</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>读书策略：<strong>不要通读</strong>。每周带着项目问题去读对应章节，读完立刻写代码验证。Qt 6 Book 的示例代码在 GitHub <code>qmlbook/qt6book</code>，可对照。</p>
+</blockquote>
+<h3 id="83-视频课程">8.3 视频课程</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>资源</th>
+<th>语言</th>
+<th>说明</th>
+<th>链接</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Qt 官方 YouTube</strong></td>
+<td>英文</td>
+<td>Qt Quick/QML 教程、Qt World Summit 演讲、版本新特性</td>
+<td><a href="https://www.youtube.com/@QtStudios">https://www.youtube.com/@QtStudios</a></td>
+</tr>
+<tr>
+<td><strong>Qt Academy（官方免费课程）</strong></td>
+<td>英文</td>
+<td>体系化短课，含 QML/Quick 入门与 Qt for Device Creation 相关内容</td>
+<td><a href="https://academy.qt.io/">https://academy.qt.io/</a></td>
+</tr>
+<tr>
+<td><strong>VoidRealms（Bryan Cairns）</strong></td>
+<td>英文</td>
+<td>经典 Qt/QML 系列，代码演示细，适合破冰；版本偏 Qt 5/6 早期</td>
+<td><a href="https://www.youtube.com/user/VoidRealms">https://www.youtube.com/user/VoidRealms</a></td>
+</tr>
+<tr>
+<td><strong>KDAB</strong></td>
+<td>英文</td>
+<td>深度技术演讲：QML 性能、Scene Graph、调试、最佳实践</td>
+<td><a href="https://www.youtube.com/@KDAB">https://www.youtube.com/@KDAB</a></td>
+</tr>
+<tr>
+<td>Udemy：Qt Quick / QML 入门课</td>
+<td>英文</td>
+<td>结构化课程，常有折扣；搜索 "Qt Quick and QML"</td>
+<td><a href="https://www.udemy.com/courses/search/?q=qt%20quick%20qml">https://www.udemy.com/courses/search/?q=qt%20quick%20qml</a></td>
+</tr>
+<tr>
+<td>B 站（中文）</td>
+<td>中文</td>
+<td>搜「Qt6 QML」「Qt Quick 教程」，选播放量高、有配套代码的系列</td>
+<td><a href="https://search.bilibili.com/all?keyword=Qt6%20QML">https://search.bilibili.com/all?keyword=Qt6%20QML</a></td>
+</tr>
+<tr>
+<td>B 站（中文，串口/上位机实战）</td>
+<td>中文</td>
+<td>搜「Qt 串口助手」「Qt 上位机」，重点看工程结构而非照抄</td>
+<td><a href="https://search.bilibili.com/all?keyword=Qt%20%E4%B8%B2%E5%8F%A3%E4%B8%8A%E4%BD%8D%E6%9C%BA">https://search.bilibili.com/all?keyword=Qt%20%E4%B8%B2%E5%8F%A3%E4%B8%8A%E4%BD%8D%E6%9C%BA</a></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="84-社区与排错">8.4 社区与排错</h3>
+<ul>
+<li>Qt 官方论坛：<a href="https://forum.qt.io/">https://forum.qt.io/</a></li>
+<li>Stack Overflow <code>qml</code> / <code>qtquick2</code> 标签</li>
+<li>Qt Bug Tracker：<a href="https://bugreports.qt.io/">https://bugreports.qt.io/</a></li>
+<li>Qt 中文官网：<a href="https://www.qt.io/zh-cn">https://www.qt.io/zh-cn</a></li>
+<li>KDE/Qt 源码：读 <code>qtdeclarative</code> 源码是进阶必经之路（第 13 周后）</li>
+</ul>
+<h3 id="85-本机示例最高优先级免费且与版本一致">8.5 本机示例（最高优先级，免费且与版本一致）</h3>
+<pre class="text"><code>D:/Qt/Examples/Qt-6.12.1/quick/           # QML 基础：animation、canvas、models、views、layouts、tableview、shadereffects
+D:/Qt/Examples/Qt-6.12.1/quickcontrols/   # Controls 使用与定制
+D:/Qt/Examples/Qt-6.12.1/demos/           # coffee、thermostat、stocqt、clocks 等完整应用
+D:/Qt/Examples/Qt-6.12.1/serialport/      # 串口
+D:/Qt/Examples/Qt-6.12.1/network/         # 网络
+D:/Qt/Examples/Qt-6.12.1/charts/          # 图表
+D:/Qt/Examples/Qt-6.12.1/graphs/          # 新图表模块
+D:/Qt/Examples/Qt-6.12.1/serialbus/       # Modbus/CAN</code></pre>
+<p>建议：每周至少精读 1 个示例，按「运行 → 改一个功能 → 用进自己项目」三步走。</p>
+<h3 id="86-rk3588-与板端资料">8.6 RK3588 与板端资料</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>资料</th>
+<th>说明</th>
+<th>链接 / 位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ 厂商 Linux 使用指导（本地 PDF）</td>
+<td>SDK 编译、屏幕/DTS、烧写、uboot/内核、SD 卡升级，<strong>板级细节以此为准</strong></td>
+<td><code>reference/RK3588-Linux使用指导文档.pdf</code></td>
+</tr>
+<tr>
+<td>Rockchip 开源仓库</td>
+<td>kernel / uboot / buildroot / 工具链</td>
+<td><a href="https://github.com/rockchip-linux">https://github.com/rockchip-linux</a></td>
+</tr>
+<tr>
+<td>Rockchip 官方 Wiki</td>
+<td>芯片/板级文档索引</td>
+<td><a href="https://opensource.rock-chips.com/wiki_Main_Page">https://opensource.rock-chips.com/wiki_Main_Page</a></td>
+</tr>
+<tr>
+<td>Radxa Rock 5B 文档</td>
+<td>RK3588 通用参考：镜像、串口、GPIO、显示、NPU</td>
+<td><a href="https://docs.radxa.com/en/rock5/rock5b">https://docs.radxa.com/en/rock5/rock5b</a></td>
+</tr>
+<tr>
+<td>天启/萤火虫 Wiki</td>
+<td>国产 RK3588 板卡资料，DTS 与屏幕配置可对照</td>
+<td><a href="https://wiki.t-firefly.com/">https://wiki.t-firefly.com/</a></td>
+</tr>
+<tr>
+<td>RKNN Toolkit2</td>
+<td>后续想做 NPU 推理时用</td>
+<td><a href="https://github.com/airockchip/rknn-toolkit2">https://github.com/airockchip/rknn-toolkit2</a></td>
+</tr>
+<tr>
+<td>Qt Configure a Linux Device</td>
+<td>sysroot / toolchain file 写法</td>
+<td><a href="https://doc.qt.io/qt-6/configure-linux-device.html">https://doc.qt.io/qt-6/configure-linux-device.html</a></td>
+</tr>
+<tr>
+<td>Qt Embedded Linux</td>
+<td>EGLFS / linuxfb / 输入设备 / 图形栈要求</td>
+<td><a href="https://doc.qt.io/qt-6/embedded-linux.html">https://doc.qt.io/qt-6/embedded-linux.html</a></td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>提醒：厂商 SDK 里的 Qt 版本通常偏旧（Qt 5.x 或 6.4/6.5）。要么按本方案自己编 Qt 6.12.1，要么先明确「板端就用厂商 Qt 版本」，两套方案不要混着来。</p>
+</blockquote>
+<hr />
+<h2 id="9-每周执行模板与复盘方法">9. 每周执行模板与复盘方法</h2>
+<h3 id="91-一周节奏">9.1 一周节奏</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>时间</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>周一 30 min</td>
+<td>读本周目标与验收标准，列 3 个具体问题</td>
+</tr>
+<tr>
+<td>周二~周三 2 h</td>
+<td>读官方文档对应章节 + 跑示例</td>
+</tr>
+<tr>
+<td>周四~周六 5 h</td>
+<td>写项目，遇到问题先查文档再搜索</td>
+</tr>
+<tr>
+<td>周日 1 h</td>
+<td>补验收、写复盘、打 tag、更新下周计划</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="92-复盘笔记模板docsnotesweek-xxmd">9.2 复盘笔记模板（<code>docs/notes/week-XX.md</code>）</h3>
+<div class="sourceCode" id="cb13"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># 第 XX 周：主题</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="fu">## 本周目标</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="va">[ ]</span> ...</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="fu">## 做了什么</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>项目路径：</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>关键文件：</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="fu">## 三个新认知</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>1.</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>2.</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>3.</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="fu">## 踩坑记录</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 现象 <span class="pp">|</span> 原因 <span class="pp">|</span> 解决 <span class="pp">|</span> 最小复现 <span class="pp">|</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|---|</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a><span class="fu">## 性能/质量数据</span></span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>启动：</span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>帧率：</span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>内存：</span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>测试：</span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a><span class="fu">## 下周要补的债</span></span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a>-</span></code></pre></div>
+<h3 id="93-里程碑与交付物">9.3 里程碑与交付物</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>时间</th>
+<th>交付物</th>
+<th>检查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第 3 周末</td>
+<td>组件库 + 主题</td>
+<td>能独立复用到新工程</td>
+</tr>
+<tr>
+<td>第 6 周末</td>
+<td>可运行的设备管理壳（模拟数据）</td>
+<td>QML 零业务逻辑</td>
+</tr>
+<tr>
+<td>第 9 周末</td>
+<td>串口 + 网络 + 曲线三个可演示 demo</td>
+<td>有模拟器、有性能数据</td>
+</tr>
+<tr>
+<td>第 11 周末</td>
+<td>1 kHz 采集管线跑通</td>
+<td>内存/帧率达标</td>
+</tr>
+<tr>
+<td>第 13 周末</td>
+<td>DeviceConsole M2</td>
+<td>全流程演示脚本</td>
+</tr>
+<tr>
+<td>第 14 周末</td>
+<td>RK3588 启动 + 屏幕点亮 + Qt 交叉编译完成</td>
+<td>bring-up 记录 + HelloRK3588 全屏运行</td>
+</tr>
+<tr>
+<td>第 15 周末</td>
+<td>DeviceConsole 在板上接设备跑通</td>
+<td>串口/网口/触摸/曲线可用，24 h 稳定</td>
+</tr>
+<tr>
+<td>第 16 周末</td>
+<td>产品化验收</td>
+<td>部署手册 + 72 h 拷机报告 + 演示视频 + 许可清单</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>用 git 记录学习轨迹</strong>：每个项目一个目录，完成后 <code>git tag pX-done</code>。半年后回看，比任何笔记都值钱。</p>
+<hr />
+<h2 id="10-常见问题-faq">10. 常见问题 FAQ</h2>
+<p><strong>Q1：我 C++ 很熟，能不能跳过前 3 周直接做串口助手？</strong> 不建议。串口助手的难点恰恰在 QML 的列表性能、绑定和线程边界。前 3 周花 20 小时，后面能省 50 小时。</p>
+<p><strong>Q2：QML 里能不能写复杂逻辑？</strong> 语法上能，工程上不该。判断标准：需要单测、需要复用、涉及协议/线程/存储 → C++。</p>
+<p><strong>Q3：到底用 Qt Charts 还是 Qt Graphs？</strong> 先看许可（Qt Charts 是 GPLv3/商业），再看需求。2D 实时曲线两者都能做；Qt Graphs 更新、3D 能力更强，但 API 仍在演进。学习阶段两个都试一遍，选型时以许可和稳定性为准。</p>
+<p><strong>Q4：为什么我的 ListView 很卡？</strong> 按顺序排查：delegate 是否太复杂 → 是否用了 <code>model.xxx</code> 动态查找 → 是否在 delegate 里做字符串/函数计算 → 数据是否逐条刷新 → <code>cacheBuffer</code> 是否过大 → 是否开了软件渲染。</p>
+<p><strong>Q5：QML 和 C++ 之间传结构体很麻烦？</strong> 用 <code>Q_GADGET</code> + <code>QVariantMap</code>，或把对象注册为 <code>QML_ELEMENT</code> 的 <code>QObject</code>。列表场景优先 <code>QAbstractListModel</code> + roles，不要传大 <code>QVariantList</code>。</p>
+<p><strong>Q6：需要学 JavaScript 吗？</strong> 只需基础（函数、数组方法、JSON）。别在 QML 里写大型 JS 逻辑。</p>
+<p><strong>Q7：Qt Design Studio 要不要学？</strong> 界面复杂度高、有设计师协作时值得学。学习阶段先用纯 QML，避免被可视化工具掩盖机制。</p>
+<p><strong>Q8：嵌入式没有 GPU 能做 QML 吗？</strong> 能，<code>QT_QUICK_BACKEND=software</code>，但复杂动画和大列表会吃力。选型时先做目标板性能验证。</p>
+<p><strong>Q9：交叉编译总是缺 QML 模块？</strong> 检查 <code>qt_add_qml_module</code> 是否包含全部 QML 文件、部署目录是否带上 <code>qml/</code> 模块、<code>QQmlEngine::importPathList</code> 是否正确。</p>
+<p><strong>Q10：怎么判断自己学会了？</strong> 能不看教程从零写出「串口 + 曲线 + 配置持久化」的小上位机，并解释每一层的职责，就算过关。</p>
+<p><strong>Q11：RK3588 板端用厂商自带的 Qt，还是自己交叉编译 6.12.1？</strong> 先看厂商 SDK 里 Qt 的版本和许可。能用（版本 ≥ 6.8、ABI 对得上、模块齐全）就先跑通 UI，把精力放在板级和业务上；要长期维护、要用新特性，就自己编 6.12.1 并装到 sysroot。<strong>不要两套混用</strong>——一边 apt 装的 Qt、一边自己编的 Qt，<code>libQt6Core</code> 版本冲突非常难查。</p>
+<p><strong>Q12：SDK 编译报内存不足 / 编了几个小时失败？</strong> 先看机器的 swap 和并行度（<code>./build.sh</code> 的 <code>-j</code> 参数别超过物理核数）。实在不行只编需要的目标：<code>./build.sh kernel</code>、<code>./build.sh uboot</code>，别每次全量。交叉编译 Qt 同理，先 <code>-skip</code> 掉不用的模块。</p>
+<p><strong>Q13：板子上电没反应，从哪查？</strong> 顺序：电源指示灯 → 调试串口有没有打印（没有就是 uboot/loader 问题，重新烧写）→ 有打印但卡住（看卡在哪一步，多半是 DTS/文件系统）→ 进系统后黑屏（查 <code>QT_QPA_PLATFORM</code>、DTS 屏幕节点、背光）。<strong>先接调试串口，再动别的</strong>。</p>
+<hr />
+<h2 id="11-通勤碎片时间学习手机端">11. 通勤碎片时间学习（手机端）</h2>
+<blockquote>
+<p>地铁上的目标不是「学会写代码」，而是<strong>先把概念装进脑子、把问题攒下来</strong>。写代码、调界面留给电脑前的时间。</p>
+</blockquote>
+<h3 id="111-三条原则">11.1 三条原则</h3>
+<ol type="1">
+<li><strong>只看本周项目要用的概念</strong>。带着第 3 章表格里「本周关键 API」去读，读完能对上号就够，不要从头通读。</li>
+<li><strong>视频只用来破冰</strong>，单次不超过 15 分钟。看完整系列视频的性价比很低，QML 的手感只能在键盘上长出来。</li>
+<li><strong>每趟留 3 分钟输出</strong>。用自己的话记 3 条 + 1 个没想通的问题，回家直接变成当天的第一个待办。</li>
+</ol>
+<h3 id="112-手机友好的资料">11.2 手机友好的资料</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>资料</th>
+<th>手机上的体验</th>
+<th>怎么用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://qt.io/hubfs/_website/QML%20Book/qt6book-with-frontpage.pdf"><strong>The Qt 6 Book（PDF）</strong></a></td>
+<td>★★★★★ 单文件、可离线、排版稳定，手机阅读器可高亮</td>
+<td>通勤主力。第 1~9 章打基础，第 13/14/17 章配合通信、存储、C++ 集成按需读</td>
+</tr>
+<tr>
+<td><a href="https://www.qt.io/product/qt6/qml-book">Qt 6 Book 在线版</a></td>
+<td>★★★★ 需联网，代码块可横向滑动</td>
+<td>在家用电脑读，手机只做复习</td>
+</tr>
+<tr>
+<td><a href="https://doc.qt.io/qt-6.12/">官方文档（固定 6.12 版本）</a></td>
+<td>★★★★ 响应式排版，单页信息密度高</td>
+<td><strong>收藏这个带版本号的地址</strong>。别收藏 <code>doc.qt.io/qt-6/</code>，它永远指向最新版，半年后内容会变</td>
+</tr>
+<tr>
+<td><a href="https://academy.qt.io/">Qt Academy</a></td>
+<td>★★★★ 短课、可分节看</td>
+<td>每节 10 分钟左右的入门课最适合通勤</td>
+</tr>
+<tr>
+<td><a href="https://search.bilibili.com/all?keyword=Qt6%20QML">B 站（搜「Qt6 QML」）</a></td>
+<td>★★★★★ 可缓存离线、可后台听</td>
+<td>在家用 Wi-Fi 缓存，地铁上戴耳机看；优先选有配套代码的系列</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/@QtStudios">Qt 官方 YouTube</a></td>
+<td>★★★★ 可离线下载（需 Premium）</td>
+<td>Qt World Summit 的演讲适合「只听不看」，通勤听正好</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/@KDAB">KDAB</a></td>
+<td>★★★ 内容偏深</td>
+<td>第 5 周后再看，讲性能/Scene Graph 的很值</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/user/VoidRealms">VoidRealms</a></td>
+<td>★★★ 版本偏旧</td>
+<td>只用来破冰看「QML 长什么样」，别当规范</td>
+</tr>
+<tr>
+<td><a href="https://qmlbook.github.io/">QML Book（Qt 5 版）</a></td>
+<td>★★★★ 免费在线</td>
+<td>当第二遍复习，概念仍然准确</td>
+</tr>
+<tr>
+<td>本机离线文档 <code>D:/Qt/Docs/Qt-6.12.1/</code></td>
+<td>— 适合平板/笔记本</td>
+<td>Qt Creator → Help 模式可离线全文搜索；手机上不实用，但出差带平板时很香</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>中文资料：《Qt Quick 核心编程》（仇国平）只适合借阅翻章节，不用买新版；中文视频在 B 站按「播放量 + 是否有配套代码」两条标准筛，比看发布时间更靠谱。</p>
+</blockquote>
+<h3 id="113-一趟-30-分钟怎么排">11.3 一趟 30 分钟怎么排</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>时段</th>
+<th>做什么</th>
+<th>目的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0~10 min</td>
+<td>读一个小节（官方文档一页，或 Qt 6 Book 半章）</td>
+<td>建立概念，不求记住细节</td>
+</tr>
+<tr>
+<td>10~22 min</td>
+<td>看一段已缓存的视频</td>
+<td>看别人怎么敲、怎么排错</td>
+</tr>
+<tr>
+<td>22~28 min</td>
+<td>手机笔记写：3 条新认知 + 1 个问题</td>
+<td>把「看过」变成「想过」</td>
+</tr>
+<tr>
+<td>28~30 min</td>
+<td>合上手机，小声复述一遍刚才那 3 条</td>
+<td>费曼技巧，检验是否真懂</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="114-按阶段的通勤内容">11.4 按阶段的通勤内容</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>通勤看什么</th>
+<th>别看什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A（第 1~3 周）</td>
+<td>Qt 6 Book 第 2~6 章（Getting Started / Creator / Quick Starter / Fluid Elements / Controls）、官方 First Steps 与 Binding 两页</td>
+<td>性能优化、Scene Graph 源码</td>
+</tr>
+<tr>
+<td>B（第 4~6 周）</td>
+<td>Qt 6 Book 第 7 章（Model View）+ 第 17 章（Qt and C++，重点 Models in C++）、官方 C++ Models 与类型注册</td>
+<td>通信协议细节</td>
+</tr>
+<tr>
+<td>C（第 7~11 周）</td>
+<td>Qt 6 Book 第 13 章（Networking）、第 14 章（Storage）；各模块 index 页通读一遍，建立「有什么能力」的地图</td>
+<td>逐行读示例代码（屏幕太小，效率低）</td>
+</tr>
+<tr>
+<td>D（第 12~16 周）</td>
+<td>厂商 PDF 的章节标题与流程图、Qt Embedded Linux / Deployment 概览</td>
+<td>SDK 编译步骤——这类内容必须边看边敲，通勤看等于白看</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="115-不要在手机上做的事">11.5 不要在手机上做的事</h3>
+<ul>
+<li><strong>不要抄代码</strong>。小屏看长代码容易漏行，抄错一个括号要 debug 半小时。</li>
+<li><strong>不要指望手机跑 QML</strong>。目前没有可靠的手机端 QML 运行时，别在这上面浪费时间。</li>
+<li><strong>不要通勤读 SDK / 交叉编译长文</strong>。这类内容需要「看一步、敲一步、验证一步」，在电脑前读效率高 10 倍。</li>
+<li><strong>不要囤资料</strong>。收藏 50 个链接不如读完 1 篇；每周只挑 1 篇精读 + 1 段视频。</li>
+</ul>
+<h3 id="116-工具建议">11.6 工具建议</h3>
+<ul>
+<li><strong>PDF 阅读器</strong>（ReadEra / Librera / 静读天下）：支持高亮和笔记导出，读完把摘录粘进 <code>docs/notes/week-XX.md</code>。</li>
+<li><strong>视频提前缓存</strong>：B 站 App 缓存，或 YouTube 离线下载（需 Premium），地铁没信号也能看。</li>
+<li><strong>笔记统一 Markdown</strong>：手机端用任意支持 Markdown 的笔记 App，回家直接复制进仓库，避免格式二次转换。</li>
+<li><strong>语音备忘录</strong>：想到一句话就录 10 秒，回家转成文字当复盘素材——比在地铁上打字快得多。</li>
+<li><strong>把本文件转成 PDF 带在身边</strong>：浏览器打开 HTML 版 → 打印 → 另存为 PDF，手机上随时翻，不依赖网络。</li>
+</ul>
+<hr />
+<h2 id="附录-a-术语表">附录 A. 术语表</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>术语</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>QML</td>
+<td>Qt Meta Language，声明式 UI 语言</td>
+</tr>
+<tr>
+<td>Qt Quick</td>
+<td>基于 QML 的 UI 技术栈（场景图渲染）</td>
+</tr>
+<tr>
+<td>Scene Graph</td>
+<td>Qt Quick 的渲染树，独立于 QML 对象树</td>
+</tr>
+<tr>
+<td>Binding</td>
+<td>属性之间的自动依赖更新</td>
+</tr>
+<tr>
+<td>Delegate</td>
+<td>列表中每一项的模板组件</td>
+</tr>
+<tr>
+<td>Role</td>
+<td>C++ 模型中供 QML 访问的字段名</td>
+</tr>
+<tr>
+<td>Context Property</td>
+<td>注入到 QML 上下文的全局对象（慎用）</td>
+</tr>
+<tr>
+<td>Singleton</td>
+<td>全局唯一实例（QML 或 C++）</td>
+</tr>
+<tr>
+<td>EGLFS</td>
+<td>无桌面环境的 EGL 全屏平台插件</td>
+</tr>
+<tr>
+<td>Boot to Qt</td>
+<td>Qt 官方嵌入式发行版/工具链</td>
+</tr>
+<tr>
+<td>Backpressure</td>
+<td>生产快于消费时的限流策略</td>
+</tr>
+<tr>
+<td>Sysroot</td>
+<td>目标板根文件系统的精简副本，交叉编译时用来找头文件/库</td>
+</tr>
+<tr>
+<td>Toolchain file</td>
+<td>CMake 交叉编译配置（编译器、sysroot、查找规则）</td>
+</tr>
+<tr>
+<td>DTS/DTB</td>
+<td>设备树源码/二进制，描述板级硬件（屏幕、串口、GPIO）</td>
+</tr>
+<tr>
+<td>libmali</td>
+<td>ARM Mali GPU 的厂商用户态驱动（RK3588 为 Mali-G610）</td>
+</tr>
+<tr>
+<td>RKDevTool</td>
+<td>Rockchip 的镜像烧写工具（配套 DriverAssitant）</td>
+</tr>
+<tr>
+<td>只读 rootfs</td>
+<td>根文件系统只读挂载，防止掉电损坏系统</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="附录-b-常用命令速查">附录 B. 常用命令速查</h2>
+<div class="sourceCode" id="cb14"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 运行单个 QML 文件（快速验证）</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="ex">D:/Qt/6.12.1/llvm-mingw_64/bin/qml.exe</span> Main.qml</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 静态检查（也可以直接用构建生成的 &lt;target&gt;_qmllint 目标）</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="ex">D:/Qt/6.12.1/llvm-mingw_64/bin/qmllint.exe</span> qml/Main.qml qml/components/<span class="pp">*</span>.qml</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 格式化</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="ex">D:/Qt/6.12.1/llvm-mingw_64/bin/qmlformat.exe</span> <span class="at">-i</span> qml/Main.qml</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a><span class="co"># 构建（推荐：项目根有 CMakePresets.json，按操作系统自动选 preset）</span></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">--preset</span> windows           <span class="co"># Ubuntu: cmake --preset linux</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">--build</span> <span class="at">--preset</span> windows   <span class="co"># Ubuntu: --preset linux</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Windows 上 cmake 不在 PATH 时，把 cmake 换成 D:/Qt/Tools/CMake_64/bin/cmake.exe</span></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Windows 部署</span></span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a><span class="ex">D:/Qt/6.12.1/llvm-mingw_64/bin/windeployqt.exe</span> <span class="at">--qmldir</span> qml build/DeviceConsole.exe</span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a><span class="co"># 翻译</span></span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a><span class="ex">D:/Qt/6.12.1/llvm-mingw_64/bin/lupdate.exe</span> qml/ <span class="at">-ts</span> i18n/zh_CN.ts</span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a><span class="ex">D:/Qt/6.12.1/llvm-mingw_64/bin/lrelease.exe</span> i18n/zh_CN.ts</span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a><span class="co"># 调试环境变量</span></span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">QSG_INFO</span><span class="op">=</span>1</span>
+<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">QT_LOGGING_RULES</span><span class="op">=</span>qt.qml.binding.removal.info=true</span>
+<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">QML_IMPORT_TRACE</span><span class="op">=</span>1</span></code></pre></div>
+<p><strong>RK3588 板端速查</strong></p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 系统与硬件</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">uname</span> <span class="at">-a</span><span class="kw">;</span> <span class="fu">cat</span> /etc/os-release<span class="kw">;</span> <span class="fu">ldd</span> <span class="at">--version</span> <span class="kw">|</span> <span class="fu">head</span> <span class="at">-1</span>        <span class="co"># 内核/发行版/glibc</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> /proc/device-tree/model                                    <span class="co"># 板型</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> /proc/cmdline                                              <span class="co"># 启动参数（看 console= 波特率）</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> /dev/ttyS<span class="pp">*</span> /dev/ttyUSB<span class="pp">*</span> /dev/ttyACM<span class="pp">*</span>                        <span class="co"># 串口设备</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> /dev/dri /dev/fb<span class="pp">*</span>                                           <span class="co"># 显示设备</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> /sys/class/thermal/thermal_zone<span class="pp">*</span>/temp                     <span class="co"># 温度（毫摄氏度）</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Qt 运行</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">QT_QPA_PLATFORM</span><span class="op">=</span>eglfs          <span class="co"># 或 wayland / linuxfb</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">QT_QPA_EGLFS_KMS_CONFIG</span><span class="op">=</span>/etc/qt/kms.json</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">QSG_INFO</span><span class="op">=</span>1</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">QT_LOGGING_RULES</span><span class="op">=</span><span class="st">&quot;qt.qpa.*=true&quot;</span></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a><span class="ex">./DeviceConsole</span></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a><span class="co"># 查缺库</span></span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a><span class="fu">ldd</span> ./DeviceConsole <span class="kw">|</span> <span class="fu">grep</span> <span class="st">&quot;not found&quot;</span></span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a><span class="co"># 部署（主机执行）</span></span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-avz</span> <span class="at">--delete</span> build-rk/ root@192.168.1.100:/opt/deviceconsole/</span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a><span class="co"># 服务与日志</span></span>
+<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a><span class="ex">systemctl</span> status deviceconsole</span>
+<span id="cb15-24"><a href="#cb15-24" aria-hidden="true" tabindex="-1"></a><span class="ex">journalctl</span> <span class="at">-u</span> deviceconsole <span class="at">-f</span> <span class="at">--no-pager</span></span>
+<span id="cb15-25"><a href="#cb15-25" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl restart deviceconsole</span>
+<span id="cb15-26"><a href="#cb15-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-27"><a href="#cb15-27" aria-hidden="true" tabindex="-1"></a><span class="co"># 字体</span></span>
+<span id="cb15-28"><a href="#cb15-28" aria-hidden="true" tabindex="-1"></a><span class="ex">fc-list</span> :lang=zh <span class="kw">|</span> <span class="fu">head</span></span>
+<span id="cb15-29"><a href="#cb15-29" aria-hidden="true" tabindex="-1"></a><span class="ex">fc-cache</span> <span class="at">-fv</span></span>
+<span id="cb15-30"><a href="#cb15-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-31"><a href="#cb15-31" aria-hidden="true" tabindex="-1"></a><span class="co"># 串口权限</span></span>
+<span id="cb15-32"><a href="#cb15-32" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> usermod <span class="at">-aG</span> dialout <span class="va">$USER</span></span></code></pre></div>
+<hr />
+<h2 id="附录-c-阶段自测题">附录 C. 阶段自测题</h2>
+<p><strong>阶段 A（第 3 周末）</strong></p>
+<ol type="1">
+<li>解释 <code>width: parent.width</code> 之后执行 <code>width = 100</code> 会发生什么，为什么。</li>
+<li><code>anchors</code> 和 <code>Layout</code> 各适合什么场景？混用会出什么问题？</li>
+<li>如何让一个组件对外只暴露“读”能力，同时内部可写？</li>
+</ol>
+<p><strong>阶段 B（第 6 周末）</strong></p>
+<ol start="4" type="1">
+<li><code>QAbstractListModel</code> 插入一行需要发哪些通知？顺序错了会怎样？</li>
+<li>为什么 <code>setContextProperty</code> 不推荐？替代方案是什么？</li>
+<li>QML 里如何做到“搜索 10 万条数据不卡”？</li>
+</ol>
+<p><strong>阶段 C（第 11 周末）</strong></p>
+<ol start="7" type="1">
+<li>串口粘包/半包的本质原因是什么？你的拆帧状态机怎么处理噪声？</li>
+<li>1 kHz 数据如何做到 UI 不卡且不丢关键数据？背压丢哪类数据？</li>
+<li>TCP 断线重连为什么要退避？如何避免请求超时泄漏？</li>
+</ol>
+<p><strong>阶段 D（第 16 周末）</strong></p>
+<ol start="10" type="1">
+<li>交叉编译后界面能开但中文变方块，排查顺序是什么？</li>
+<li>EGLFS 与 Wayland 各适合什么产品形态？RK3588 上如何判断该用哪个？</li>
+<li>LGPL 动态链接对闭源产品的实际义务是什么？</li>
+<li>板子插上电屏幕全黑，但 SSH 能登录、进程也在跑——按什么顺序定位？</li>
+<li>为什么 sysroot 必须来自板子自己的 rootfs？不用会出什么错？</li>
+<li>断电重启后应用没起来，systemd 和看门狗各应该怎么配、怎么查日志？</li>
+</ol>
+<hr />
+<blockquote>
+<p><strong>最后一句</strong>：这套方案的重点不是“学完 QML 语法”，而是建立「QML 表达 + C++ 能力」的工程直觉。前 3 周慢一点没关系，第 5 周的 C++/QML 边界和第 7 周的串口项目是分水岭——把这两个做扎实，后面的嵌入式项目基本就是重复组合。</p>
+</blockquote>
+</main>
+
+<a class="to-top" href="#top" title="回到目录">↑</a>
+
+<footer>
+  <p>本页由 <code>QML学习方案.md</code> 生成（pandoc + 自定义样式），内容以 Markdown 版为准。配套文档：<code>docs/vscode-setup.html</code>、<code>projects/01-bindings/01-binding实现指导.html</code>。</p>
+</footer>
+
+</body>
+</html>

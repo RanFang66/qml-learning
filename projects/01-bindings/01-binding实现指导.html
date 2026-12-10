@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 · 绑定实验台 · 实现指导</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #22262b;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --code-bg: #1f2430;
+    --code-fg: #e6e6e6;
+    --inline-bg: #f3f4f6;
+    --green: #15803d;
+    --green-bg: #f0fdf4;
+    --orange: #b45309;
+    --orange-bg: #fffbeb;
+    --red: #b91c1c;
+    --red-bg: #fef2f2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0 20px 80px;
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    color: var(--fg);
+    background: var(--bg);
+    line-height: 1.75;
+    font-size: 16px;
+  }
+  main { max-width: 940px; margin: 0 auto; }
+  header.hero {
+    max-width: 940px;
+    margin: 0 auto 28px;
+    padding: 36px 0 24px;
+    border-bottom: 2px solid var(--line);
+  }
+  header.hero .badge {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: .08em;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 999px;
+    padding: 3px 12px;
+    margin-bottom: 12px;
+  }
+  h1 { font-size: 30px; margin: 0 0 10px; line-height: 1.3; }
+  .lead { color: var(--muted); margin: 0 0 18px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: var(--muted); }
+  .meta b { color: var(--fg); font-weight: 600; }
+
+  h2 {
+    font-size: 23px;
+    margin: 46px 0 14px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  h3 { font-size: 18px; margin: 30px 0 10px; }
+  h4 { font-size: 16px; margin: 22px 0 8px; }
+  p { margin: 10px 0; }
+  ul, ol { margin: 10px 0; padding-left: 24px; }
+  li { margin: 5px 0; }
+  a { color: var(--accent); }
+
+  code {
+    font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+    background: var(--inline-bg);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 0.9em;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border-radius: 8px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-size: 13.5px;
+    line-height: 1.6;
+    margin: 14px 0;
+  }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  .file-tag {
+    display: inline-block;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    background: #111827;
+    color: #d1d5db;
+    border-radius: 6px 6px 0 0;
+    padding: 3px 10px;
+    margin-bottom: -14px;
+    position: relative;
+    top: 14px;
+  }
+
+  table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 14.5px; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #f9fafb; font-weight: 600; }
+  td code { font-size: 0.88em; }
+
+  .callout {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 12px 16px;
+    border-radius: 0 6px 6px 0;
+    margin: 16px 0;
+  }
+  .callout .t { font-weight: 700; display: block; margin-bottom: 4px; }
+  .why { border-left-color: #7c3aed; background: #f5f3ff; }
+  .why .t { color: #6d28d9; }
+  .warn { border-left-color: var(--orange); background: var(--orange-bg); }
+  .warn .t { color: var(--orange); }
+  .checkpoint { border-left-color: var(--green); background: var(--green-bg); }
+  .checkpoint .t { color: var(--green); }
+  .danger { border-left-color: var(--red); background: var(--red-bg); }
+  .danger .t { color: var(--red); }
+
+  details {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0 16px;
+    margin: 16px 0;
+    background: #fcfcfd;
+  }
+  details[open] { padding-bottom: 12px; }
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    padding: 12px 0;
+    color: var(--accent);
+    user-select: none;
+  }
+
+  .toc {
+    background: #f9fafb;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 22px;
+    margin: 20px 0 0;
+  }
+  .toc ol { margin: 6px 0; }
+  .toc a { text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+
+  .goal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 16px 0; }
+  .goal {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 14px;
+    background: #fff;
+  }
+  .goal b { display: block; margin-bottom: 4px; }
+  .goal span { color: var(--muted); font-size: 14px; }
+
+  .steps { counter-reset: step; list-style: none; padding-left: 0; }
+  .steps > li {
+    position: relative;
+    padding-left: 42px;
+    margin: 10px 0;
+  }
+  .steps > li::before {
+    counter-increment: step;
+    content: counter(step);
+    position: absolute;
+    left: 0; top: 2px;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 26px;
+  }
+
+  .kbd {
+    font-family: Consolas, monospace;
+    border: 1px solid #cbd5e1;
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    padding: 0 5px;
+    font-size: 0.85em;
+    background: #f8fafc;
+  }
+  footer { max-width: 940px; margin: 60px auto 0; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+  @media print {
+    body { font-size: 12pt; }
+    details { break-inside: avoid; }
+    details:not([open]) > *:not(summary) { display: block; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <span class="badge">第 1 周 · P1</span>
+  <h1>绑定实验台（BindingsLab）· 一步步实现指导</h1>
+  <p class="lead">从空目录开始，手写一个包含 5 个演示页面的 QML 工程。每一步都先解释「为什么」，再给「怎么做」，最后有一个可以自己验证的检查点。</p>
+  <div class="meta">
+    <span><b>环境</b> Qt 6.12.1 · llvm-mingw_64</span>
+    <span><b>构建</b> CMake + Ninja · C++20</span>
+    <span><b>预计</b> 4~6 小时（可分 2 次）</span>
+    <span><b>产物</b> projects/01-bindings</span>
+  </div>
+</header>
+
+<main>
+
+<div class="toc">
+  <b>本页目录</b>
+  <ol>
+    <li><a href="#s0">目标、前置与最终效果</a></li>
+    <li><a href="#s1">第 1 步：建目录与文件骨架</a></li>
+    <li><a href="#s2">第 2 步：CMakeLists.txt（工程如何被构建）</a></li>
+    <li><a href="#s3">第 3 步：main.cpp（Qt 如何启动 QML）</a></li>
+    <li><a href="#s4">第 4 步：Main.qml（壳与 5 个页面）</a></li>
+    <li><a href="#s5">第 5 步：Section.qml（默认属性与 alias）</a></li>
+    <li><a href="#s6">第 6 步：温度换算页（单一数据源）</a></li>
+    <li><a href="#s7">第 7 步：联动演示页（纯派生）</a></li>
+    <li><a href="#s8">第 8 步：计数器页（ListModel 历史）</a></li>
+    <li><a href="#s9">第 9 步：绑定破坏页（核心认知）</a></li>
+    <li><a href="#s10">第 10 步：生命周期页（创建/销毁顺序）</a></li>
+    <li><a href="#s11">第 11 步：qmllint 与警告清零</a></li>
+    <li><a href="#s12">验收清单与扩展练习</a></li>
+    <li><a href="#s13">知识点索引 + 排错手册</a></li>
+  </ol>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s0">0. 目标、前置与最终效果</h2>
+
+<p>这个工程不是「抄一遍能跑」的 demo。它的价值在于：把 QML 里最容易被 Widgets 开发者误解的四个东西——<b>绑定</b>、<b>派生值</b>、<b>绑定的破坏</b>、<b>对象生命周期</b>——做成可以亲手操作、立刻看到后果的界面。</p>
+
+<h3>0.1 做完你会得到什么</h3>
+
+<div class="goal-grid">
+  <div class="goal"><b>温度换算</b><span>只存摄氏度，华氏/开尔文是只读派生值；反向输入只改一个数据源。</span></div>
+  <div class="goal"><b>联动演示</b><span>一个滑块驱动进度条、文字、色块，全页没有一个 onValueChanged。</span></div>
+  <div class="goal"><b>计数器</b><span>值 + ListModel 历史，撤销时恢复旧值，按钮用绑定控制可用状态。</span></div>
+  <div class="goal"><b>绑定破坏</b><span>亲眼看到赋值如何杀死绑定，以及 Binding 元素如何「可撤销地」绑定。</span></div>
+  <div class="goal"><b>生命周期</b><span>onCompleted/onDestruction 的触发顺序，Loader 动态创建与销毁。</span></div>
+</div>
+
+<h3>0.2 前置检查（5 分钟）</h3>
+
+<p>先确认三样东西存在。在 Git Bash 里执行：</p>
+
+<pre><code>ls D:/Qt/6.12.1/llvm-mingw_64/bin/qml.exe
+ls D:/Qt/Tools/CMake_64/bin/cmake.exe
+ls D:/Qt/Tools/Ninja/ninja.exe
+ls D:/Qt/Tools/llvm-mingw2217_64/bin/clang++.exe</code></pre>
+
+<div class="warn">
+  <span class="t">注意：cmake 不在 PATH 里</span>
+  本机没有把 CMake 加进环境变量。后文所有命令都用 <code>D:/Qt/Tools/CMake_64/bin/cmake.exe</code> 全路径。想少打字，可以自己加进 PATH，但文档里保持全路径以免歧义。
+</div>
+
+<h3>0.3 工程最终结构</h3>
+
+<pre><code>projects/01-bindings/
+├── CMakeLists.txt
+├── main.cpp
+├── README.md                  （可最后写）
+└── qml/
+    ├── Main.qml               ← 窗口 + 标签页
+    ├── Section.qml            ← 可复用小节容器
+    ├── ConverterPage.qml
+    ├── LinkagePage.qml
+    ├── CounterPage.qml
+    ├── BindingBreakPage.qml
+    └── LifecyclePage.qml</code></pre>
+
+<div class="why">
+  <span class="t">为什么把 QML 放在 qml/ 子目录</span>
+  这是 Qt 6 官方推荐的工程组织方式：C++ 与 QML 分开，<code>qt_add_qml_module</code> 会把它们编译进资源并做类型注册。<b>注意</b>：QML 文件在子目录只影响它在 qrc 里的资源路径，<b>不影响注册出来的类型名</b>——<code>qml/Main.qml</code> 注册出来的类型就叫 <code>Main</code>。第 3 步会看到这一点。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s1">1. 第 1 步：建目录与文件骨架</h2>
+
+<p>先只建空壳，目的是让 CMake 能配置、程序能跑起来，然后再逐个页面填内容。这样每一步都是「可运行的小步」，出问题容易定位。</p>
+
+<pre><code>mkdir -p projects/01-bindings/qml
+cd projects/01-bindings
+touch CMakeLists.txt main.cpp
+touch qml/Main.qml qml/Section.qml \
+      qml/ConverterPage.qml qml/LinkagePage.qml \
+      qml/CounterPage.qml qml/BindingBreakPage.qml \
+      qml/LifecyclePage.qml</code></pre>
+
+<p>然后给 5 个页面文件先写一个最小占位内容（否则 QML 文件为空，构建会报错）：</p>
+
+<span class="file-tag">qml/ConverterPage.qml（其余 4 个页面先写成一样）</span>
+<pre><code>import QtQuick
+
+Item {
+}</code></pre>
+
+<div class="callout">
+  <span class="t">此时的 5 个页面只是空 Item</span>
+  没关系。第 4 步接好壳之后你就能运行，看到 5 个标签能切换但内容是空白——这正好证明「框架先通，再填内容」。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s2">2. 第 2 步：CMakeLists.txt</h2>
+
+<p>整个工程只有一份构建脚本。逐段写，边写边理解。</p>
+
+<span class="file-tag">CMakeLists.txt</span>
+<pre><code>cmake_minimum_required(VERSION 3.21)
+
+project(BindingsLab VERSION 0.1 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# 6.8 是本工程的最低要求，便于以后板端 Qt 版本比本机低时仍能构建
+find_package(Qt6 6.8 REQUIRED COMPONENTS Quick QuickControls2)
+
+qt_standard_project_setup(REQUIRES 6.8)
+
+qt_add_executable(BindingsLab
+    main.cpp
+)
+
+qt_add_qml_module(BindingsLab
+    URI BindingsLab
+    VERSION 1.0
+    QML_FILES
+        qml/Main.qml
+        qml/Section.qml
+        qml/ConverterPage.qml
+        qml/LinkagePage.qml
+        qml/CounterPage.qml
+        qml/BindingBreakPage.qml
+        qml/LifecyclePage.qml
+)
+
+target_link_libraries(BindingsLab PRIVATE
+    Qt6::Quick
+    Qt6::QuickControls2
+)
+
+set_target_properties(BindingsLab PROPERTIES
+    WIN32_EXECUTABLE ON
+)</code></pre>
+
+<h3>2.1 每一段在干什么</h3>
+
+<table>
+  <tr><th>写法</th><th>作用</th><th>容易踩的坑</th></tr>
+  <tr><td><code>find_package(Qt6 6.8 ...)</code></td><td>找 Qt 和需要的模块。<code>6.8</code> 是最低版本要求，不是「必须 6.8」——本机 6.12.1 完全满足</td><td>只写 <code>Quick</code> 不写 <code>QuickControls2</code>，后面 <code>import QtQuick.Controls.Basic</code> 会失败</td></tr>
+  <tr><td><code>qt_standard_project_setup()</code></td><td>做 Qt 工程的标准初始化：开启 AUTOMOC、设置安装路径、给 QML 模块准备编译选项</td><td>漏了它，<code>qt_add_qml_module</code> 生成的目标可能缺 qmlcachegen 配置</td></tr>
+  <tr><td><code>qt_add_executable()</code></td><td>建可执行目标（比原生 <code>add_executable</code> 多了 Qt 平台处理，比如 Windows 上的 GUI 子系统）</td><td>漏 <code>WIN32_EXECUTABLE ON</code> 时，Windows 下会多弹一个黑色控制台窗口</td></tr>
+  <tr><td><code>qt_add_qml_module(... URI BindingsLab ...)</code></td><td>把 QML 文件编译成资源、生成 <code>qmldir</code>/<code>*.qmltypes</code>、做类型注册、启用 qmlcachegen 预编译</td><td><b>URI 与 C++ 里 <code>loadFromModule</code> 的第一个参数必须完全一致</b></td></tr>
+  <tr><td><code>QML_FILES ...</code></td><td>明确列出要打包的 QML 文件</td><td>新加页面忘了写进这里 → 运行时提示「模块里没有这个类型」</td></tr>
+  <tr><td><code>target_link_libraries(... Qt6::Quick ...)</code></td><td>链接模块</td><td>少了 QuickControls2 的链接，链接期或运行期才报错，不好查</td></tr>
+</table>
+
+<h3>2.2 关键认知：URI 是什么</h3>
+
+<div class="why">
+  <span class="t">URI 就是「这个 QML 模块的名字」，不是文件夹</span>
+  <code>URI BindingsLab</code> 表示：这些 QML 文件组成一个叫 <code>BindingsLab</code> 的模块。运行时 <code>engine.loadFromModule("BindingsLab", "Main")</code> 就是「把 BindingsLab 模块里名为 Main 的类型实例化」。<br>
+  文件的物理位置（<code>qml/</code>）与类型名无关：<code>qml/Main.qml</code> → 类型 <code>Main</code>；<code>qml/Section.qml</code> → 类型 <code>Section</code>。所以同一目录下的 QML 可以直接互相引用，不需要 <code>import "qml"</code>。
+</div>
+
+<h3>2.3 第一次配置</h3>
+
+<pre><code>cd E:/qml_learning
+
+D:/Qt/Tools/CMake_64/bin/cmake.exe \
+  -S projects/01-bindings -B build/01-bindings -G Ninja \
+  -DCMAKE_PREFIX_PATH=D:/Qt/6.12.1/llvm-mingw_64 \
+  -DCMAKE_CXX_COMPILER=D:/Qt/Tools/llvm-mingw2217_64/bin/clang++.exe \
+  -DCMAKE_MAKE_PROGRAM=D:/Qt/Tools/Ninja/ninja.exe</code></pre>
+
+<p>看到 <code>-- Configuring done</code> 和 <code>-- Generating done</code> 就成了。</p>
+
+<div class="checkpoint">
+  <span class="t">检查点 1</span>
+  配置成功，<code>build/01-bindings/</code> 里出现 <code>build.ninja</code>。此时还不应该能编译通过（<code>main.cpp</code> 是空的），这是正常的。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s3">3. 第 3 步：main.cpp</h2>
+
+<span class="file-tag">main.cpp</span>
+<pre><code>#include &lt;QGuiApplication&gt;
+#include &lt;QQmlApplicationEngine&gt;
+#include &lt;QQuickStyle&gt;
+
+int main(int argc, char *argv[])
+{
+    // 学习阶段固定用 Basic 风格，方便后续自己做主题（不用 Material/Universal）
+    QQuickStyle::setStyle(QStringLiteral("Basic"));
+
+    QGuiApplication app(argc, argv);
+    QGuiApplication::setOrganizationName(QStringLiteral("qml-learning"));
+    QGuiApplication::setApplicationName(QStringLiteral("BindingsLab"));
+
+    QQmlApplicationEngine engine;
+
+    // 启动流程：加载 BindingsLab 模块里名为 Main 的 QML 类型
+    engine.loadFromModule("BindingsLab", "Main");
+    if (engine.rootObjects().isEmpty())
+        return -1;
+
+    return app.exec();
+}</code></pre>
+
+<h3>3.1 三件事，顺序有讲究</h3>
+
+<ol class="steps">
+  <li><b><code>QQuickStyle::setStyle("Basic")</code> 必须在创建 QGuiApplication 之前。</b>风格一旦被控件加载就固定了，之后再设无效。</li>
+  <li><b>创建 <code>QQmlApplicationEngine</code>。</b>它是 QML 的运行环境：负责加载、组件实例化、QML 与 C++ 的类型解析。</li>
+  <li><b><code>loadFromModule("BindingsLab", "Main")</code>。</b>等价于老写法 <code>load(QUrl("qrc:/qt/qml/BindingsLab/qml/Main.qml"))</code>，但用模块名 + 类型名，路径变了也不用改代码。</li>
+</ol>
+
+<div class="why">
+  <span class="t">为什么用 QGuiApplication 而不是 QApplication</span>
+  <code>QApplication</code> 是给 Qt Widgets 的（依赖 QWidget 一整套东西）。纯 Qt Quick 应用只需要 <code>QGuiApplication</code>，依赖更少、启动更快，在嵌入式板子上这点很实际。
+</div>
+
+<div class="warn">
+  <span class="t">常见错误：rootObjects 为空却不报错</span>
+  如果 QML 有语法错误，<code>loadFromModule</code> 往往只是在控制台打印错误，然后 <code>rootObjects()</code> 为空。所以 <code>if (engine.rootObjects().isEmpty()) return -1;</code> 这一句别省，它把「静默失败」变成「明确的失败退出码」。
+</div>
+
+<p>先编译一次（此时 Main.qml 还是空的，会失败，正好看看报错长什么样）：</p>
+
+<pre><code>D:/Qt/Tools/CMake_64/bin/cmake.exe --build build/01-bindings</code></pre>
+
+<div class="checkpoint">
+  <span class="t">检查点 2</span>
+  预期会失败，报 <code>Main.qml: ... Expected token `{`</code> 或类似「文件为空」的错误。看到这种错误说明构建链已经通了，只是 QML 内容还没写。这不丢人，这是确认工具链正常的好办法。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s4">4. 第 4 步：Main.qml（壳）</h2>
+
+<p>先让 5 个空页面能切换，再填内容。</p>
+
+<span class="file-tag">qml/Main.qml</span>
+<pre><code>pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Controls.Basic
+import QtQuick.Layouts
+
+ApplicationWindow {
+    id: window
+
+    width: 1040
+    height: 760
+    minimumWidth: 720
+    minimumHeight: 560
+    visible: true
+    title: qsTr("P1 · 绑定实验台")
+
+    readonly property var demoTitles: [qsTr("温度换算"), qsTr("联动演示"),
+                                       qsTr("计数器"), qsTr("绑定破坏"),
+                                       qsTr("生命周期")]
+
+    ColumnLayout {
+        anchors.fill: parent
+        spacing: 0
+
+        TabBar {
+            id: bar
+            Layout.fillWidth: true
+
+            Repeater {
+                model: window.demoTitles
+
+                TabButton {
+                    required property string modelData
+                    text: modelData
+                }
+            }
+        }
+
+        StackLayout {
+            id: stack
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            currentIndex: bar.currentIndex
+
+            ConverterPage {}
+            LinkagePage {}
+            CounterPage {}
+            BindingBreakPage {}
+            LifecyclePage {}
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: 28
+            color: "#f2f2f2"
+
+            Label {
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.left: parent.left
+                anchors.leftMargin: 12
+                font.pixelSize: 12
+                color: "#666"
+                text: qsTr("第 1 周 · P1：所有页面都遵循「单一数据源 + 绑定派生」，除用户输入外不做手工同步")
+            }
+        }
+    }
+}</code></pre>
+
+<h3>4.1 逐块理解</h3>
+
+<ul>
+  <li><code>ApplicationWindow</code>：带 <code>header</code>/<code>footer</code>/<code>menuBar</code> 的窗口类型。我们没用它自带的 header，而是自己用 ColumnLayout 摆。</li>
+  <li><code>ColumnLayout</code>：纵向布局。三个子项（TabBar、StackLayout、底部条）分别用 <code>Layout.fillWidth/fillHeight</code> 分配空间。</li>
+  <li><code>TabBar</code> + <code>Repeater</code>：<code>Repeater</code> 按模型生成 N 个 <code>TabButton</code>。TabBar 是一个 Container，会自动把 Repeater 生成的按钮收进去。</li>
+  <li><code>StackLayout</code>：叠放多个页面，但一次只显示 <code>currentIndex</code> 那个。<b>它和 TabBar 没有任何自动关联</b>，必须自己写 <code>currentIndex: bar.currentIndex</code>。这是新手最常见的「点了标签不切换」的原因。</li>
+</ul>
+
+<div class="why">
+  <span class="t">为什么要写 <code>pragma ComponentBehavior: Bound</code></span>
+  这是 Qt 6 的一个重要开关。默认情况下，delegate / 内联 Component 里的对象通过「上下文」查找外部 id 和模型数据，性能差、静态检查也查不出来。<br>
+  加上 <code>Bound</code> 之后：① 外部的 <code>window</code> 等 id 能被正确绑定；② 模型字段必须显式声明成 <code>required property</code>，写错名字编译期就能发现。<br>
+  <b>新工程建议一律加上</b>，这也是 <code>qmllint</code> 会提示你的。
+</div>
+
+<h3>4.2 关于 <code>required property string modelData</code></h3>
+
+<p><code>Repeater</code> 的模型是一个 JS 数组时，每一项通过 <code>modelData</code> 暴露。写了 <code>pragma ComponentBehavior: Bound</code> 后，必须显式声明才能用：</p>
+
+<pre><code>TabButton {
+    required property string modelData   // 声明「模型里有个字符串叫 modelData」
+    text: modelData
+}</code></pre>
+
+<p>如果换成 <code>ListModel</code> 并定义了 role，就是 <code>required property string name</code> 这样按 role 名声明。第 8 步会再见一次。</p>
+
+<h3>4.3 编译并运行</h3>
+
+<pre><code>D:/Qt/Tools/CMake_64/bin/cmake.exe --build build/01-bindings
+
+# 运行时需要 Qt 的 DLL
+export PATH="/d/Qt/6.12.1/llvm-mingw_64/bin:$PATH"
+./build/01-bindings/BindingsLab.exe</code></pre>
+
+<div class="checkpoint">
+  <span class="t">检查点 3</span>
+  窗口出现，5 个标签都能点，切换时下方内容区都是空白，底部有灰色提示条。如果窗口一闪就退出，用 <code>./BindingsLab.exe</code> 在终端里跑，看控制台报什么。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s5">5. 第 5 步：Section.qml</h2>
+
+<p>页面里会反复出现「小标题 + 分隔线 + 内容块」。先做这个可复用组件，顺便理解 <code>default property</code> 和 <code>property alias</code>。</p>
+
+<span class="file-tag">qml/Section.qml</span>
+<pre><code>import QtQuick
+import QtQuick.Layouts
+
+// 可复用的小节容器：一个标题 + 一条分隔线 + 任意内容
+// 这里顺便练习 property alias 与默认属性（default property）
+ColumnLayout {
+    id: root
+
+    property string title
+
+    spacing: 8
+
+    Text {
+        text: root.title
+        font.pixelSize: 16
+        font.bold: true
+        color: "#222"
+    }
+
+    Rectangle {
+        Layout.fillWidth: true
+        implicitHeight: 1
+        color: "#dcdcdc"
+    }
+
+    ColumnLayout {
+        id: body
+        Layout.fillWidth: true
+        spacing: 8
+    }
+
+    // 外部写在 Section { ... } 里的子项，实际都进到 body 里
+    default property alias content: body.data
+}</code></pre>
+
+<h3>5.1 三个知识点</h3>
+
+<h4>① 默认属性（default property）</h4>
+<p>每个 QML 类型都有一个「默认属性」，写在这个类型花括号里的子对象，会自动塞进去。比如 <code>Item</code> 的默认属性是 <code>data</code>，<code>ColumnLayout</code> 也是 <code>data</code>。</p>
+<p>我们声明 <code>default property alias content: body.data</code>，意思是：</p>
+<ul>
+  <li>别人在 <code>Section { ... }</code> 里写的子项，不再进 root 的 data，而是进 <code>body</code> 的 data；</li>
+  <li>同时对外暴露一个 <code>content</code> 属性，指向同一个东西。</li>
+</ul>
+
+<div class="why">
+  <span class="t">为什么用 <code>alias</code> 而不是新写一个属性</span>
+  <code>property alias content: body.data</code> 是「引用」，不是拷贝。往 <code>content</code> 里加东西，就是往 <code>body.data</code> 里加，两边永远一致。如果写成 <code>property var content: body.data</code>，拿到的是当时的快照，后续变化不同步。
+</div>
+
+<h4>② 为什么内容要放进内层 ColumnLayout</h4>
+<p>标题和分隔线在上，内容在下，三者要按纵向排列。外层 ColumnLayout 管这三块；内层 body 再管「用户塞进来的若干块」。层级不同，间距才能分开控制。</p>
+
+<h4>③ 布局里的 <code>Layout.fillWidth</code></h4>
+<p><code>Layout.fillWidth: true</code> 只对「父级是 Layout」的子项有效。Section 的根是 ColumnLayout，所以它的子项（Text、Rectangle、body）可以写 <code>Layout.fillWidth</code>。</p>
+
+<div class="warn">
+  <span class="t">常见错误</span>
+  把 <code>Layout.fillWidth</code> 写在普通 <code>Item</code> 的子项上（父级不是 Layout）——不会报错，但完全不生效，宽度还是 0。判断方法：看它的父元素是不是 <code>*Layout</code>。
+</div>
+
+<p>用一下试试：在 <code>ConverterPage.qml</code> 里临时写：</p>
+
+<pre><code>import QtQuick
+import QtQuick.Controls.Basic
+
+Item {
+    Section {
+        width: 400
+        title: "测试小节"
+        Label { text: "我是内容" }
+    }
+}</code></pre>
+
+<div class="checkpoint">
+  <span class="t">检查点 4</span>
+  切到「温度换算」标签，能看到标题「测试小节」、一条灰线、下面一行「我是内容」。看到就说明 Section 工作正常。看完记得把这 3 行测试内容删掉，第 6 步重写。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s6">6. 第 6 步：温度换算页</h2>
+
+<p>这是本工程第一个真正体现「绑定思维」的页面。核心原则只有一句：<b>只存一个真实状态，其余全部由它算出来。</b></p>
+
+<h3>6.1 先想清楚数据模型</h3>
+
+<ul>
+  <li>真实状态：<code>celsius</code>（摄氏度）。</li>
+  <li>派生值：<code>fahrenheit</code>、<code>kelvin</code>。它们不该有存储，只该有公式。</li>
+  <li>用户能改的：滑块、华氏度输入框。两者最终都只写 <code>celsius</code>。</li>
+</ul>
+
+<p>写页面之前先自问：如果华氏度也能编辑、摄氏度也能编辑，会不会出现「两个框互相改、互相触发」？只要两边都只写同一个 <code>celsius</code>，就不会。</p>
+
+<h3>6.2 实现</h3>
+
+<span class="file-tag">qml/ConverterPage.qml</span>
+<pre><code>import QtQuick
+import QtQuick.Controls.Basic
+import QtQuick.Layouts
+
+Item {
+    id: page
+
+    // 唯一的数据源：只保存摄氏度
+    property real celsius: 25
+
+    // 派生值：只读绑定，永远不会和 celsius 不同步
+    readonly property real fahrenheit: celsius * 9 / 5 + 32
+    readonly property real kelvin: celsius + 273.15
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: 20
+        spacing: 20
+
+        Section {
+            title: qsTr("1. 单一数据源 + 只读派生")
+
+            Text {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                color: "#555"
+                text: qsTr("只有 celsius 是真实状态，华氏度和开尔文都是从它算出来的绑定值。改 celsius，下面两行自动更新；不需要任何手工同步代码。")
+            }
+
+            RowLayout {
+                Label {
+                    text: qsTr("摄氏度")
+                    Layout.preferredWidth: 96
+                }
+
+                Slider {
+                    id: celsiusSlider
+                    Layout.fillWidth: true
+                    from: -40
+                    to: 100
+                    stepSize: 0.5
+
+                    // 用户拖动时：把用户输入写回唯一数据源
+                    onMoved: page.celsius = value
+
+                    // 其他来源修改 celsius 时：用 Binding 把值推回滑块
+                    // （直接写 value: page.celsius 会在第一次拖动后断开，见第 9 步）
+                    Binding {
+                        target: celsiusSlider
+                        property: "value"
+                        value: page.celsius
+                        restoreMode: Binding.RestoreNone
+                    }
+                }
+
+                Label {
+                    Layout.preferredWidth: 80
+                    horizontalAlignment: Text.AlignRight
+                    font.bold: true
+                    text: page.celsius.toFixed(1) + " °C"
+                }
+            }
+
+            RowLayout {
+                Label {
+                    text: qsTr("华氏度")
+                    Layout.preferredWidth: 96
+                }
+                TextField {
+                    Layout.fillWidth: true
+                    readOnly: true
+                    text: page.fahrenheit.toFixed(1) + " °F"
+                }
+            }
+
+            RowLayout {
+                Label {
+                    text: qsTr("开尔文")
+                    Layout.preferredWidth: 96
+                }
+                TextField {
+                    Layout.fillWidth: true
+                    readOnly: true
+                    text: page.kelvin.toFixed(2) + " K"
+                }
+            }
+        }
+
+        Section {
+            title: qsTr("2. 反向输入：只修改 celsius")
+
+            Text {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                color: "#555"
+                text: qsTr("在下面的框里输入华氏度并回车，代码只做一件事：把换算结果赋给 celsius。滑块、两个只读框都会跟着变。")
+            }
+
+            RowLayout {
+                Label {
+                    text: qsTr("输入华氏度")
+                    Layout.preferredWidth: 96
+                }
+
+                TextField {
+                    id: fahrenheitInput
+                    Layout.fillWidth: true
+                    placeholderText: qsTr("例如 77，然后按回车")
+                    inputMethodHints: Qt.ImhFormattedNumbersOnly
+
+                    onEditingFinished: {
+                        var f = Number(text)
+                        if (!isNaN(f))
+                            page.celsius = (f - 32) * 5 / 9
+                    }
+                }
+
+                Button {
+                    text: qsTr("清空")
+                    onClicked: fahrenheitInput.text = ""
+                }
+            }
+
+            Text {
+                Layout.fillWidth: true
+                font.pixelSize: 12
+                color: "#888"
+                text: "page.celsius = (f - 32) * 5 / 9"
+            }
+        }
+
+        Item { Layout.fillHeight: true }
+    }
+}</code></pre>
+
+<h3>6.3 四个关键点</h3>
+
+<h4>① <code>readonly property</code></h4>
+<p><code>readonly property real fahrenheit: ...</code> 表示「对外只读，但内部仍有绑定」。它不能从外部赋值，所以永远不会被谁意外改写；而 <code>celsius</code> 一变，它自动重算。</p>
+
+<div class="why">
+  <span class="t">这就是「派生状态」的正确写法</span>
+  很多人会写 <code>property real fahrenheit: 0</code>，然后在 <code>onCelsiusChanged</code> 里手动算。这是 Widgets 思维。<br>
+  正确做法：能算出来的，就不要存。存了就有「两个值不同步」的可能，而绑定从根上消灭了这种可能。
+</div>
+
+<h4>② <code>Slider</code> 这边为什么用 <code>Binding</code> 元素</h4>
+<p>最直觉的写法是 <code>value: page.celsius</code>。但 Slider 内部在拖动时会执行 <code>value = xxx</code>——<b>赋值会切断绑定</b>。结果：拖动一次之后，别处改 <code>celsius</code>，滑块就不跟了。</p>
+<p>所以拆成两半：</p>
+<ul>
+  <li>用户输入 → 数据源：<code>onMoved: page.celsius = value</code>（这是用户操作，允许赋值）；</li>
+  <li>数据源 → 控件：用 <code>Binding { target: ...; property: "value"; value: page.celsius }</code>，它不占用 <code>value</code> 的绑定槽，可以随时销毁/重建。</li>
+</ul>
+
+<p><code>restoreMode: Binding.RestoreNone</code> 的意思是：这个 Binding 被销毁时，不要去恢复 slider.value 的旧值（否则可能跳回一个莫名其妙的值）。</p>
+
+<h4>③ <code>toFixed(n)</code> 与字符串拼接</h4>
+<p><code>text</code> 是字符串属性，<code>celsius * 9 / 5 + 32</code> 是数字。QML 会隐式转字符串，但小数位数不可控。显式 <code>.toFixed(1)</code> 更稳，也顺便告诉阅读者这是格式化过的显示值。</p>
+
+<h4>④ <code>onEditingFinished</code></h4>
+<p>输入框在「按回车」或「失去焦点」时触发。这里才把文本转数字并写入 <code>celsius</code>。不要在 <code>onTextChanged</code> 里写——用户输到一半（比如刚输入一个 <code>-</code>）时数值是无效的。</p>
+
+<div class="checkpoint">
+  <span class="t">检查点 5</span>
+  ① 拖动滑块到 100，右侧显示 <code>100.0 °C</code>，华氏 <code>212.0 °F</code>，开尔文 <code>373.15 K</code>。<br>
+  ② 在输入框输入 <code>77</code> 回车，滑块跳到 25，摄氏度显示 <code>25.0 °C</code>。<br>
+  ③ 再拖滑块一次，确认滑块仍然自由、数值仍然同步——说明 Binding 生效。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s7">7. 第 7 步：联动演示页</h2>
+
+<p>这一页专门证明一件事：<b>界面上大部分「同步」根本不需要代码。</b></p>
+
+<span class="file-tag">qml/LinkagePage.qml</span>
+<pre><code>import QtQuick
+import QtQuick.Controls.Basic
+import QtQuick.Layouts
+
+Item {
+    id: page
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: 20
+        spacing: 20
+
+        Section {
+            title: qsTr("一个滑块，四处联动，零手工同步")
+
+            Text {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                color: "#555"
+                text: qsTr("下面的进度条、百分比文字、色块颜色，全部直接绑定到滑块的 value。整个页面没有一行 onValueChanged。")
+            }
+
+            Slider {
+                id: slider
+                Layout.fillWidth: true
+                from: 0
+                to: 100
+                value: 40   // 初始值，之后由用户拖动决定
+            }
+
+            RowLayout {
+                spacing: 16
+
+                ProgressBar {
+                    Layout.fillWidth: true
+                    // 绑定：滑块变，进度条自动变
+                    value: slider.value / 100
+                }
+
+                Label {
+                    Layout.preferredWidth: 64
+                    horizontalAlignment: Text.AlignRight
+                    font.bold: true
+                    // 绑定表达式里做格式化，不需要赋值
+                    text: slider.value.toFixed(0) + " %"
+                }
+            }
+
+            RowLayout {
+                spacing: 16
+
+                Rectangle {
+                    implicitWidth: 120
+                    implicitHeight: 56
+                    radius: 6
+                    // 色相随数值从蓝(0.6)到红(0.0)
+                    color: Qt.hsla(0.6 - slider.value / 100 * 0.6, 0.65, 0.55, 1.0)
+                }
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    implicitHeight: 56
+                    radius: 6
+                    color: "#f5f5f5"
+
+                    Rectangle {
+                        width: parent.width * slider.value / 100
+                        height: parent.height
+                        radius: parent.radius
+                        color: Qt.hsla(0.6 - slider.value / 100 * 0.6, 0.65, 0.55, 1.0)
+                    }
+                }
+            }
+        }
+
+        Section {
+            title: qsTr("换个数据源，界面不用改")
+
+            Text {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                color: "#555"
+                text: qsTr("三个按钮只修改 slider.value（数据源），所有视觉表现依旧是绑定派生出来的。")
+            }
+
+            RowLayout {
+                spacing: 8
+                Button {
+                    text: qsTr("0%")
+                    onClicked: slider.value = 0
+                }
+                Button {
+                    text: qsTr("25%")
+                    onClicked: slider.value = 25
+                }
+                Button {
+                    text: qsTr("100%")
+                    onClicked: slider.value = 100
+                }
+            }
+        }
+
+        Item { Layout.fillHeight: true }
+    }
+}</code></pre>
+
+<h3>7.1 关键点</h3>
+
+<h4>① 绑定的本质是「自动重算」</h4>
+<p>QML 会记录每个绑定表达式读了哪些属性（依赖）。当依赖变化时，自动重新求值。所以 <code>value: slider.value / 100</code> 里的 <code>slider.value</code> 一改，ProgressBar 就重算，不需要谁去通知它。</p>
+
+<div class="why">
+  <span class="t">为什么强调「零 onValueChanged」</span>
+  用 <code>onValueChanged</code> 手动同步，是「事件驱动」思维。<br>
+  声明式思维是：<b>描述「B 等于 A 的一半」，而不是「A 变的时候记得把 B 改掉」</b>。前者少一处漏写就少一个 bug，也不会忘记初始值。
+</div>
+
+<h4>② <code>Qt.hsla(h, s, l, a)</code></h4>
+<p>色相 h 取 0~1：0 是红，0.6 是蓝。表达式 <code>0.6 - value/100*0.6</code> 让 0% 时是蓝、100% 时是红，中间平滑过渡。用 HSL 比手算 RGB 直观得多。</p>
+
+<h4>③ 嵌套 Rectangle 的宽度绑定</h4>
+<p>内层 <code>width: parent.width * slider.value / 100</code>：父块的宽度一变（窗口缩放），这个绑定也会重算。注意父块有 <code>Layout.fillWidth: true</code>，所以它的宽度由布局决定，内层跟着走，形成一条完整的绑定链。</p>
+
+<div class="checkpoint">
+  <span class="t">检查点 6</span>
+  拖滑块，进度条、百分比文字、两块颜色、内侧填充宽度<b>同时</b>变化。点 0% / 25% / 100%，所有表现同步跳变。搜索你的代码，确认没有 <code>onValueChanged</code>。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s8">8. 第 8 步：计数器页</h2>
+
+<p>这一页提前接触模型（第 4 周会正式学），目的是让你体会：<b>值本身和「变化历史」是两个不同的数据</b>。</p>
+
+<span class="file-tag">qml/CounterPage.qml</span>
+<pre><code>pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Controls.Basic
+import QtQuick.Layouts
+
+Item {
+    id: page
+
+    property int value: 0
+
+    // 提前接触 ListModel：每一步的“变化前/变化后”都记下来，撤销就是把值恢复回去
+    ListModel { id: history }
+
+    function change(delta) {
+        var next = page.value + delta
+        history.append({
+            "delta": delta,
+            "before": page.value,
+            "after": next
+        })
+        page.value = next
+    }
+
+    function undo() {
+        if (history.count === 0)
+            return
+        var idx = history.count - 1
+        page.value = history.get(idx).before
+        history.remove(idx)
+    }
+
+    function reset() {
+        page.value = 0
+        history.clear()
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: 20
+        spacing: 16
+
+        Section {
+            title: qsTr("计数器：值 + 历史")
+
+            RowLayout {
+                spacing: 12
+
+                Label {
+                    font.pixelSize: 48
+                    font.bold: true
+                    // 绑定到 value，值变文字就变
+                    text: page.value.toString()
+                }
+
+                Item { Layout.fillWidth: true }
+
+                Button {
+                    text: qsTr("−1")
+                    onClicked: page.change(-1)
+                }
+                Button {
+                    text: qsTr("+1")
+                    onClicked: page.change(1)
+                }
+                Button {
+                    text: qsTr("+10")
+                    onClicked: page.change(10)
+                }
+            }
+
+            RowLayout {
+                spacing: 8
+
+                Button {
+                    text: qsTr("撤销")
+                    enabled: history.count &gt; 0   // 绑定：没有历史就自动置灰
+                    onClicked: page.undo()
+                }
+                Button {
+                    text: qsTr("重置")
+                    enabled: page.value !== 0 || history.count &gt; 0
+                    onClicked: page.reset()
+                }
+
+                Item { Layout.fillWidth: true }
+
+                Label {
+                    color: "#777"
+                    text: qsTr("历史 %1 步").arg(history.count)
+                }
+            }
+        }
+
+        Section {
+            title: qsTr("变化历史")
+
+            Item {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.minimumHeight: 160
+
+                ListView {
+                    id: historyView
+                    anchors.fill: parent
+                    clip: true
+                    spacing: 4
+                    model: history
+
+                    delegate: Rectangle {
+                        id: row
+
+                        required property int index
+                        required property int delta
+                        required property int before
+                        required property int after
+
+                        width: historyView.width
+                        height: 32
+                        radius: 4
+                        color: row.index % 2 === 0 ? "#fafafa" : "#f0f0f0"
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 10
+                            anchors.rightMargin: 10
+                            spacing: 10
+
+                            Label {
+                                Layout.preferredWidth: 90
+                                text: (row.delta &gt; 0 ? "+" : "") + row.delta
+                                color: row.delta &gt; 0 ? "#2e7d32" : "#c62828"
+                                font.bold: true
+                            }
+                            Label {
+                                Layout.fillWidth: true
+                                text: row.before + "  →  " + row.after
+                                color: "#444"
+                            }
+                            Label {
+                                text: "#" + (row.index + 1)
+                                color: "#999"
+                            }
+                        }
+                    }
+                }
+
+                Label {
+                    anchors.centerIn: parent
+                    visible: history.count === 0
+                    color: "#aaa"
+                    text: qsTr("还没有操作")
+                }
+            }
+        }
+    }
+}</code></pre>
+
+<h3>8.1 关键点</h3>
+
+<h4>① <code>ListModel</code> 的三个常用操作</h4>
+<table>
+  <tr><th>操作</th><th>写法</th><th>说明</th></tr>
+  <tr><td>追加</td><td><code>history.append({ "delta": 1, "before": 0, "after": 1 })</code></td><td>对象的键就是 role 名，后续 delegate 按 role 取值</td></tr>
+  <tr><td>读取</td><td><code>history.get(idx).before</code></td><td>返回该行的对象</td></tr>
+  <tr><td>删除</td><td><code>history.remove(idx)</code></td><td>删除一行，视图自动更新</td></tr>
+</table>
+
+<div class="why">
+  <span class="t">为什么撤销要记 <code>before</code> 而不是重算</span>
+  如果只记 <code>delta</code>，撤销就是 <code>value -= delta</code>。看起来能行，但一旦将来有「设为 100」这种操作，delta 就表达不了。<br>
+  记下「变化前」是个通用做法：撤销 = 恢复 <code>before</code>。这也是命令模式（Command）的雏形，将来接 C++ 的 <code>QUndoStack</code> 思路一致。
+</div>
+
+<h4>② delegate 里为什么写 <code>row.index</code> 而不是 <code>index</code></h4>
+<p>有了 <code>pragma ComponentBehavior: Bound</code>，delegate 的模型字段必须通过 <code>required property</code> 声明。声明之后它们在<b>该对象自身</b>上，不在父级上下文里。所以要么用 <code>row.index</code> 限定，要么省略 id 直接写 <code>index</code> 也可以（同一对象的作用域优先）。<b>写成 <code>row.xxx</code> 更明确，也避免和父级的同名属性混淆</b>——<code>qmllint</code> 会提示你加限定。</p>
+
+<h4>③ <code>enabled</code> 也是绑定</h4>
+<p><code>enabled: history.count &gt; 0</code>：没有历史时按钮自动灰色不可点。不用写「每次 append 后去 setEnabled(true)」。</p>
+
+<h4>④ 空列表提示</h4>
+<p>把 ListView 和「还没有操作」的 Label 放在同一个 <code>Item</code> 里，用 <code>visible: history.count === 0</code> 控制。注意不能把 Label 直接写进 ListView 内部——那会被当成 delegate 或内容子项，行为不可控。</p>
+
+<div class="checkpoint">
+  <span class="t">检查点 7</span>
+  ① 点 +1 三次，值显示 3，历史 3 行，每行是 <code>0 → 1</code>、<code>1 → 2</code>、<code>2 → 3</code>。<br>
+  ② 点撤销两次，值回到 1，历史剩 1 行。<br>
+  ③ 清空到 0 后，「撤销」「重置」都应自动变灰。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s9">9. 第 9 步：绑定破坏页（本工程最重要的一页）</h2>
+
+<p>如果只记住一件事，就记这个：<b>给一个有绑定的属性赋值，绑定就永久没了。</b></p>
+
+<span class="file-tag">qml/BindingBreakPage.qml</span>
+<pre><code>import QtQuick
+import QtQuick.Controls.Basic
+import QtQuick.Layouts
+
+Item {
+    id: page
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: 20
+        spacing: 20
+
+        Section {
+            title: qsTr("A. 先绑定，再赋值：绑定被永久破坏")
+
+            Text {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                color: "#555"
+                text: qsTr("蓝色块的 width 一开始绑定到容器宽度。点“width = 120”后，绑定被一个数字顶掉，之后再拉滑块它就不动了——除非你用 Qt.binding() 显式重建。")
+            }
+
+            RowLayout {
+                spacing: 12
+
+                Slider {
+                    id: boxSlider
+                    Layout.preferredWidth: 240
+                    from: 240
+                    to: 640
+                    value: 420
+                }
+                Label {
+                    text: qsTr("容器宽度 %1 px").arg(boxSlider.value.toFixed(0))
+                    color: "#666"
+                }
+                Item { Layout.fillWidth: true }
+                Button {
+                    text: qsTr("width = 120")
+                    onClicked: rectA.width = 120
+                }
+                Button {
+                    text: qsTr("恢复绑定")
+                    onClicked: rectA.width = Qt.binding(function() {
+                        return boxA.width - 24
+                    })
+                }
+            }
+
+            Rectangle {
+                id: boxA
+                width: boxSlider.value
+                height: 84
+                radius: 6
+                color: "#eef3fb"
+                border.color: "#c9d8ef"
+
+                Rectangle {
+                    id: rectA
+                    anchors.left: parent.left
+                    anchors.leftMargin: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: boxA.width - 24      // ← 绑定
+                    height: 40
+                    radius: 4
+                    color: "#4f8ef7"
+                }
+            }
+        }
+
+        Section {
+            title: qsTr("B. 用 Binding 元素：绑定可随时开关")
+
+            Text {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                color: "#555"
+                text: qsTr("橙色块没有写 width: ...，而是用 Binding 元素控制。关掉开关，width 立刻回落到自己的值（200）；打开又恢复跟随容器。这是“可撤销的绑定”。")
+            }
+
+            RowLayout {
+                spacing: 12
+
+                Switch {
+                    id: bindSwitch
+                    checked: true
+                    text: qsTr("绑定生效")
+                }
+                Label {
+                    text: qsTr("当前宽度 %1 px").arg(rectB.width.toFixed(0))
+                    color: "#666"
+                }
+                Item { Layout.fillWidth: true }
+            }
+
+            Rectangle {
+                id: boxB
+                width: boxSlider.value
+                height: 84
+                radius: 6
+                color: "#fdf3ea"
+                border.color: "#f0d5bd"
+
+                Rectangle {
+                    id: rectB
+                    anchors.left: parent.left
+                    anchors.leftMargin: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 200
+                    height: 40
+                    radius: 4
+                    color: "#f2994a"
+                }
+
+                Binding {
+                    target: rectB
+                    property: "width"
+                    value: boxB.width - 24
+                    when: bindSwitch.checked
+                    // 关闭时恢复为 width 原来的值（200），而不是让它自己乱跑
+                    restoreMode: Binding.RestoreBindingOrValue
+                }
+            }
+        }
+
+        Text {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            color: "#888"
+            font.pixelSize: 12
+            text: qsTr("结论：QML 的 width/height/x/y/color 等属性一旦被命令式赋过值，原来的绑定就没了。要“临时改、之后还能回去”，用 Binding + when，而不是 assign。")
+        }
+
+        Item { Layout.fillHeight: true }
+    }
+}</code></pre>
+
+<h3>9.1 机制解释</h3>
+
+<p>QML 的属性绑定不是「每次读取时计算」，而是<b>绑定表达式注册为依赖关系，依赖变化时把结果写进属性</b>。所以一个属性在任一时刻要么「由绑定驱动」，要么「由赋值驱动」，不能两者兼得。</p>
+
+<pre><code>width: boxA.width - 24      // 此时 width 由绑定驱动
+rectA.width = 120           // 赋值：先解除绑定，再写入 120
+                            // 从此以后 boxA 再怎么变，rectA 都不会变</code></pre>
+
+<div class="danger">
+  <span class="t">这是 QML 里最隐蔽的一类 bug</span>
+  它不报错、不警告，表现就是「界面卡住不动了」。最常见来源：在某个函数里写了 <code>item.width = ...</code> 做动画/初始化/适配，之后原来那行绑定就再也无效了。<br>
+  排查方法：用 <code>QSG_INFO</code> 看不出来，靠 QML Profiler 或二分注释代码；更彻底的办法是习惯用状态（<code>state</code>）、<code>Binding</code> 元素、<code>Behavior</code> 来实现变化，而不是赋值。
+</div>
+
+<h3>9.2 恢复绑定的两种方式</h3>
+
+<table>
+  <tr><th>方式</th><th>写法</th><th>适用场景</th></tr>
+  <tr><td>重建一次绑定</td><td><code>rectA.width = Qt.binding(function() { return boxA.width - 24 })</code></td><td>一次性、临时破坏后要恢复；或需要在运行时动态换公式</td></tr>
+  <tr><td>Binding 元素</td><td><code>Binding { target: ...; property: "width"; value: ...; when: cond }</code></td><td>绑定要能随时开关（切主题、切布局、禁用某功能）</td></tr>
+</table>
+
+<p><code>restoreMode</code> 决定 Binding 失效时怎么处理目标属性：</p>
+<ul>
+  <li><code>RestoreBindingOrValue</code>（默认）：如果原来有绑定就恢复绑定，否则恢复原来的值。本例中 <code>width: 200</code> 是字面值，所以关掉开关后回到 200。</li>
+  <li><code>RestoreNone</code>：什么都不恢复，保持最后的值。第 6 步的滑块用的就是这个。</li>
+  <li><code>RestoreBinding</code> / <code>RestoreValue</code>：只恢复绑定 / 只恢复值。</li>
+</ul>
+
+<div class="checkpoint">
+  <span class="t">检查点 8（重点）</span>
+  ① 拉「容器宽度」滑块，蓝块跟着变宽变窄。<br>
+  ② 点一次「width = 120」，蓝块变成 120 宽。<br>
+  ③ 再拉滑块：<b>蓝块不动了</b>——绑定已死。这就是本节要你亲眼看到的现象。<br>
+  ④ 点「恢复绑定」，再拉滑块：蓝块又跟着动了。<br>
+  ⑤ 关掉橙色区域的「绑定生效」开关，橙块回到 200；打开，橙块又跟容器走。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s10">10. 第 10 步：生命周期页</h2>
+
+<p>最后补上「对象什么时候被创建、什么时候被销毁」。这决定了你在 <code>onCompleted</code> 里能安全地做什么。</p>
+
+<span class="file-tag">qml/LifecyclePage.qml</span>
+<pre><code>pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Controls.Basic
+import QtQuick.Layouts
+
+Item {
+    id: page
+
+    ListModel { id: logModel }
+
+    function log(message) {
+        logModel.append({ "message": message })
+        console.log("[P1] " + message)
+    }
+
+    Component.onCompleted: log("LifecyclePage 根对象 onCompleted")
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: 20
+        spacing: 16
+
+        Section {
+            title: qsTr("创建顺序：父对象先完成，子对象后完成")
+
+            Text {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                color: "#555"
+                text: qsTr("打开控制台（Qt Creator 的 Application Output）能看到打印顺序；同时页面里的日志会实时追加。onCompleted 是“对象及子对象都构造完毕、绑定已求值”之后才触发的，所以别在里面读还没准备好的 C++ 数据。")
+            }
+
+            RowLayout {
+                spacing: 8
+
+                Button {
+                    text: qsTr("创建子组件")
+                    enabled: !loader.active
+                    onClicked: loader.active = true
+                }
+                Button {
+                    text: qsTr("销毁子组件")
+                    enabled: loader.active
+                    onClicked: loader.active = false
+                }
+                Button {
+                    text: qsTr("清空日志")
+                    onClicked: logModel.clear()
+                }
+
+                Item { Layout.fillWidth: true }
+
+                Label {
+                    color: "#777"
+                    text: qsTr("日志 %1 条").arg(logModel.count)
+                }
+            }
+        }
+
+        Section {
+            title: qsTr("动态创建（Loader + Component）")
+
+            Loader {
+                id: loader
+                Layout.fillWidth: true
+                active: false
+
+                sourceComponent: Component {
+                    Rectangle {
+                        implicitHeight: 64
+                        radius: 6
+                        color: "#eaf7ee"
+                        border.color: "#bfe3c9"
+
+                        Component.onCompleted: page.log("Loader 内子组件 onCompleted")
+                        Component.onDestruction: page.log("Loader 内子组件 onDestruction")
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.margins: 12
+                            spacing: 8
+                            Label {
+                                text: qsTr("我是被 Loader 动态创建的子组件")
+                                color: "#2e7d32"
+                                Layout.fillWidth: true
+                            }
+                            Label {
+                                text: qsTr("active = true")
+                                color: "#6c9"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Section {
+            title: qsTr("日志")
+
+            Item {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.minimumHeight: 140
+
+                ListView {
+                    id: logView
+                    anchors.fill: parent
+                    clip: true
+                    spacing: 2
+                    model: logModel
+
+                    delegate: Label {
+                        required property string message
+                        width: logView.width
+                        height: 26
+                        leftPadding: 8
+                        verticalAlignment: Text.AlignVCenter
+                        color: "#333"
+                        font.pixelSize: 12
+                        text: message
+                    }
+
+                    // 新日志自动滚到底
+                    onCountChanged: positionViewAtEnd()
+                }
+
+                Label {
+                    anchors.centerIn: parent
+                    visible: logModel.count === 0
+                    color: "#aaa"
+                    text: qsTr("暂无日志")
+                }
+            }
+        }
+    }
+}</code></pre>
+
+<h3>10.1 关键点</h3>
+
+<h4>① <code>Component.onCompleted</code> 的时机</h4>
+<p>它在「该对象及它的所有子对象都创建完、绑定都求过值、<code>Loader</code> 之外的东西都稳定」之后触发。父对象的 <code>onCompleted</code> 早于子对象的 <code>onCompleted</code>。</p>
+
+<div class="why">
+  <span class="t">为什么不在 <code>onCompleted</code> 里读 C++ 数据</span>
+  如果 C++ 侧的数据是在 <code>engine.load()</code> 之后才异步填充的，那么 <code>onCompleted</code> 时它可能还是空的。<br>
+  正确做法：由 C++ 侧主动发信号（属性变化通知），QML 用绑定或 <code>Connections</code> 响应。这也是后面第 5 周 ViewModel 的设计原则。
+</div>
+
+<h4>② <code>Loader</code> 的 <code>active</code></h4>
+<ul>
+  <li><code>active: false</code>：不创建；</li>
+  <li><code>active: true</code>：按 <code>sourceComponent</code> 创建；</li>
+  <li>再设回 <code>false</code>：销毁该对象，触发 <code>onDestruction</code>。</li>
+</ul>
+<p>这是 QML 里最常用的「按需加载」手段：首屏只加载必要页面，其余用 Loader 延迟加载，能明显降低启动时间和内存占用（第 16 周板端优化会再用到）。</p>
+
+<h4>③ <code>Component</code> 是什么</h4>
+<p>它是一段「还没实例化的 QML 模板」。写在文件里不会立刻创建对象，只有被 Loader / <code>createObject()</code> 使用时才实例化。注意它里面的代码只能引用<b>外部 id</b>（如 <code>page</code>），不能直接引用外部属性名。</p>
+
+<h4>④ <code>onCountChanged: positionViewAtEnd()</code></h4>
+<p>日志追加后自动滚到底部。这里 <code>onCountChanged</code> 是 ListView 自带的信号（视图条目数变化）。这种「视图行为」用信号处理器是合理的——它不是数据同步，而是滚动位置这种一次性动作。</p>
+
+<div class="checkpoint">
+  <span class="t">检查点 9</span>
+  ① 从其他标签切到「生命周期」时，日志立刻出现一条 <code>LifecyclePage 根对象 onCompleted</code>。<br>
+  ② 点「创建子组件」：出现绿色块，日志加一条 <code>Loader 内子组件 onCompleted</code>。<br>
+  ③ 点「销毁子组件」：绿块消失，日志加一条 <code>onDestruction</code>；此时「创建/销毁」按钮的可用状态互换。<br>
+  ④ 控制台（终端或 Qt Creator Application Output）里的打印顺序与页面日志一致。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s11">11. 第 11 步：qmllint 与警告清零</h2>
+
+<p>验收要求是 <code>qmllint</code> 零警告。先跑一次：</p>
+
+<pre><code>D:/Qt/Tools/CMake_64/bin/cmake.exe --build build/01-bindings --target BindingsLab_qmllint</code></pre>
+
+<p>如果全部按本文写，应该是 0 警告。如果你自己改写后出现下面这些，按表修：</p>
+
+<table>
+  <tr><th>警告</th><th>原因</th><th>修法</th></tr>
+  <tr>
+    <td><code>Unqualified access [unqualified]</code>（指向 <code>index</code>/<code>modelData</code>/外部 id）</td>
+    <td>delegate 或内联 <code>Component</code> 通过上下文查找名字</td>
+    <td>文件顶部加 <code>pragma ComponentBehavior: Bound</code>；模型字段声明成 <code>required property</code>；外部 id 用 id 限定（如 <code>page.log()</code>）</td>
+  </tr>
+  <tr>
+    <td><code>Unqualified access</code>（指向 <code>historyView.width</code> 这类）</td>
+    <td>delegate 里引用了外层 id</td>
+    <td>同上：<code>pragma ComponentBehavior: Bound</code> 允许绑定外层 id</td>
+  </tr>
+  <tr>
+    <td><code>Type ... not found</code> / <code>Failed to import</code></td>
+    <td>少了 <code>import QtQuick.Controls.Basic</code> 或 <code>QtQuick.Layouts</code></td>
+    <td>补 import；注意 <code>Label</code>/<code>Button</code>/<code>Slider</code> 都在 Controls 里</td>
+  </tr>
+  <tr>
+    <td><code>Property "xxx" not found</code></td>
+    <td>拼写错误，或 <code>required property</code> 的 role 名和 ListModel 里键名不一致</td>
+    <td>对照 ListModel 的键名（本工程是 <code>message</code>、<code>delta</code>、<code>before</code>、<code>after</code>）</td>
+  </tr>
+</table>
+
+<div class="why">
+  <span class="t">为什么值得花时间清零</span>
+  <code>qmllint</code> 的 <code>unqualified</code> 警告不只是风格问题：它指向的是「运行时靠字符串查找」的代码路径，在嵌入式设备上既慢又容易因为改名而静默失效。<b>零警告是第 1 周就要建立的肌肉记忆</b>，后面 13 个项目都保持这个标准。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s12">12. 验收清单与扩展练习</h2>
+
+<h3>12.1 验收（第 1 周末）</h3>
+
+<ul>
+  <li>[ ] 除用户输入外，没有为了同步 UI 而写的赋值（全局搜 <code>onValueChanged</code> 应为 0 处）</li>
+  <li>[ ] 能口头解释：<code>width: parent.width</code> 之后再 <code>width = 100</code> 为什么永久断开</li>
+  <li>[ ] 能解释 <code>Binding { when; restoreMode }</code> 与直接赋值的区别</li>
+  <li>[ ] 能说出 <code>Component.onCompleted</code> 的触发时机，以及为什么不在里面读 C++ 数据</li>
+  <li>[ ] <code>BindingsLab_qmllint</code> 零警告</li>
+  <li>[ ] 5 个页面全部可操作，检查点 5~9 全部通过</li>
+</ul>
+
+<h3>12.2 四个改造题（做完再打 tag）</h3>
+
+<ol>
+  <li><b>双向输入</b>：给温度页加一个可编辑的「摄氏度」输入框，仍然只保留 <code>celsius</code> 一个数据源。验证华氏框、摄氏度框、滑块三者不会互相打架。</li>
+  <li><b>渐变联动</b>：把联动页的色块换成 <code>Gradient</code>，两个颜色都从 <code>slider.value</code> 派生。</li>
+  <li><b>重做</b>：给计数器加「重做」，用第二个 ListModel 记录被撤销的操作。提示：撤销时把记录搬到 redo 栈，任何新操作清空 redo 栈。</li>
+  <li><b>required</b>：把 <code>Section.qml</code> 的 <code>property string title</code> 改成 <code>required property string title</code>，然后故意漏传一个 title，观察运行/检查阶段报什么。</li>
+</ol>
+
+<h3>12.3 写复盘笔记（<code>docs/notes/week-01.md</code>）</h3>
+
+<pre><code># 第 1 周：绑定实验台
+
+## 做了什么
+- 项目路径：
+- 5 个页面分别验证了什么：
+
+## 三个新认知
+1.
+2.
+3.
+
+## 踩坑记录
+| 现象 | 原因 | 解决 | 最小复现 |
+|---|---|---|---|
+
+## 自测
+- width 绑定被断开的代码：
+- 用 Binding 恢复的代码：
+- qmllint 结果：</code></pre>
+
+<h3>12.4 打标签</h3>
+
+<pre><code>git add projects/01-bindings
+git commit -m "P1: 绑定实验台"
+git tag p1-done</code></pre>
+
+<!-- ============================================================ -->
+<h2 id="s13">13. 知识点索引 + 排错手册</h2>
+
+<h3>13.1 概念 → 出现位置</h3>
+
+<table>
+  <tr><th>概念</th><th>在哪里用到</th><th>一句话</th></tr>
+  <tr><td>模块 URI / 类型名</td><td>CMakeLists.txt、main.cpp</td><td>URI 是模块名，文件名是类型名，两者一起定位入口</td></tr>
+  <tr><td><code>QQuickStyle</code></td><td>main.cpp</td><td>必须在 <code>QGuiApplication</code> 之前设置</td></tr>
+  <tr><td><code>loadFromModule</code></td><td>main.cpp</td><td>模块名 + 类型名加载根对象，替代硬编码 qrc 路径</td></tr>
+  <tr><td>默认属性 / <code>property alias</code></td><td>Section.qml</td><td>把「写在花括号里的子项」重定向到内层容器</td></tr>
+  <tr><td><code>property</code> 自定义属性</td><td>所有页面</td><td>QML 对象也能有自己的状态</td></tr>
+  <tr><td><code>readonly property</code></td><td>温度页</td><td>只读但仍参与绑定，适合派生值</td></tr>
+  <tr><td>绑定表达式</td><td>联动页</td><td>依赖变化自动重算，不需要通知</td></tr>
+  <tr><td>绑定被赋值破坏</td><td>绑定破坏页</td><td>赋值会切断绑定，且不可自动恢复</td></tr>
+  <tr><td><code>Qt.binding()</code></td><td>绑定破坏页</td><td>运行时重建绑定</td></tr>
+  <tr><td><code>Binding</code> + <code>when</code></td><td>温度页、绑定破坏页</td><td>显式、可开关、可恢复的绑定</td></tr>
+  <tr><td><code>ListModel</code></td><td>计数器页、生命周期页</td><td>轻量数据模型，append/get/remove/clear</td></tr>
+  <tr><td><code>required property</code></td><td>Main.qml、两个 ListView</td><td>配合 Bound，把模型字段变成编译期检查的属性</td></tr>
+  <tr><td><code>enabled</code> 绑定</td><td>计数器页</td><td>可用状态也能声明式表达</td></tr>
+  <tr><td><code>Component.onCompleted</code></td><td>生命周期页</td><td>对象树构建完成、绑定已求值之后触发</td></tr>
+  <tr><td><code>Loader</code> / <code>Component</code></td><td>生命周期页</td><td>按需创建、随时销毁，省启动时间和内存</td></tr>
+  <tr><td><code>pragma ComponentBehavior: Bound</code></td><td>Main、计数器、生命周期</td><td>新工程建议默认加，消除上下文查找</td></tr>
+</table>
+
+<h3>13.2 排错手册</h3>
+
+<table>
+  <tr><th>现象</th><th>原因</th><th>处理</th></tr>
+  <tr>
+    <td>运行报 <code>libunwind.dll: cannot open shared object file</code></td>
+    <td>PATH 里没有 Qt 的 bin</td>
+    <td><code>export PATH="/d/Qt/6.12.1/llvm-mingw_64/bin:$PATH"</code></td>
+  </tr>
+  <tr>
+    <td>配置报 <code>Could not find a package configuration file provided by "Qt6"</code></td>
+    <td>没传 <code>CMAKE_PREFIX_PATH</code>，或路径写错</td>
+    <td>确认 <code>D:/Qt/6.12.1/llvm-mingw_64/lib/cmake/Qt6</code> 存在</td>
+  </tr>
+  <tr>
+    <td>编译报 <code>fatal error: QGuiApplication: No such file or directory</code></td>
+    <td>用了 msvc 的 kit 编 llvm-mingw 的 Qt，或没链接模块</td>
+    <td>检查 <code>CMAKE_CXX_COMPILER</code> 与 Qt 套件是否配套</td>
+  </tr>
+  <tr>
+    <td>运行窗口一闪退，控制台有 <code>module "BindingsLab" is not installed</code></td>
+    <td>QML 模块没被编进资源（<code>QML_FILES</code> 漏写、或没重新构建）</td>
+    <td>把文件加进 <code>QML_FILES</code>，重新配置并构建</td>
+  </tr>
+  <tr>
+    <td>点了标签页内容不切换</td>
+    <td>StackLayout 没有绑定 <code>currentIndex: bar.currentIndex</code></td>
+    <td>补上这一行</td>
+  </tr>
+  <tr>
+    <td>页面内容挤在左上角、边距为 0</td>
+    <td>页面根是 ColumnLayout，直接写在 StackLayout 里，<code>anchors.margins</code> 无处生效</td>
+    <td>页面根用 <code>Item</code>，内部 <code>ColumnLayout { anchors.fill: parent; anchors.margins: 20 }</code></td>
+  </tr>
+  <tr>
+    <td>中文字体显示成方块（板端）</td>
+    <td>目标系统没装中文字体</td>
+    <td>见学习方案 6.3 的字体一节；PC 上一般不会遇到</td>
+  </tr>
+  <tr>
+    <td><code>qmllint</code> 报一堆 unqualified</td>
+    <td>缺少 <code>pragma ComponentBehavior: Bound</code> 或外部 id 没限定</td>
+    <td>见第 11 步表格</td>
+  </tr>
+</table>
+
+<h3>13.3 学完自测（先答，再看答案）</h3>
+
+<details>
+  <summary>Q1：为什么 <code>value: page.celsius</code> 写在 Slider 上会失效？</summary>
+  <p>因为 Slider 内部拖动时执行的是 <code>value = ...</code> 赋值，赋值会解除该属性的绑定。之后 <code>celsius</code> 再变，Slider 不再重算。解决办法是用 <code>Binding</code> 元素单独驱动 value，或在需要时用 <code>Qt.binding()</code> 重建。</p>
+</details>
+
+<details>
+  <summary>Q2：<code>readonly property real fahrenheit: ...</code> 里的「readonly」限制了什么？</summary>
+  <p>只限制「从外部/脚本赋值」。它内部的绑定依然有效，依赖变化时会重算。所以它适合表达「派生状态」。</p>
+</details>
+
+<details>
+  <summary>Q3：为什么不推荐在 <code>onCompleted</code> 里读 C++ 的异步数据？</summary>
+  <p><code>onCompleted</code> 只保证 QML 对象树和绑定就绪，不保证 C++ 侧数据已加载。应当由 C++ 通过属性通知/信号驱动 QML 更新，这也是 ViewModel 的设计方式。</p>
+</details>
+
+<details>
+  <summary>Q4：<code>Binding</code> 的 <code>restoreMode</code> 默认是哪个？关掉 <code>when</code> 后 rectB 为什么回到 200？</summary>
+  <p>默认是 <code>RestoreBindingOrValue</code>。rectB 的 width 原本是字面值 200（没有绑定），所以恢复「值」就是回到 200。</p>
+</details>
+
+<details>
+  <summary>Q5：<code>pragma ComponentBehavior: Bound</code> 解决了什么问题？</summary>
+  <p>不再让 delegate/Component 通过上下文做动态名字查找：外部 id 变成真正的绑定，模型字段必须声明为 required property，从而获得编译期检查和更好的性能。</p>
+</details>
+
+</main>
+
+<footer>
+  <p>配套文档：<code>QML学习方案.md</code> 第 1 周 · P1。下一周：P2 响应式设备仪表盘外壳（anchors / Layouts / 高 DPI / StackView）。</p>
+  <p>遇到文档没覆盖的问题，先记到 <code>docs/notes/week-01.md</code> 的踩坑表里，再回头补文档。</p>
+</footer>
+
+</body>
+</html>

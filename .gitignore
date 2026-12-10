@@ -1,0 +1,33 @@
+# 构建产物
+build/
+build-*/
+out/
+
+# Qt Creator
+*.user
+*.user.*
+CMakeLists.txt.user*
+.qtc_clangd/
+.idea/
+
+# CMake 本机私有 presets（跨平台共享的配置在 CMakePresets.json）
+CMakeUserPresets.json
+
+# 本地参考资料（体积大/第三方版权，不入库）
+reference/*.pdf
+
+# 编译中间产物
+*.o
+*.obj
+*.exe
+*.dll
+*.pdb
+*.ilk
+moc_*.cpp
+qrc_*.cpp
+ui_*.h
+
+# 运行产物
+*.log
+*.db
+*.sqlite

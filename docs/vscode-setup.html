@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VS Code + Qt 6.12.1 开发调试配置（Windows / Ubuntu）</title>
+<style>
+  :root {
+    --fg: #22262b;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --code-bg: #1f2430;
+    --code-fg: #e6e6e6;
+    --inline-bg: #f3f4f6;
+    --green: #15803d;
+    --green-bg: #f0fdf4;
+    --orange: #b45309;
+    --orange-bg: #fffbeb;
+    --red: #b91c1c;
+    --red-bg: #fef2f2;
+    --purple: #6d28d9;
+    --purple-bg: #f5f3ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0 20px 80px;
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    color: var(--fg);
+    background: #fff;
+    line-height: 1.75;
+    font-size: 16px;
+  }
+  main { max-width: 940px; margin: 0 auto; }
+  header.hero { max-width: 940px; margin: 0 auto 28px; padding: 36px 0 24px; border-bottom: 2px solid var(--line); }
+  header.hero .badge {
+    display: inline-block; font-size: 12px; letter-spacing: .08em; color: var(--accent);
+    background: var(--accent-soft); border-radius: 999px; padding: 3px 12px; margin-bottom: 12px;
+  }
+  h1 { font-size: 29px; margin: 0 0 10px; line-height: 1.3; }
+  .lead { color: var(--muted); margin: 0 0 18px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: var(--muted); }
+  .meta b { color: var(--fg); font-weight: 600; }
+
+  h2 { font-size: 23px; margin: 46px 0 14px; padding-top: 10px; border-top: 1px solid var(--line); }
+  h3 { font-size: 18px; margin: 28px 0 10px; }
+  h4 { font-size: 16px; margin: 20px 0 8px; }
+  p { margin: 10px 0; }
+  ul, ol { margin: 10px 0; padding-left: 24px; }
+  li { margin: 5px 0; }
+  a { color: var(--accent); }
+
+  code {
+    font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+    background: var(--inline-bg); border-radius: 4px; padding: 1px 5px; font-size: .9em;
+  }
+  pre {
+    background: var(--code-bg); color: var(--code-fg); border-radius: 8px;
+    padding: 14px 16px; overflow-x: auto; font-size: 13.5px; line-height: 1.6; margin: 14px 0;
+  }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  .file-tag {
+    display: inline-block; font-family: Consolas, monospace; font-size: 12px;
+    background: #111827; color: #d1d5db; border-radius: 6px 6px 0 0;
+    padding: 3px 10px; margin-bottom: -14px; position: relative; top: 14px;
+  }
+
+  table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 14.5px; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  th { background: #f9fafb; font-weight: 600; }
+
+  .callout { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 12px 16px; border-radius: 0 6px 6px 0; margin: 16px 0; }
+  .callout .t { font-weight: 700; display: block; margin-bottom: 4px; }
+  .why { border-left-color: var(--purple); background: var(--purple-bg); }
+  .why .t { color: var(--purple); }
+  .warn { border-left-color: var(--orange); background: var(--orange-bg); }
+  .warn .t { color: var(--orange); }
+  .checkpoint { border-left-color: var(--green); background: var(--green-bg); }
+  .checkpoint .t { color: var(--green); }
+  .danger { border-left-color: var(--red); background: var(--red-bg); }
+  .danger .t { color: var(--red); }
+
+  details { border: 1px solid var(--line); border-radius: 8px; padding: 0 16px; margin: 16px 0; background: #fcfcfd; }
+  details[open] { padding-bottom: 12px; }
+  summary { cursor: pointer; font-weight: 600; padding: 12px 0; color: var(--accent); user-select: none; }
+
+  .toc { background: #f9fafb; border: 1px solid var(--line); border-radius: 10px; padding: 14px 22px; margin: 20px 0 0; }
+  .toc ol { margin: 6px 0; }
+  .toc a { text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+
+  .steps { counter-reset: step; list-style: none; padding-left: 0; }
+  .steps > li { position: relative; padding-left: 42px; margin: 10px 0; }
+  .steps > li::before {
+    counter-increment: step; content: counter(step);
+    position: absolute; left: 0; top: 2px; width: 26px; height: 26px;
+    border-radius: 50%; background: var(--accent); color: #fff; font-size: 14px;
+    font-weight: 700; text-align: center; line-height: 26px;
+  }
+
+  .kbd {
+    font-family: Consolas, monospace; border: 1px solid #cbd5e1; border-bottom-width: 2px;
+    border-radius: 4px; padding: 0 5px; font-size: .85em; background: #f8fafc;
+  }
+  footer { max-width: 940px; margin: 60px auto 0; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <span class="badge">开发环境 · 工具链</span>
+  <h1>VS Code + Qt 6.12.1 开发与调试配置（Windows / Ubuntu）</h1>
+  <p class="lead">把「能构建、能补全、能断点、能看 QML 报错」四件事配到位，并且同一套仓库配置在 Windows 与 Ubuntu 上都能用：跨平台部分进 <code>.vscode/</code>，和操作系统相关的路径进 <code>CMakePresets.json</code>，由 preset 的 <code>condition</code> 自动选择。</p>
+  <div class="meta">
+    <span><b>VS Code</b> 任意近期版本</span>
+    <span><b>Windows</b> Qt 6.12.1 / llvm-mingw_64</span>
+    <span><b>Ubuntu</b> Qt 6.12.1 gcc_64（或系统 Qt 6.8+）</span>
+    <span><b>构建</b> CMake + Ninja + CMakePresets</span>
+  </div>
+</header>
+
+<main>
+
+<div class="toc">
+  <b>本页目录</b>
+  <ol>
+    <li><a href="#s0">先确认三个事实（为什么配置要这么写）</a></li>
+    <li><a href="#s1">装扩展</a></li>
+    <li><a href="#s2">打开哪个文件夹</a></li>
+    <li><a href="#s3">构建配置：CMakePresets.json + settings.json</a></li>
+    <li><a href="#s4">.vscode/tasks.json（构建 / qmllint）</a></li>
+    <li><a href="#s5">.vscode/launch.json（Windows 用 LLDB / Ubuntu 用 GDB）</a></li>
+    <li><a href="#s6">第一次跑通</a></li>
+    <li><a href="#s7">QML 支持：qmlls 与 QML 调试</a></li>
+    <li><a href="#s8">每周换项目的操作</a></li>
+    <li><a href="#s9">排错手册</a></li>
+    <li><a href="#s10">附录：四个文件完整版 + 验收清单</a></li>
+    <li><a href="#s11">Ubuntu 26.04 环境（Linux 专章）</a></li>
+  </ol>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s0">0. 先确认三个事实（为什么配置要这么写）</h2>
+
+<p>下面三条不是经验之谈，是在你机器上核对过的。配置里的几个「反直觉」选择都由它们决定。</p>
+
+<table>
+  <tr><th>事实</th><th>怎么核实的</th><th>对配置的影响</th></tr>
+  <tr>
+    <td><b>官方 Qt 6.12.1 安装包没有 Debug 版 Qt DLL</b></td>
+    <td><code>D:/Qt/6.12.1/llvm-mingw_64/bin/Qt6Cored.dll</code> 不存在</td>
+    <td>构建类型用 <code>RelWithDebInfo</code>，不能用 <code>Debug</code>（否则程序起不来，报找不到 Qt6Cored.dll）</td>
+  </tr>
+  <tr>
+    <td><b>llvm-mingw 没有 gdb，只有 LLDB</b></td>
+    <td><code>D:/Qt/Tools/llvm-mingw2217_64/bin/</code> 下有 <code>lldb.exe</code>、<code>lldb-mi.exe</code>、<code>lldb-dap.exe</code>、<code>clangd.exe</code>，没有 <code>gdb.exe</code></td>
+    <td>调试配置 <code>MIMode</code> 写 <code>lldb</code>，调试器路径指向 <code>lldb-mi.exe</code></td>
+  </tr>
+  <tr>
+    <td><b>Qt 6.12.1 自带 QML 语言服务器</b></td>
+    <td><code>D:/Qt/6.12.1/llvm-mingw_64/bin/qmlls.exe</code> 存在</td>
+    <td>可以用 QML 补全与实时检查（第 7 节）</td>
+  </tr>
+</table>
+
+<div class="why">
+  <span class="t">为什么不用 Debug 构建</span>
+  Debug 构建会去链接 <code>Qt6Cored.dll</code> / <code>Qt6Guid.dll</code> 等调试版 Qt 库。Qt 官方在线安装器在 Windows 上默认<b>不安装</b>调试库（要自己编译 Qt 才有）。所以你写 <code>CMAKE_BUILD_TYPE=Debug</code> 能编译通过，但一运行就报缺 DLL。<br>
+  <code>RelWithDebInfo</code> = 优化版二进制 + 完整调试信息，链接的是 release Qt DLL，断点、单步、看变量都正常。学习阶段它就是最优解。
+</div>
+
+<div class="danger">
+  <span class="t">不要为了调试去装 msvc2022_64 的 Qt</span>
+  你机器上确实有 <code>D:/Qt/6.12.1/msvc2022_64</code>，它可能带 Debug 库；但那是 MSVC 编译的，和 llvm-mingw 的 ABI 不兼容，混用会出各种诡异问题。既然主 kit 是 llvm-mingw，就一直用它。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s1">1. 装扩展</h2>
+
+<p>命令面板（<span class="kbd">Ctrl</span>+<span class="kbd">Shift</span>+<span class="kbd">X</span>）里搜索并安装：</p>
+
+<table>
+  <tr><th>扩展</th><th>ID</th><th>作用</th><th>必需</th></tr>
+  <tr><td>Qt Extension Pack</td><td><code>TheQtCompany.qt</code></td><td>官方包：Qt Core / C++ / QML / UI 四个扩展的组合，能识别 Qt kit、QML 高亮、调 qmllint</td><td>是</td></tr>
+  <tr><td>CMake Tools</td><td><code>ms-vscode.cmake-tools</code></td><td>状态栏配置/构建/运行，导出 compile_commands.json</td><td>是</td></tr>
+  <tr><td>C/C++</td><td><code>ms-vscode.cpptools</code></td><td>C++ 跳转、补全、断点调试</td><td>是</td></tr>
+  <tr><td>CodeLLDB</td><td><code>vadimcn.vscode-lldb</code></td><td>备选调试器。cpptools 的 LLDB 不听话时换它</td><td>备选</td></tr>
+</table>
+
+<p>装完 Qt Extension Pack 后，命令面板执行：</p>
+
+<ol class="steps">
+  <li><b>Qt: Open Qt Extension settings</b>，把 Qt 安装根目录指到 <code>D:/Qt/6.12.1/llvm-mingw_64</code>。</li>
+  <li>如果它提示注册 kit / 选择 kit，选带 <code>llvm-mingw</code> 的那个；没有就跳过，第 3 节的 settings 会把编译器写死。</li>
+</ol>
+
+<div class="warn">
+  <span class="t">别同时开两套 C++ 语言服务</span>
+  再装 <code>llvm-vs-code-extensions.vscode-clangd</code> 会和 cpptools 抢补全，出现「补全时好时坏 / 头文件红波浪线」。二选一，本方案用 cpptools。真想用 clangd，就禁用 cpptools 的 IntelliSense（<code>C_Cpp.intelliSenseEngine: "disabled"</code>）。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s2">2. 打开哪个文件夹</h2>
+
+<p><b>打开仓库根目录 <code>E:\qml_learning</code></b>，不是 <code>projects/01-bindings</code>。</p>
+
+<p>理由：</p>
+<ul>
+  <li>构建目录、<code>.git</code>、学习方案、指导文档都在根上，路径与文档里的命令一致；</li>
+  <li>你现有的 <code>build/01-bindings</code> 可以直接复用，不用重新配置；</li>
+  <li>以后每周只改两行 <code>sourceDirectory</code> / <code>buildDirectory</code>，不用复制一套配置。</li>
+</ul>
+
+<p>因为根目录没有 <code>CMakeLists.txt</code>，需要靠 <code>cmake.sourceDirectory</code> 指向具体项目——这就是第 3 节第一项设置。</p>
+
+<!-- ============================================================ -->
+<h2 id="s3">3. 构建配置：CMakePresets.json + settings.json</h2>
+
+<p>跨平台的关键就在这一步：<b>和操作系统相关的路径不写进 <code>settings.json</code></b>。VS Code 的 settings 没有「按操作系统分支」的语法，写死 <code>D:/Qt/...</code>，换到 Ubuntu 必然报错。做法是把这些路径放进每个项目自己的 <code>CMakePresets.json</code>，用 <code>condition</code> 按 <code>${hostSystemName}</code> 自动启用对应 preset。</p>
+
+<span class="file-tag">projects/01-bindings/CMakePresets.json</span>
+<pre><code>{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/../../build/${sourceDirName}",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
+      "name": "windows",
+      "displayName": "Windows · clang (llvm-mingw) + Qt 6.12.1",
+      "inherits": "base",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+      "cacheVariables": {
+        "CMAKE_PREFIX_PATH": "D:/Qt/6.12.1/llvm-mingw_64",
+        "CMAKE_CXX_COMPILER": "D:/Qt/Tools/llvm-mingw2217_64/bin/clang++.exe",
+        "CMAKE_MAKE_PROGRAM": "D:/Qt/Tools/Ninja/ninja.exe"
+      }
+    },
+    {
+      "name": "linux",
+      "displayName": "Linux · gcc + Qt 6.12.1",
+      "inherits": "base",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" },
+      "cacheVariables": {
+        "CMAKE_PREFIX_PATH": "$env{HOME}/Qt/6.12.1/gcc_64;/opt/Qt/6.12.1/gcc_64"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "windows", "configurePreset": "windows",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" } },
+    { "name": "linux", "configurePreset": "linux",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" } }
+  ]
+}</code></pre>
+
+<h3>3.1 这个文件在做什么</h3>
+
+<table>
+  <tr><th>字段</th><th>作用</th><th>不改会怎样</th></tr>
+  <tr><td><code>binaryDir</code></td><td>构建目录统一为 <code>build/${sourceDirName}</code>，即 <code>build/01-bindings</code>；复制到新项目不用改</td><td>默认生成 <code>build/</code>，和文档里的命令对不上</td></tr>
+  <tr><td><code>CMAKE_BUILD_TYPE</code></td><td><code>RelWithDebInfo</code>：带调试信息的优化版</td><td>Windows 用 Debug 会链接不存在的 <code>Qt6Cored.dll</code></td></tr>
+  <tr><td><code>CMAKE_EXPORT_COMPILE_COMMANDS</code></td><td>生成 <code>compile_commands.json</code> 给 cpptools 用</td><td>Qt 头文件标红、跳转失效</td></tr>
+  <tr><td><code>condition</code></td><td>按宿主系统启用 preset：Windows 上只看得到 <code>windows</code>，Ubuntu 上只看得到 <code>linux</code></td><td>两个 preset 同时可选，容易选错、报「编译器不存在」</td></tr>
+  <tr><td><code>CMAKE_MAKE_PROGRAM</code></td><td>Windows 上 ninja 不在 PATH，必须给绝对路径</td><td>CMake 报 <code>CMAKE_MAKE_PROGRAM not set</code></td></tr>
+  <tr><td><code>CMAKE_PREFIX_PATH</code></td><td>告诉 CMake 去哪找 Qt</td><td><code>Could not find Qt6</code></td></tr>
+</table>
+
+<div class="why">
+  <span class="t">为什么 Linux 的 Qt 路径写两个</span>
+  <code>$env{HOME}/Qt/6.12.1/gcc_64;/opt/Qt/6.12.1/gcc_64</code> 是候选列表：在线安装器默认装到 <code>~/Qt/6.12.1/gcc_64</code>，系统级安装可能在 <code>/opt/Qt</code>。两个都不存在时，CMake 会退回默认搜索路径，所以用 <code>apt</code> 装的 Qt6 也能找到。
+</div>
+
+<div class="warn">
+  <span class="t">CMakePresets.json 进仓库，CMakeUserPresets.json 不进</span>
+  <code>CMakeUserPresets.json</code> 是本机私有覆盖（例如临时换编译器），已经在 <code>.gitignore</code> 里忽略；共享配置只改 <code>CMakePresets.json</code>。
+</div>
+
+<h3>3.2 .vscode/settings.json</h3>
+
+<p>settings 只留跨平台的部分，以及按平台分开的终端环境变量：</p>
+
+<span class="file-tag">.vscode/settings.json</span>
+<pre><code>{
+  "cmake.useCMakePresets": "always",
+  "cmake.sourceDirectory": "${workspaceFolder}/projects/01-bindings",
+  "cmake.configureOnOpen": true,
+
+  "C_Cpp.default.compileCommands": "${workspaceFolder}/build/01-bindings/compile_commands.json",
+  "C_Cpp.default.cppStandard": "c++20",
+
+  "search.exclude": { "**/build": true },
+
+  "terminal.integrated.env.windows": {
+    "PATH": "D:/Qt/6.12.1/llvm-mingw_64/bin;D:/Qt/Tools/llvm-mingw2217_64/bin;${env:PATH}",
+    "QT_ASSUME_STDERR_HAS_CONSOLE": "1"
+  },
+  "terminal.integrated.env.linux": {
+    "PATH": "${env:HOME}/Qt/6.12.1/gcc_64/bin:/opt/Qt/6.12.1/gcc_64/bin:${env:PATH}",
+    "QT_ASSUME_STDERR_HAS_CONSOLE": "1"
+  }
+}</code></pre>
+
+<table>
+  <tr><th>设置</th><th>作用</th><th>不改会怎样</th></tr>
+  <tr><td><code>cmake.useCMakePresets</code></td><td>强制走 presets，不再用 kit 那套配置</td><td>CMake Tools 按 kit 配置，和 presets 互相覆盖</td></tr>
+  <tr><td><code>cmake.sourceDirectory</code></td><td>指向当前项目的源码目录，presets 也从这里读</td><td>根目录没有 CMakeLists.txt，报 <code>no CMakeLists.txt found</code></td></tr>
+  <tr><td><code>C_Cpp.default.compileCommands</code></td><td>把 compile_commands.json 喂给 cpptools</td><td>补全靠猜，Qt 头文件标红</td></tr>
+  <tr><td><code>terminal.integrated.env.windows</code></td><td>给 Windows 终端加 Qt bin 与工具链 bin</td><td>终端里跑 exe 缺 DLL；QML 报错看不到</td></tr>
+  <tr><td><code>terminal.integrated.env.linux</code></td><td>给 Linux 终端加 Qt bin</td><td>终端里跑构建产物缺 <code>.so</code>（另见 launch 的 <code>LD_LIBRARY_PATH</code>）</td></tr>
+</table>
+
+<div class="why">
+  <span class="t">为什么 <code>terminal.integrated.env.windows</code> / <code>.linux</code> 可以同时写</span>
+  这两个是 VS Code 里少数<b>本身按平台区分</b>的设置键：Windows 只读 <code>.windows</code>，Linux 只读 <code>.linux</code>，互不干扰。构建相关的路径没有这种键，所以才需要 CMakePresets。
+</div>
+
+<div class="callout">
+  <span class="t">cmake 可执行文件路径不用写在这里</span>
+  Qt 扩展启动时会检查 <code>cmake.cmakePath</code>，发现是默认值 <code>cmake</code> 就去找 Qt 安装里的 CMake，并写进<b>用户设置</b>（Windows 上通常是 <code>D:/Qt/Tools/CMake_64/bin/cmake.exe</code>）。可能弹一个提示 <b>“CMake executable found in Qt installation … Use”</b>，点 <b>Use</b> 即可。这样每台机器各用各的路径，仓库里不出现绝对路径；也可以在用户设置里手动补一条。
+</div>
+
+<h3>3.3 应用设置</h3>
+
+<p>保存后打开项目，CMake Tools 会自动选中唯一可用的 preset 并配置。若没有自动发生，命令面板执行 <b>CMake: Select Configure Preset</b> → 选 <code>windows</code>（Ubuntu 上选 <code>linux</code>），再执行 <b>CMake: Configure</b>。</p>
+
+<p>只有两种情况需要 <b>CMake: Delete Cache and Reconfigure</b>：切换了 preset，或改了 <code>CMakePresets.json</code> 里的 <code>cacheVariables</code>。日常改代码不用。</p>
+
+<div class="checkpoint">
+  <span class="t">检查点 1</span>
+  ① 状态栏能看到 preset 名（<code>windows</code>）和 <code>RelWithDebInfo</code>；<br>
+  ② <code>build/01-bindings/compile_commands.json</code> 存在；<br>
+  ③ 打开 <code>main.cpp</code>，右键 <code>QGuiApplication</code> → Go to Definition 能跳到 Qt 头文件。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s4">4. .vscode/tasks.json</h2>
+
+<p><code>launch.json</code> 需要一个构建任务做 <code>preLaunchTask</code>；顺便把 qmllint、configure、clean 也做成任务。任务用 CMake Tools 提供的 <code>type: "cmake"</code>，<b>不写 cmake 路径、不写构建目录</b>，它自动跟随当前 preset，所以 Windows 和 Ubuntu 共用同一份文件。</p>
+
+<span class="file-tag">.vscode/tasks.json</span>
+<pre><code>{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build",
+      "type": "cmake",
+      "command": "build",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "qmllint",
+      "type": "cmake",
+      "command": "build",
+      "targets": ["BindingsLab_qmllint"],
+      "problemMatcher": []
+    },
+    { "label": "configure", "type": "cmake", "command": "configure", "problemMatcher": [] },
+    { "label": "clean",     "type": "cmake", "command": "clean",     "problemMatcher": [] }
+  ]
+}</code></pre>
+
+<p>用法：</p>
+<ul>
+  <li><span class="kbd">Ctrl</span>+<span class="kbd">Shift</span>+<span class="kbd">B</span> → 默认构建任务 <code>build</code>；</li>
+  <li>命令面板 <b>Tasks: Run Task</b> → <code>qmllint</code>，QML 警告带文件名和行号；</li>
+  <li><code>$gcc</code> 对 clang 的输出同样有效，编译错误会标在编辑器行上。</li>
+</ul>
+
+<div class="callout">
+  <span class="t">换项目时 qmllint 的 target 名要跟着改</span>
+  target 名是 <code>&lt;可执行目标名&gt;_qmllint</code>，P2 可能是 <code>ShellLab_qmllint</code>。<code>build</code> 任务不用改。
+</div>
+
+<div class="warn">
+  <span class="t">不要在任务里写 <code>cmake --build build/01-bindings</code></span>
+  那样在 Windows 上还得解决 <code>cmake</code> 不在 PATH 的问题。<code>type: "cmake"</code> 由 CMake Tools 负责找 cmake（见 3.2 的说明），跨平台最省事。想在终端里用命令行，就写 <code>cmake --build --preset windows</code>（Ubuntu 上 <code>--preset linux</code>）。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s5">5. .vscode/launch.json</h2>
+
+<p>调试配置用 <code>windows</code> / <code>linux</code> 两个平台块，公共字段写在外面。VS Code 的调试配置原生支持按平台覆盖，所以一份文件能同时服务两台机器。</p>
+
+<span class="file-tag">.vscode/launch.json</span>
+<pre><code>{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "P1 Debug (LLDB/GDB)",
+      "type": "cppdbg",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/projects/01-bindings",
+      "program": "${workspaceFolder}/build/01-bindings/BindingsLab.exe",
+      "stopAtEntry": false,
+      "externalConsole": false,
+      "console": "integratedTerminal",
+      "preLaunchTask": "build",
+      "MIMode": "lldb",
+
+      "windows": {
+        "miDebuggerPath": "D:/Qt/Tools/llvm-mingw2217_64/bin/lldb-mi.exe",
+        "environment": [
+          { "name": "PATH",
+            "value": "D:/Qt/6.12.1/llvm-mingw_64/bin;D:/Qt/Tools/llvm-mingw2217_64/bin;${env:PATH}" }
+        ]
+      },
+
+      "linux": {
+        "program": "${workspaceFolder}/build/01-bindings/BindingsLab",
+        "MIMode": "gdb",
+        "miDebuggerPath": "/usr/bin/gdb",
+        "environment": [
+          { "name": "LD_LIBRARY_PATH",
+            "value": "${env:HOME}/Qt/6.12.1/gcc_64/lib:/opt/Qt/6.12.1/gcc_64/lib:${env:LD_LIBRARY_PATH}" }
+        ]
+      }
+    }
+  ]
+}</code></pre>
+
+<h3>5.1 关键字段</h3>
+
+<table>
+  <tr><th>字段</th><th>为什么这么写</th></tr>
+  <tr><td><code>"type": "cppdbg"</code></td><td>C/C++ 扩展自带的调试前端，走 MI 协议</td></tr>
+  <tr><td><code>"windows" / "linux"</code></td><td>平台块：只在该系统上覆盖同名字段，另一个系统忽略</td></tr>
+  <tr><td><code>MIMode</code></td><td>Windows 用 <code>lldb</code>（llvm-mingw 没有 gdb）；Ubuntu 用 <code>gdb</code></td></tr>
+  <tr><td><code>miDebuggerPath</code></td><td>Windows 指向 <code>lldb-mi.exe</code>；Ubuntu 指向 <code>/usr/bin/gdb</code>（需 <code>apt install gdb</code>）</td></tr>
+  <tr><td><code>environment</code></td><td>Windows 注入 Qt/工具链 <code>bin</code>；Linux 把 Qt <code>lib</code> 加进 <code>LD_LIBRARY_PATH</code></td></tr>
+  <tr><td><code>"console": "integratedTerminal"</code></td><td>QML 警告、<code>qDebug</code> 输出进终端，避免「双击没反应」的盲区</td></tr>
+  <tr><td><code>"preLaunchTask": "build"</code></td><td>F5 前自动构建</td></tr>
+  <tr><td><code>"cwd"</code></td><td>程序工作目录设为项目目录，读相对路径配置不会跑偏</td></tr>
+</table>
+
+<div class="why">
+  <span class="t">为什么 <code>program</code> 指向 build 目录而不是 dist</span>
+  <code>dist/</code> 是 windeployqt 做的可分发副本，每次改代码要手动覆盖，不适合调试。调试直接跑构建产物；Linux 上一般也用 rpath 或 <code>LD_LIBRARY_PATH</code> 解决 Qt 库路径，本方案用后者。
+</div>
+
+<div class="callout">
+  <span class="t">Linux 上断点停不下来</span>
+  先确认 <code>gdb</code> 已安装、<code>miDebuggerPath</code> 指对；再看程序是不是自己闪退了（终端里手动跑一遍）。<code>RelWithDebInfo</code> 在 gcc 下同样带 <code>-g</code>，断点没问题。
+</div>
+
+<div class="checkpoint">
+  <span class="t">检查点 2</span>
+  在 <code>main.cpp</code> 的 <code>engine.loadFromModule</code> 那行打一个断点，按 <span class="kbd">F5</span>：<br>
+  ① 自动先构建；② 程序启动并停在断点；③ 左侧能看到局部变量和调用栈。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s6">6. 第一次跑通</h2>
+
+<ol class="steps">
+  <li>打开仓库根目录（Windows 上 <code>E:\qml_learning</code>，Ubuntu 上是克隆下来的那个目录）。</li>
+  <li>确认 <code>.vscode/settings.json</code> 已保存，等待右下角 CMake 配置完成；状态栏应显示 preset <code>windows</code>（Ubuntu 上 <code>linux</code>）。</li>
+  <li>若弹出选 preset：选本机对应的那个；弹出选 kit 则忽略（presets 模式下不用 kit）。</li>
+  <li><span class="kbd">Ctrl</span>+<span class="kbd">Shift</span>+<span class="kbd">B</span> 构建，确认输出里出现 <code>Linking CXX executable BindingsLab</code>。</li>
+  <li>打开 <code>build/01-bindings/compile_commands.json</code> 确认存在。</li>
+  <li>打一个断点，<span class="kbd">F5</span>。</li>
+</ol>
+
+<div class="checkpoint">
+  <span class="t">检查点 3（全部通过才算配好）</span>
+  <ul>
+    <li>[ ] 状态栏显示 preset 名 + <code>RelWithDebInfo</code></li>
+    <li>[ ] <code>Ctrl+Shift+B</code> 能构建，编译错误能定位到行</li>
+    <li>[ ] QML 文件有语法高亮（Qt 扩展生效）</li>
+    <li>[ ] C++ 里能跳转到 Qt 头文件</li>
+    <li>[ ] F5 能停在断点、能看变量</li>
+    <li>[ ] 终端里直接运行构建产物（Windows：<code>./build/01-bindings/BindingsLab.exe</code>；Ubuntu：<code>./build/01-bindings/BindingsLab</code>）</li>
+  </ul>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s7">7. QML 支持：qmlls 与 QML 调试</h2>
+
+<h3>7.1 打开 QML 语言服务器（强烈建议）</h3>
+
+<p>Qt 6.8+ 自带 <code>qmlls</code>（Windows 下是 <code>qmlls.exe</code>），Qt QML 扩展可以直接用它。操作：</p>
+
+<ol class="steps">
+  <li>命令面板执行 <b>Qt: Open Qt Extension settings</b>。</li>
+  <li>找到 <b>Qt Qml Configuration</b>。</li>
+  <li>勾选 <b>Run QML Language Server when activating an extension</b>。</li>
+  <li>如果提示下载/更新 qmlls，选本地已有的，不要下载别的版本：<br>
+    Windows：<code>D:/Qt/6.12.1/llvm-mingw_64/bin/qmlls.exe</code>；<br>
+    Ubuntu：<code>~/Qt/6.12.1/gcc_64/bin/qmlls</code>（apt 装的 Qt 则是 <code>/usr/lib/qt6/bin/qmlls</code>）。</li>
+</ol>
+
+<p>作用：QML 补全、跳转、<b>实时警告</b>。像上次那个 <code>import QtQuick.controls.Basic</code> 的大小写错误、<code>anchoors</code> 拼写错误，都会在编辑器里直接标出来，不用等到运行。</p>
+
+<div class="warn">
+  <span class="t">想加 import 路径，用 <code>additionalImportPaths</code>，不要用 Custom Args</span>
+  <code>customArgs</code> 是<b>整体替换</b>默认参数，写了它扩展就不再传 <code>-b&lt;buildDir&gt;</code>，qmlls 读不到构建目录里的 <code>*.qmltypes</code>，项目内组件补全会变差。正确做法是设置 <code>qt-qml.qmlls.additionalImportPaths</code>，例如 <code>["D:/Qt/6.12.1/llvm-mingw_64/qml"]</code>。
+</div>
+
+<h3>7.2 QML 调试（可选，先别急）</h3>
+
+<p>Qt QML 扩展近年加了 QML 断点调试能力（目前仍偏新，版本间差异大）。基本思路是：</p>
+
+<ul>
+  <li>运行程序时带参数 <code>-qmljsdebugger=port:10000,block,services:CanvasFrameRate,EngineControl,DebugMessages</code>；</li>
+  <li>在 VS Code 里用 QML 调试配置连到该端口；</li>
+  <li>能对 <code>.qml</code> 文件下断点、看 QML 作用域里的属性。</li>
+</ul>
+
+<p>建议顺序：<b>先让 C++ 调试稳定运行一周</b>，再折腾 QML 调试。C++ 侧（模型、传输、线程）才是主要调试对象；QML 大多数问题靠 qmlls + <code>console.log</code> + 终端日志就够。</p>
+
+<!-- ============================================================ -->
+<h2 id="s8">8. 每周换项目的操作</h2>
+
+<p>这套配置是「一个窗口对一个项目」。做 P2 时：</p>
+
+<ol class="steps">
+  <li>把 <code>projects/01-bindings/CMakePresets.json</code> 原样复制到 <code>projects/02-shell/</code>。<code>binaryDir</code> 用的是 <code>${sourceDirName}</code>，会自动变成 <code>build/02-shell</code>，不用改。</li>
+  <li>改 <code>.vscode/settings.json</code> 两行：</li>
+</ol>
+
+<pre><code>"cmake.sourceDirectory": "${workspaceFolder}/projects/02-shell",
+"C_Cpp.default.compileCommands": "${workspaceFolder}/build/02-shell/compile_commands.json",</code></pre>
+
+<table>
+  <tr><th>文件</th><th>要改的内容</th></tr>
+  <tr><td><code>settings.json</code></td><td><code>cmake.sourceDirectory</code>、<code>C_Cpp.default.compileCommands</code> 里的项目名</td></tr>
+  <tr><td><code>CMakePresets.json</code></td><td>不用改（复制过去即可）；只有项目需要额外 cache 变量时才加</td></tr>
+  <tr><td><code>tasks.json</code></td><td>只改 qmllint 的 target 名（P2 可能是 <code>ShellLab_qmllint</code>）；<code>build</code> 不用改</td></tr>
+  <tr><td><code>launch.json</code></td><td>改 <code>name</code>、<code>program</code> 里的 exe 名、<code>cwd</code>。想让调试配置按项目自动跟随，可以把 <code>program</code> 换成 <code>${command:cmake.launchTargetPath}</code></td></tr>
+</table>
+
+<div class="callout">
+  <span class="t">更好的做法（做 3~4 个项目后再上）</span>
+  用 <b>多根工作区</b>：根目录建一个 <code>qml-learning.code-workspace</code>，把每个项目作为一个 folder 加进去。每个 folder 里放自己的 <code>.vscode/settings.json</code>。这样切换项目就是点一下，不用来回改路径。现在项目少，改两行更直观，先不引入这层复杂度。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s9">9. 排错手册</h2>
+
+<table>
+  <tr><th>现象</th><th>原因</th><th>处理</th></tr>
+  <tr>
+    <td>CMake 报 <code>Could not find Qt6</code></td>
+    <td>preset 的 <code>CMAKE_PREFIX_PATH</code> 不对，或选错了 preset</td>
+    <td>看状态栏 preset 名；<code>cmake --list-presets</code> 确认预设可用；改完 presets 后 <b>Delete Cache and Reconfigure</b></td>
+  </tr>
+  <tr>
+    <td>构建报 <code>cl.exe not found</code> / 用了 MSVC</td>
+    <td>生成器不是 Ninja（preset 没生效，走了默认生成器）</td>
+    <td>确认 <code>cmake.useCMakePresets: "always"</code>、presets 文件在 <code>sourceDirectory</code> 里；删缓存重配</td>
+  </tr>
+  <tr>
+    <td>运行报 <code>Qt6Cored.dll</code> 找不到</td>
+    <td>构建类型被改成 Debug</td>
+    <td>改回 <code>RelWithDebInfo</code>，删缓存重配</td>
+  </tr>
+  <tr>
+    <td>F5 起不来，提示缺 Qt6Core.dll</td>
+    <td>launch 里没有 PATH</td>
+    <td>检查 <code>environment</code> 段是否被删掉</td>
+  </tr>
+  <tr>
+    <td>断点是空心圆、鼠标悬停说未绑定</td>
+    <td>二进制没有调试信息</td>
+    <td>确认 <code>CMAKE_BUILD_TYPE=RelWithDebInfo</code> 并重新构建</td>
+  </tr>
+  <tr>
+    <td>启动调试很慢、变量显示 <code>&lt;not available&gt;</code></td>
+    <td>cpptools + lldb-mi 较老</td>
+    <td>换 CodeLLDB（附录 B）</td>
+  </tr>
+  <tr>
+    <td><code>QGuiApplication</code> 一直红线，但能编译</td>
+    <td>compile_commands.json 没生成或路径不对</td>
+    <td>检查文件是否存在；重新 configure；确认 <code>C_Cpp.default.compileCommands</code> 指向它</td>
+  </tr>
+  <tr>
+    <td>QML 没有任何补全 / 警告</td>
+    <td>qmlls 没启动或没配 Qt 路径</td>
+    <td>第 7.1 节；再看 <b>Output → Qt Qml</b> 面板的日志</td>
+  </tr>
+  <tr>
+    <td>QML 改完界面没变化</td>
+    <td>QML 编进了 exe，没重新构建</td>
+    <td>重新构建；F5 会自动触发 preLaunchTask</td>
+  </tr>
+  <tr>
+    <td>中文输出乱码</td>
+    <td>源文件编码 / 终端编码不一致</td>
+    <td>文件保存为 UTF-8；终端 <code>chcp 65001</code>；或直接看 VS Code 终端（默认 UTF-8）</td>
+  </tr>
+  <tr>
+    <td><code>git status</code> 里看不到 <code>.vscode/</code></td>
+    <td>仓库的 <code>.gitignore</code> 忽略了它</td>
+    <td>本仓库已把 <code>.vscode/</code> 纳入版本库；若在别的仓库遇到，删掉 <code>.gitignore</code> 里那条即可</td>
+  </tr>
+  <tr>
+    <td>改完 settings 没反应</td>
+    <td>CMake Tools 不会对每个设置都自动重配</td>
+    <td>命令面板 <b>Developer: Reload Window</b>，再 Delete Cache and Reconfigure</td>
+  </tr>
+  <tr>
+    <td>preset 列表里只有 <code>linux</code> 没有 <code>windows</code>（或反过来）</td>
+    <td><code>condition</code> 按宿主系统过滤，这是正常现象</td>
+    <td>查看 <code>cmake --list-presets</code> 输出；确认不是把项目目录搬到了别的系统上还在用旧缓存</td>
+  </tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="s10">10. 附录</h2>
+
+<details>
+  <summary>A. 四个文件完整版（可直接对照抄写）</summary>
+  <p><b>projects/01-bindings/CMakePresets.json</b></p>
+<pre><code>{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/../../build/${sourceDirName}",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
+      "name": "windows",
+      "displayName": "Windows · clang (llvm-mingw) + Qt 6.12.1",
+      "inherits": "base",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+      "cacheVariables": {
+        "CMAKE_PREFIX_PATH": "D:/Qt/6.12.1/llvm-mingw_64",
+        "CMAKE_CXX_COMPILER": "D:/Qt/Tools/llvm-mingw2217_64/bin/clang++.exe",
+        "CMAKE_MAKE_PROGRAM": "D:/Qt/Tools/Ninja/ninja.exe"
+      }
+    },
+    {
+      "name": "linux",
+      "displayName": "Linux · gcc + Qt 6.12.1",
+      "inherits": "base",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" },
+      "cacheVariables": {
+        "CMAKE_PREFIX_PATH": "$env{HOME}/Qt/6.12.1/gcc_64;/opt/Qt/6.12.1/gcc_64"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "windows", "configurePreset": "windows",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" } },
+    { "name": "linux", "configurePreset": "linux",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" } }
+  ]
+}</code></pre>
+
+  <p><b>.vscode/settings.json</b></p>
+<pre><code>{
+  "cmake.useCMakePresets": "always",
+  "cmake.sourceDirectory": "${workspaceFolder}/projects/01-bindings",
+  "cmake.configureOnOpen": true,
+
+  "C_Cpp.default.compileCommands": "${workspaceFolder}/build/01-bindings/compile_commands.json",
+  "C_Cpp.default.cppStandard": "c++20",
+
+  "search.exclude": { "**/build": true },
+
+  "terminal.integrated.env.windows": {
+    "PATH": "D:/Qt/6.12.1/llvm-mingw_64/bin;D:/Qt/Tools/llvm-mingw2217_64/bin;${env:PATH}",
+    "QT_ASSUME_STDERR_HAS_CONSOLE": "1"
+  },
+  "terminal.integrated.env.linux": {
+    "PATH": "${env:HOME}/Qt/6.12.1/gcc_64/bin:/opt/Qt/6.12.1/gcc_64/bin:${env:PATH}",
+    "QT_ASSUME_STDERR_HAS_CONSOLE": "1"
+  }
+}</code></pre>
+
+  <p><b>.vscode/tasks.json</b></p>
+<pre><code>{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build",
+      "type": "cmake",
+      "command": "build",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": ["$gcc"]
+    },
+    { "label": "qmllint", "type": "cmake", "command": "build",
+      "targets": ["BindingsLab_qmllint"], "problemMatcher": [] },
+    { "label": "configure", "type": "cmake", "command": "configure", "problemMatcher": [] },
+    { "label": "clean",     "type": "cmake", "command": "clean",     "problemMatcher": [] }
+  ]
+}</code></pre>
+
+  <p><b>.vscode/launch.json</b></p>
+<pre><code>{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "P1 Debug (LLDB/GDB)",
+      "type": "cppdbg",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/projects/01-bindings",
+      "program": "${workspaceFolder}/build/01-bindings/BindingsLab.exe",
+      "stopAtEntry": false,
+      "externalConsole": false,
+      "console": "integratedTerminal",
+      "preLaunchTask": "build",
+      "MIMode": "lldb",
+      "windows": {
+        "miDebuggerPath": "D:/Qt/Tools/llvm-mingw2217_64/bin/lldb-mi.exe",
+        "environment": [
+          { "name": "PATH",
+            "value": "D:/Qt/6.12.1/llvm-mingw_64/bin;D:/Qt/Tools/llvm-mingw2217_64/bin;${env:PATH}" }
+        ]
+      },
+      "linux": {
+        "program": "${workspaceFolder}/build/01-bindings/BindingsLab",
+        "MIMode": "gdb",
+        "miDebuggerPath": "/usr/bin/gdb",
+        "environment": [
+          { "name": "LD_LIBRARY_PATH",
+            "value": "${env:HOME}/Qt/6.12.1/gcc_64/lib:/opt/Qt/6.12.1/gcc_64/lib:${env:LD_LIBRARY_PATH}" }
+        ]
+      }
+    }
+  ]
+}</code></pre>
+</details>
+
+<details>
+  <summary>B. 备选：CodeLLDB 配置（cpptools 调试不顺手时用）</summary>
+
+  <p>先装扩展 <code>vadimcn.vscode-lldb</code>，然后在 <code>launch.json</code> 的 <code>configurations</code> 数组里追加：</p>
+
+<pre><code>{
+  "name": "P1 Debug (CodeLLDB)",
+  "type": "lldb",
+  "request": "launch",
+  "program": "${workspaceFolder}/build/01-bindings/BindingsLab.exe",
+  "cwd": "${workspaceFolder}/projects/01-bindings",
+  "env": {
+    "PATH": "D:/Qt/6.12.1/llvm-mingw_64/bin;D:/Qt/Tools/llvm-mingw2217_64/bin;${env:PATH}"
+  },
+  "preLaunchTask": "build"
+}</code></pre>
+
+  <p>注意：CodeLLDB 用 <code>env</code>（对象），不是 cpptools 的 <code>environment</code>（数组）；不要写 <code>MIMode</code> / <code>miDebuggerPath</code>。两个调试配置可以并存，F5 旁边的下拉框切换。</p>
+</details>
+
+<details>
+  <summary>C. 环境事实与自检命令</summary>
+
+  <p>怀疑环境变了（比如又装了一版 Qt），用这几条确认：</p>
+
+<pre><code># 1) 是否有 Debug 版 Qt DLL（没有就别用 Debug 构建）
+ls D:/Qt/6.12.1/llvm-mingw_64/bin/Qt6Cored.dll
+
+# 2) 是否有 lldb-mi（没有就没法用 cpptools 调 LLDB）
+ls D:/Qt/Tools/llvm-mingw2217_64/bin/lldb-mi.exe
+
+# 3) 是否有 qmlls（没有就只能靠 qmllint 手工检查）
+ls D:/Qt/6.12.1/llvm-mingw_64/bin/qmlls.exe
+
+# 4) 构建目录里是否有 compile_commands.json
+ls build/01-bindings/compile_commands.json</code></pre>
+
+  <p>四条都存在（第 1 条应该「不存在」才正常），说明本文的配置前提没有变化。</p>
+</details>
+
+<details>
+  <summary>D. 配置验收清单（复制到你的周笔记里）</summary>
+
+<pre><code>## VS Code 环境验收
+- [ ] Qt Extension Pack / CMake Tools / C/C++ 已装
+- [ ] 打开的是仓库根目录（Windows: E:/qml_learning，Ubuntu: ~/qml_learning）
+- [ ] cmake.sourceDirectory 指向 projects/01-bindings
+- [ ] cmake --list-presets 只列出本机那一个（windows / linux）
+- [ ] CMAKE_BUILD_TYPE = RelWithDebInfo（不是 Debug）
+- [ ] compile_commands.json 已生成，Qt 头文件能跳转
+- [ ] Ctrl+Shift+B 能构建，错误能定位到行
+- [ ] F5 能停在断点，能看变量（Windows: LLDB；Ubuntu: GDB）
+- [ ] 终端里能直接跑构建产物（.exe / 无后缀）
+- [ ] Qt QML 扩展的 qmlls 已开启，QML 有补全
+- [ ] qmllint 任务可运行且为零警告（页面写完后）</code></pre>
+</details>
+
+<!-- ============================================================ -->
+<h2 id="s11">11. Ubuntu 26.04 环境（Linux 专章）</h2>
+
+<p>仓库里的配置已经是跨平台的，Ubuntu 上不需要另写一套 settings。这一节只讲「机器上要装什么、怎么验证」。</p>
+
+<h3>11.1 装工具链</h3>
+
+<pre><code>sudo apt update
+sudo apt install -y build-essential cmake ninja-build gdb git \
+    libgl1-mesa-dev libxkbcommon-dev libxkbcommon-x11-0 \
+    libxcb-cursor0 libxcb-xinerama0 libfontconfig1</code></pre>
+
+<table>
+  <tr><th>包</th><th>用途</th></tr>
+  <tr><td><code>build-essential</code></td><td>gcc / g++ / make</td></tr>
+  <tr><td><code>cmake</code></td><td>需要 ≥ 3.25（CMakePresets 的 version 6）</td></tr>
+  <tr><td><code>ninja-build</code></td><td>preset 里写死了 Ninja 生成器</td></tr>
+  <tr><td><code>gdb</code></td><td>F5 调试（<code>launch.json</code> 的 <code>linux</code> 块指向 <code>/usr/bin/gdb</code>）</td></tr>
+  <tr><td><code>libxcb-cursor0</code> 等</td><td>Qt 6 的 xcb 平台插件依赖，缺了会报 <code>Could not load the Qt platform plugin "xcb"</code></td></tr>
+</table>
+
+<h3>11.2 装 Qt 6.12.1（二选一）</h3>
+
+<p><b>方式 A：Qt 在线安装器（推荐，和 Windows 版本一致）</b></p>
+<ul>
+  <li>下载 <code>qt-online-installer-linux-x64-*.run</code>，<code>chmod +x</code> 后运行；</li>
+  <li>安装到默认的 <code>~/Qt</code>，勾选 <b>Qt 6.12.1 → Desktop gcc 64-bit</b>；</li>
+  <li>安装器本身可能缺依赖，按提示 <code>apt install</code> 补齐即可。</li>
+</ul>
+
+<p><b>方式 B：系统包（省事，版本略旧）</b></p>
+<pre><code>sudo apt install -y qt6-base-dev qt6-declarative-dev qt6-tools-dev \
+    qt6-base-dev-tools qt6-declarative-dev-tools
+
+# 若 CMake 报找不到 Qt6QuickControls2，再补这个（有的发行版把它拆出来了）
+sudo apt install -y qt6-quickcontrols2-dev</code></pre>
+<p>Ubuntu 26.04 的 Qt6 只要 ≥ 6.8 就能通过项目里的 <code>find_package(Qt6 6.8)</code>。<code>qmllint</code> 在 <code>qt6-declarative-dev-tools</code> 里。apt 方式下 QML 模块常被拆成 <code>qml6-module-*</code> 包，运行时报缺哪个模块就 <code>apt install</code> 对应包（或直接改用在线安装版，和 Windows 完全一致）。</p>
+
+<p>确认版本：</p>
+<pre><code># 在线安装版
+~/Qt/6.12.1/gcc_64/bin/qmake -query QT_VERSION
+~/Qt/6.12.1/gcc_64/bin/qmllint --version
+
+# 系统包
+qmake6 -query QT_VERSION
+qmllint --version</code></pre>
+
+<h3>11.3 打开项目并验证</h3>
+
+<ol class="steps">
+  <li><code>git clone</code> 仓库，VS Code 打开仓库根目录（不是 <code>projects/01-bindings</code>）。</li>
+  <li>按 <code>.vscode/extensions.json</code> 的推荐装扩展（打开时右下角会提示 <b>Install All</b>）。</li>
+  <li>命令面板 <b>Qt: Open Qt Extension settings</b>，Qt 根目录填 <code>~/Qt/6.12.1/gcc_64</code>；apt 装的填 <code>/usr</code>。</li>
+  <li>等待 CMake 配置完成，状态栏 preset 应为 <code>linux</code>。</li>
+  <li>终端验证（不需要手动 export PATH）：</li>
+</ol>
+
+<pre><code>cd ~/qml_learning/projects/01-bindings
+cmake --list-presets                         # 只应看到 linux
+cmake --preset linux
+cmake --build --preset linux
+cmake --build --preset linux --target BindingsLab_qmllint
+../../build/01-bindings/BindingsLab          # 直接运行看窗口</code></pre>
+
+<p>VS Code 内则是 <code>Ctrl+Shift+B</code> 构建、<span class="kbd">F5</span> 调试（gdb）。</p>
+
+<div class="checkpoint">
+  <span class="t">Linux 验收</span>
+  <ul>
+    <li>[ ] <code>cmake --list-presets</code> 只有 <code>linux</code></li>
+    <li>[ ] <code>cmake --build --preset linux</code> 链接出 <code>build/01-bindings/BindingsLab</code></li>
+    <li>[ ] 直接运行能看到窗口，终端无 <code>libQt6*.so.6</code> 缺失报错</li>
+    <li>[ ] <code>BindingsLab_qmllint</code> 零警告</li>
+    <li>[ ] F5 能停在断点、能看变量</li>
+    <li>[ ] QML 有补全（qmlls 生效）</li>
+  </ul>
+</div>
+
+<h3>11.4 Linux 常见问题</h3>
+
+<table>
+  <tr><th>现象</th><th>原因</th><th>处理</th></tr>
+  <tr>
+    <td>CMake 报 <code>Could not find Qt6</code></td>
+    <td>prefix 路径不对，或 Qt 版本低于 6.8</td>
+    <td>确认 <code>~/Qt/6.12.1/gcc_64/lib/cmake/Qt6</code> 存在；<code>qmake -query QT_VERSION</code> 看版本；apt 装的确认 <code>/usr/lib/x86_64-linux-gnu/cmake/Qt6</code></td>
+  </tr>
+  <tr>
+    <td>运行报 <code>error while loading shared libraries: libQt6Core.so.6</code></td>
+    <td>Qt 不在系统库路径里</td>
+    <td>在线安装版必须加 <code>LD_LIBRARY_PATH</code>（<code>launch.json</code> 已设）；终端里手动跑时用 <code>LD_LIBRARY_PATH=~/Qt/6.12.1/gcc_64/lib ./BindingsLab</code></td>
+  </tr>
+  <tr>
+    <td><code>Could not load the Qt platform plugin "xcb"</code></td>
+    <td>缺 xcb 相关运行库</td>
+    <td><code>sudo apt install libxcb-cursor0 libxcb-xinerama0 libxkbcommon-x11-0</code></td>
+  </tr>
+  <tr>
+    <td>Wayland 会话下窗口空白 / 输入异常</td>
+    <td>Qt 走 Wayland 插件时的兼容问题</td>
+    <td><code>QT_QPA_PLATFORM=xcb ./BindingsLab</code> 验证；能正常就固定用 xcb</td>
+  </tr>
+  <tr>
+    <td><code>qmllint: command not found</code></td>
+    <td>apt 装 Qt 时缺 tools 包</td>
+    <td><code>sudo apt install qt6-declarative-dev-tools</code></td>
+  </tr>
+  <tr>
+    <td>F5 报 <code>Unable to start debugging</code> / 找不到 gdb</td>
+    <td>没装 gdb，或 <code>miDebuggerPath</code> 不对</td>
+    <td><code>sudo apt install gdb</code>；确认 <code>/usr/bin/gdb</code> 存在</td>
+  </tr>
+  <tr>
+    <td>运行时报 <code>module "QtQuick.Controls" is not installed</code></td>
+    <td>apt 把 QML 运行时模块拆成了 <code>qml6-module-*</code></td>
+    <td><code>apt search qml6-module-qtquick</code> 找到缺的包装上；或改用 Qt 在线安装版</td>
+  </tr>
+  <tr>
+    <td><code>ninja: not found</code></td>
+    <td>没装 Ninja</td>
+    <td><code>sudo apt install ninja-build</code></td>
+  </tr>
+  <tr>
+    <td>presets 报 <code>Unsupported CMake preset version</code></td>
+    <td>CMake 低于 3.25</td>
+    <td><code>cmake --version</code>；用 Kitware APT 源装新版，或把 preset 的 <code>version</code> 降到 4（但会失去 <code>${pathListSep}</code> 等新宏）</td>
+  </tr>
+</table>
+
+<h3>11.5 Windows 与 Ubuntu 差异对照</h3>
+
+<table>
+  <tr><th>项</th><th>Windows</th><th>Ubuntu</th></tr>
+  <tr><td>编译器</td><td>clang++（llvm-mingw）</td><td>g++（build-essential）</td></tr>
+  <tr><td>调试器</td><td><code>lldb-mi.exe</code>，<code>MIMode: lldb</code></td><td><code>/usr/bin/gdb</code>，<code>MIMode: gdb</code></td></tr>
+  <tr><td>Qt 位置</td><td><code>D:/Qt/6.12.1/llvm-mingw_64</code></td><td><code>~/Qt/6.12.1/gcc_64</code>（或系统包）</td></tr>
+  <tr><td>运行库路径</td><td><code>PATH</code> 加 Qt <code>bin</code></td><td><code>LD_LIBRARY_PATH</code> 加 Qt <code>lib</code></td></tr>
+  <tr><td>产物</td><td><code>BindingsLab.exe</code></td><td><code>BindingsLab</code></td></tr>
+  <tr><td>交付</td><td><code>windeployqt</code> + <code>dist/</code></td><td>rpath / AppImage / 依赖系统 Qt</td></tr>
+</table>
+
+<div class="callout">
+  <span class="t">RK3588 不在这一节里</span>
+  RK3588 是交叉编译：编译器、sysroot、Qt 都和桌面不同。到第 14 周再给 <code>CMakePresets.json</code> 加一个 <code>rk3588</code> preset（<code>condition</code> 用 <code>const: false</code> 或直接靠 <code>--preset</code> 显式选择，配合 <code>toolchainFile</code>）。
+</div>
+
+</main>
+
+<footer>
+  <p>配套：<code>QML学习方案.md</code>（第 1 周 / 第 16 周部署）、<code>projects/01-bindings/01-binding实现指导.html</code>。</p>
+  <p>事实依据：Windows 侧基于本机 Qt 6.12.1 实测（无 <code>Qt6Cored.dll</code>、有 <code>lldb-mi.exe</code>、有 <code>qmlls.exe</code>，presets 的 <code>cmake --list-presets</code> / 构建 / qmllint 均已跑通）；Linux 侧命令按 Ubuntu 26.04 + CMake ≥ 3.25 编写。</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,41 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "P1 Debug (LLDB/GDB)",
+            "type": "cppdbg",
+            "request": "launch",
+            "cwd": "${workspaceFolder}/projects/01-bindings",
+            "program": "${workspaceFolder}/build/01-bindings/BindingsLab.exe",
+            "stopAtEntry": false,
+            "externalConsole": false,
+            "console": "integratedTerminal",
+            "preLaunchTask": "build",
+
+            // 公共部分：Windows 用 LLDB（llvm-mingw 没有 gdb）
+            "MIMode": "lldb",
+            "windows": {
+                "miDebuggerPath": "D:/Qt/Tools/llvm-mingw2217_64/bin/lldb-mi.exe",
+                "environment": [
+                    {
+                        "name": "PATH",
+                        "value": "D:/Qt/6.12.1/llvm-mingw_64/bin;D:/Qt/Tools/llvm-mingw2217_64/bin;${env:PATH}"
+                    }
+                ]
+            },
+
+            // Linux：gcc 构建的 Qt 用 gdb 调试，运行时要能找到 Qt 的 .so
+            "linux": {
+                "program": "${workspaceFolder}/build/01-bindings/BindingsLab",
+                "MIMode": "gdb",
+                "miDebuggerPath": "/usr/bin/gdb",
+                "environment": [
+                    {
+                        "name": "LD_LIBRARY_PATH",
+                        "value": "${env:HOME}/Qt/6.12.1/gcc_64/lib:/opt/Qt/6.12.1/gcc_64/lib:${env:LD_LIBRARY_PATH}"
+                    }
+                ]
+            }
+        }
+    ]
+}
