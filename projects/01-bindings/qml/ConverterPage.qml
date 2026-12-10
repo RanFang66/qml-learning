@@ -107,11 +107,11 @@ Item {
                             page.celsius = (f - 32) * 5 / 9
                         }
                     }
+                }
 
-                    Button {
-                        text: qsTr("清空")
-                        onClicked: fahrenheitInput.text = ""
-                    }
+                Button {
+                    text: qsTr("清空")
+                    onClicked: fahrenheitInput.text = ""
                 }
 
                 Text {
@@ -119,6 +119,39 @@ Item {
                     font.pixelSize: 12
                     color: "#888"
                     text: "page.celsius = (f - 32) * 5 / 9"
+                }
+            }
+
+            RowLayout {
+                Label {
+                    text: qsTr("输入开尔文")
+                    Layout.preferredWidth: 96
+                }
+
+                TextField {
+                    id: kelvinInput
+                    Layout.fillWidth: true
+                    placeholderText: qsTr("请输入开尔文,然后回车")
+                    inputMethodHints: Qt.ImhFormattedNumbersOnly
+
+                    onEditingFinished: {
+                        var k = Number(text)
+                        if (!isNaN(k)) {
+                            page.celsius = k - 273.15
+                        }
+                    }
+                }
+
+                Button {
+                    text: qsTr("清空")
+                    onClicked: kelvinInput.text = ""
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    font.pixelSize: 12
+                    color: "#888"
+                    text: "page.celsius = k - 273.15"
                 }
             }
 
