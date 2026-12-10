@@ -31,8 +31,9 @@
                 "miDebuggerPath": "/usr/bin/gdb",
                 "environment": [
                     {
+                        // 与 CMakePresets 一致：在线安装的 ~/Qt 优先，系统级 /opt/Qt 兜底
                         "name": "LD_LIBRARY_PATH",
-                        "value": "${env:HOME}/Qt/6.12.1/gcc_64/lib:/opt/Qt/6.12.1/gcc_64/lib:${env:LD_LIBRARY_PATH}"
+                        "value": "${env:HOME}/Qt/6.12.1/gcc_64/lib:/opt/Qt/6.12.1/gcc_64/lib"
                     }
                 ]
             }

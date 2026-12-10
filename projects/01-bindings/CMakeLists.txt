@@ -16,6 +16,8 @@ qt_add_executable(BindingsLab
 qt_add_qml_module(BindingsLab
     URI BindingsLab
     VERSION 1.0
+    # QML 模块默认输出到 <build>/BindingsLab/，与 Linux 下的可执行文件同名会冲突
+    OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/BindingsLab_qml
     QML_FILES
         qml/Main.qml
         qml/Section.qml

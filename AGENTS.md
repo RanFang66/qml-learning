@@ -39,7 +39,7 @@
 | Qt Installer Framework | `D:/Qt/Tools/QtInstallerFramework` |
 | 官方示例 | `D:/Qt/Examples/Qt-6.12.1` |
 | 构建工具 | CMake（`D:/Qt/Tools/CMake_64`，3.30.5）、Ninja（`D:/Qt/Tools/Ninja`） |
-| 第二平台 | **Ubuntu 26.04**：gcc + gdb + ninja + CMake ≥ 3.25；Qt 用 `~/Qt/6.12.1/gcc_64` 或 apt 的 Qt6（≥ 6.8） |
+| 第二平台 | **Ubuntu 26.04**：gcc + gdb + ninja + CMake ≥ 3.25；Qt 6.12.1 在 `/opt/Qt/6.12.1/gcc_64`（无 `~/Qt`），或用 apt 的 Qt6（≥ 6.8） |
 
 - 构建配置以 `projects/<项目>/CMakePresets.json` 为准：`windows` / `linux` 两个 preset，用 `condition`（`${hostSystemName}`）自动只启用本机那个；`binaryDir` 为 `build/${sourceDirName}`，复制到新项目不用改。
 - 旧版本 **Qt 6.9.2 已不再使用**；文档、命令、示例路径统一写 6.12.1，不要回退。
@@ -75,6 +75,7 @@
 - **官方 Qt 6.12.1 安装包不含 Debug 版 Qt 库**（`bin/Qt6Cored.dll` 不存在）。因此构建类型用 `RelWithDebInfo`，写 `Debug` 能编译但一运行就报找不到 `Qt6Cored.dll`。
 - llvm-mingw 工具链**没有 gdb**，只有 LLDB：`D:/Qt/Tools/llvm-mingw2217_64/bin/lldb-mi.exe`、`lldb.exe`、`clangd.exe`。VS Code 的 `cppdbg` 要写 `MIMode: "lldb"`。
 - Qt 6.12.1 自带 QML 语言服务器 `D:/Qt/6.12.1/llvm-mingw_64/bin/qmlls.exe`，可给 QML 补全/实时警告；但 `qmllint` 在 Windows 上**抓不到模块名大小写错误**（文件系统不敏感），只能靠实际运行发现。
+- **`qt_add_qml_module` 的 URI 与可执行目标同名会在 Linux 上链接失败**：模块文件默认输出到 `<build>/<URI>/`，与同名的 ELF 可执行文件撞车，报 `ld: cannot open output file BindingsLab: Is a directory`。Windows 因 `.exe` 后缀不暴露。统一写法是加 `OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/<Target>_qml`。
 - 开发环境配置文档：`docs/vscode-setup.html`（Windows + Ubuntu 双平台：扩展、presets、settings/tasks/launch、qmlls、排错表）。
 - VS Code 的 `settings.json` **没有按操作系统分支的语法**：构建相关路径必须进 `CMakePresets.json`（`condition` 需要 preset version 3+，本项目用 version 6 → CMake ≥ 3.25）；能按平台写的只有 `terminal.integrated.env.windows/.linux` 这类键，以及 launch 配置里的 `windows` / `linux` 块。
 - CMake Tools 在 presets 模式下从 `cmake.sourceDirectory` 读 `CMakePresets.json`，所以 presets 必须放在项目目录（仓库根没有 CMakeLists.txt）。
