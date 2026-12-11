@@ -503,6 +503,18 @@
 <p>作用：QML 补全、跳转、<b>实时警告</b>。像上次那个 <code>import QtQuick.controls.Basic</code> 的大小写错误、<code>anchoors</code> 拼写错误，都会在编辑器里直接标出来，不用等到运行。</p>
 
 <div class="warn">
+  <span class="t">必须显式指定 <code>customExePath</code>，否则会拿到扩展自带的旧 qmlls</span>
+  Qt QML 扩展发现「没配 qmlls」时会从 <code>qtccache.qt.io</code> 下载一个独立的 qmlls（<code>~/.config/Code/User/globalStorage/theqtcompany.qt-qml/qmlls/files/qmlls</code>，<code>--version</code> 显示 <code>qmlls (standalone) 0.6</code> 之类）。这个旧版本解析不了 Qt 6.12 的 <code>*.qmltypes</code>，于是每个 <code>import</code> 都报：
+  <pre><code>Warning: Warnings occurred while importing base modules: [import]
+Warning: 6.12 is listed as component in .../QtQml/Models/qmldir but does not exist. [import]
+Warning: .../QtQml/Models/plugins.qmltypes:12:9: Expected only lineNumber, name, prototype, defaultProperty</code></pre>
+  命令行用 Qt 自带的 qmlls 检查同一份文件却是 0 条诊断，说明问题不在代码。<br>
+  修法（<b>用户级设置</b>，不进仓库，因为两个平台路径不同）：
+  <pre><code>"qt-qml.qmlls.customExePath": "/opt/Qt/6.12.1/gcc_64/bin/qmlls"   // Windows: "D:/Qt/6.12.1/llvm-mingw_64/bin/qmlls.exe"</code></pre>
+  改完 <b>Developer: Reload Window</b>；日志 <code>logs/*/window*/exthost/theqtcompany.qt-qml/qt-qml.log</code> 里应看到它启动的是上面这个路径。
+</div>
+
+<div class="warn">
   <span class="t">想加 import 路径，用 <code>additionalImportPaths</code>，不要用 Custom Args</span>
   <code>customArgs</code> 是<b>整体替换</b>默认参数，写了它扩展就不再传 <code>-b&lt;buildDir&gt;</code>，qmlls 读不到构建目录里的 <code>*.qmltypes</code>，项目内组件补全会变差。正确做法是设置 <code>qt-qml.qmlls.additionalImportPaths</code>，例如 <code>["D:/Qt/6.12.1/llvm-mingw_64/qml"]</code>。
 </div>

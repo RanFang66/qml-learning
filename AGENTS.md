@@ -76,6 +76,7 @@
 - llvm-mingw 工具链**没有 gdb**，只有 LLDB：`D:/Qt/Tools/llvm-mingw2217_64/bin/lldb-mi.exe`、`lldb.exe`、`clangd.exe`。VS Code 的 `cppdbg` 要写 `MIMode: "lldb"`。
 - Qt 6.12.1 自带 QML 语言服务器 `D:/Qt/6.12.1/llvm-mingw_64/bin/qmlls.exe`，可给 QML 补全/实时警告；但 `qmllint` 在 Windows 上**抓不到模块名大小写错误**（文件系统不敏感），只能靠实际运行发现。
 - **`qt_add_qml_module` 的 URI 与可执行目标同名会在 Linux 上链接失败**：模块文件默认输出到 `<build>/<URI>/`，与同名的 ELF 可执行文件撞车，报 `ld: cannot open output file BindingsLab: Is a directory`。Windows 因 `.exe` 后缀不暴露。统一写法是加 `OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/<Target>_qml`。
+- **VS Code 的 Qt QML 扩展会下载自带 qmlls（standalone 0.6/0.7）**，它能补全但解析不了 Qt 6.12 的 `*.qmltypes`，表现为每个 `import` 都报 `Warning: Warnings occurred while importing base modules: [import]`。必须在**用户设置**里加 `qt-qml.qmlls.customExePath` 指向 Qt 自带的 qmlls（Linux `/opt/Qt/6.12.1/gcc_64/bin/qmlls`，Windows `D:/Qt/6.12.1/llvm-mingw_64/bin/qmlls.exe`）；同一文件命令行跑 Qt 自带 qmlls 是 0 条诊断。
 - 开发环境配置文档：`docs/vscode-setup.html`（Windows + Ubuntu 双平台：扩展、presets、settings/tasks/launch、qmlls、排错表）。
 - VS Code 的 `settings.json` **没有按操作系统分支的语法**：构建相关路径必须进 `CMakePresets.json`（`condition` 需要 preset version 3+，本项目用 version 6 → CMake ≥ 3.25）；能按平台写的只有 `terminal.integrated.env.windows/.linux` 这类键，以及 launch 配置里的 `windows` / `linux` 块。
 - CMake Tools 在 presets 模式下从 `cmake.sourceDirectory` 读 `CMakePresets.json`，所以 presets 必须放在项目目录（仓库根没有 CMakeLists.txt）。
