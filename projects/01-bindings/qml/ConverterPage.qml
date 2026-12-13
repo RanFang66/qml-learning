@@ -92,6 +92,31 @@ Item {
 
             RowLayout {
                 Label {
+                    text: qsTr("输入摄氏度")
+                    Layout.preferredWidth: 96
+                }
+                TextField {
+                    id: celsiusInput
+                    Layout.fillWidth: true
+                    placeholderText: qsTr("输入摄氏度，然后回车")
+                    inputMethodHints: Qt.ImhFormattedNumbersOnly
+
+                    onEditingFinished: {
+                        var c = text.trim()
+                        if (c != "" && !isNaN(Number(c))) {
+                            page.celsius = Number(c)
+                        }
+                    }
+                }
+                Button {
+                    text: qsTr("清空")
+                    onClicked: {
+                        celsiusInput.text = ""
+                    }
+                }
+            }
+            RowLayout {
+                Label {
                     text: qsTr("输入华氏度")
                     Layout.preferredWidth: 96
                 }
