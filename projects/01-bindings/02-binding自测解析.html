@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P1 · 绑定机制自测与解析</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #22262b;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --code-bg: #1f2430;
+    --code-fg: #e6e6e6;
+    --inline-bg: #f3f4f6;
+    --green: #15803d;
+    --green-bg: #f0fdf4;
+    --orange: #b45309;
+    --orange-bg: #fffbeb;
+    --red: #b91c1c;
+    --red-bg: #fef2f2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0 20px 80px;
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    color: var(--fg);
+    background: var(--bg);
+    line-height: 1.75;
+    font-size: 16px;
+  }
+  main { max-width: 940px; margin: 0 auto; }
+  header.hero {
+    max-width: 940px;
+    margin: 0 auto 28px;
+    padding: 36px 0 24px;
+    border-bottom: 2px solid var(--line);
+  }
+  header.hero .badge {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: .08em;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 999px;
+    padding: 3px 12px;
+    margin-bottom: 12px;
+  }
+  h1 { font-size: 30px; margin: 0 0 10px; line-height: 1.3; }
+  .lead { color: var(--muted); margin: 0 0 18px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: var(--muted); }
+  .meta b { color: var(--fg); font-weight: 600; }
+
+  h2 {
+    font-size: 23px;
+    margin: 46px 0 14px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  h3 { font-size: 18px; margin: 30px 0 10px; }
+  h4 { font-size: 16px; margin: 22px 0 8px; }
+  p { margin: 10px 0; }
+  ul, ol { margin: 10px 0; padding-left: 24px; }
+  li { margin: 5px 0; }
+  a { color: var(--accent); }
+
+  code {
+    font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+    background: var(--inline-bg);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 0.9em;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border-radius: 8px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-size: 13.5px;
+    line-height: 1.6;
+    margin: 14px 0;
+  }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  pre .c { color: #8b98b0; }
+  .file-tag {
+    display: inline-block;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    background: #111827;
+    color: #d1d5db;
+    border-radius: 6px 6px 0 0;
+    padding: 3px 10px;
+    margin-bottom: -14px;
+    position: relative;
+    top: 14px;
+  }
+
+  table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 14.5px; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #f9fafb; font-weight: 600; }
+  td code { font-size: 0.88em; }
+
+  .callout {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 12px 16px;
+    border-radius: 0 6px 6px 0;
+    margin: 16px 0;
+  }
+  .callout .t { font-weight: 700; display: block; margin-bottom: 4px; }
+  .why { border-left-color: #7c3aed; background: #f5f3ff; }
+  .why .t { color: #6d28d9; }
+  .warn { border-left-color: var(--orange); background: var(--orange-bg); }
+  .warn .t { color: var(--orange); }
+  .checkpoint { border-left-color: var(--green); background: var(--green-bg); }
+  .checkpoint .t { color: var(--green); }
+  .danger { border-left-color: var(--red); background: var(--red-bg); }
+  .danger .t { color: var(--red); }
+
+  details {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0 16px;
+    margin: 16px 0;
+    background: #fcfcfd;
+  }
+  details[open] { padding-bottom: 12px; }
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    padding: 12px 0;
+    color: var(--accent);
+    user-select: none;
+  }
+
+  .toc {
+    background: #f9fafb;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 22px;
+    margin: 20px 0 0;
+  }
+  .toc ol { margin: 6px 0; }
+  .toc a { text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+
+  .qa {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 18px 0 0;
+  }
+  .qa .q {
+    background: #f9fafb;
+    border-bottom: 1px solid var(--line);
+    padding: 12px 16px;
+    font-weight: 600;
+  }
+  .qa .q span {
+    display: inline-block;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 14px;
+    text-align: center;
+    line-height: 26px;
+    margin-right: 8px;
+  }
+  .qa .a { padding: 2px 16px 14px; }
+  .qa .a .one-line {
+    margin: 12px 0 0;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .checklist { list-style: none; padding-left: 0; }
+  .checklist li { padding-left: 28px; position: relative; }
+  .checklist li::before {
+    content: "☐";
+    position: absolute;
+    left: 0; top: 0;
+    color: var(--accent);
+  }
+  footer { max-width: 940px; margin: 60px auto 0; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+  @media print {
+    body { font-size: 12pt; }
+    details { break-inside: avoid; }
+    details:not([open]) > *:not(summary) { display: block; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="badge">P1 · 绑定实验台 · 自测解析</div>
+  <h1>绑定机制自测：三道题与完整解析</h1>
+  <p class="lead">对应指导文档《01-binding 实现指导》第 9 步「绑定破坏页」。三题都围绕同一件事：<b>属性在任一时刻，要么由绑定驱动，要么由赋值驱动，二者不可兼得。</b></p>
+  <div class="meta">
+    <span>涉及文件 <b>qml/BindingBreakPage.qml</b></span>
+    <span>前置章节 <b>第 9 步 / 第 6 步</b></span>
+    <span>环境 <b>Qt 6.12.1</b></span>
+  </div>
+</header>
+
+<main>
+
+<div class="toc">
+  <b>目录</b>
+  <ol>
+    <li><a href="#q0">先看总纲：四种「驱动方式」对照</a></li>
+    <li><a href="#q1">题 1：赋值 与 Qt.binding() 的本质区别</a></li>
+    <li><a href="#q2">题 2：Binding 关闭后为什么能回到 200</a></li>
+    <li><a href="#q3">题 3：什么场景故意用 Qt.binding()</a></li>
+    <li><a href="#q4">三题速查表 + 自检清单</a></li>
+  </ol>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="q0">0. 先看总纲：四种「驱动方式」对照</h2>
+
+<p>做题之前先把四个概念摆在一起，后面三题都只是它们的不同组合。</p>
+
+<table>
+  <tr>
+    <th>写法</th><th>谁在写 width</th><th>依赖变化时会重算吗</th><th>之后能「退回」吗</th>
+  </tr>
+  <tr>
+    <td><code>width: boxA.width - 24</code></td>
+    <td>绑定</td><td>会</td><td>不需要退，它一直在</td>
+  </tr>
+  <tr>
+    <td><code>rectA.width = 120</code></td>
+    <td>赋值</td><td><b>不会</b>（绑定已被销毁）</td>
+    <td>只能重建</td>
+  </tr>
+  <tr>
+    <td><code>rectA.width = Qt.binding(function(){ ... })</code></td>
+    <td>绑定（新建的）</td><td>会</td><td>它是「重建」的结果，本身也随时可能被下一次赋值杀死</td>
+  </tr>
+  <tr>
+    <td><code>Binding { target; property; value; when }</code></td>
+    <td>Binding 元素</td><td>会（when 为 true 时）</td>
+    <td><b>会</b>：when 变 false 时按 <code>restoreMode</code> 还原</td>
+  </tr>
+</table>
+
+<div class="callout">
+  <span class="t">一句话抓住区别</span>
+  <b>赋值 = 销毁绑定；</b><code>Qt.binding()</code> = <b>重新创建一个绑定</b>；<code>Binding</code> 元素 = <b>先把状态存起来，再按条件接管/归还</b>。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="q1">1. 题 1：赋值 与 Qt.binding() 的本质区别</h2>
+
+<div class="qa">
+  <div class="q"><span>1</span><code>rectA.width = Qt.binding(function(){ return boxA.width - 24 })</code> 和 <code>rectA.width = 120</code> 在「内部发生了什么」上有何本质区别？</div>
+  <div class="a">
+    <p class="one-line">一句话：前者安装了一个新的「监听器」，后者先拆掉监听器再写一个数字。</p>
+  </div>
+</div>
+
+<h3>1.1 三条路径，三个动作</h3>
+
+<p>关键前提：QML 里给属性用 <code>=</code> 赋值，并不是直接写内存，而是走属性系统的写入通道；<b>QML 的写入通道在写之前会先处理「这个属性当前是否被绑定驱动」这件事</b>。这是三者的分歧点。</p>
+
+<h4>① 声明期的 <code>width: boxA.width - 24</code></h4>
+<pre><code><span class="c">// 表达式被注册为绑定：记录依赖 boxA.width</span>
+Rectangle {
+    id: rectA
+    width: boxA.width - 24       <span class="c">// 此刻 rectA.width 由绑定驱动，值 = 420 - 24 = 396</span>
+}
+
+<span class="c">// 内部大致等价于：
+//  - 创建一个绑定对象，持有表达式 "boxA.width - 24"
+//  - 让 boxA.width 的属性通知链上挂一个回调
+//  - 立即求值一次，结果写给 rectA.width
+//  - rectA 上标记：本属性「有绑定」</span></code></pre>
+
+<h4>② <code>rectA.width = 120</code></h4>
+<pre><code>onClicked: rectA.width = 120
+
+<span class="c">// 内部顺序（要点在「先销毁」）：
+// 1) 发现 rectA.width 当前有绑定  →  销毁这个绑定对象
+//    （依赖回调、表达式、依赖列表一起释放，之后 boxA.width 再怎么变都没人通知 rectA）
+// 2) 把 120 写进 width
+// 3) 标记：本属性已无绑定，只是一个普通值</span></code></pre>
+
+<div class="danger">
+  <span class="t">绑定是被销毁，不是被暂停</span>
+  没有「绑定栈」可以 <code>pop</code> 回来，也没有任何 API 能查询某个属性是否还有绑定。<br>
+  所以第 9 步那个按钮叫「恢复绑定」，实际做的是 <b>重建</b>：它靠的不是记住了旧公式，而是代码里再写一遍 <code>boxA.width - 24</code>。
+</div>
+
+<h4>③ <code>rectA.width = Qt.binding(function(){ return boxA.width - 24 })</code></h4>
+<pre><code>onClicked: rectA.width = Qt.binding(function() {
+    return boxA.width - 24
+})
+
+<span class="c">// 分两步：
+// 1) Qt.binding(fn) 先造一个「绑定对象」——它还不是值，是一个待安装的监听器
+// 2) 赋值运算符发现右边是绑定对象，于是走「安装绑定」分支：
+//    - 销毁 rectA.width 上原有的绑定（如果有）
+//    - 把新绑定挂上去，解析函数体，登记依赖 boxA.width
+//    - 立即求值一次并写入（此时 rectA.width 变回 396 或 616）
+// 所以它同时是「一次赋值」和「一次建绑定」</span></code></pre>
+
+<div class="why">
+  <span class="t">为什么必须传 <code>function(){ ... }</code> 而不是箭头函数</span>
+  <code>Qt.binding()</code> 需要的是一个<b>能在特定 QML 作用域里被反复求值</b>的函数。<code>function(){}</code> 的 <code>this</code> 与作用域按 QML 的规则解析；箭头函数的 <code>this</code> 绑定在定义处的外层，不会指向 <code>rectA</code>，写 <code>this.width</code> 之类会失效。指导文档统一用 <code>function(){}</code> 就是保险起见。
+</div>
+
+<h3>1.2 现象对照：点完之后拉滑块</h3>
+
+<table>
+  <tr><th>操作序列</th><th>blue 块宽度</th><th>原因</th></tr>
+  <tr>
+    <td>初始，滑块 420</td><td>396</td>
+    <td>绑定求值 <code>420 - 24</code></td>
+  </tr>
+  <tr>
+    <td>点「width = 120」</td><td>120</td>
+    <td>绑定被销毁，写入字面量</td>
+  </tr>
+  <tr>
+    <td>滑块拖到 640</td><td><b>还是 120</b></td>
+    <td>没有任何监听器挂在 <code>boxA.width</code> 上</td>
+  </tr>
+  <tr>
+    <td>点「恢复绑定」</td><td>616</td>
+    <td>新绑定立即求值 <code>640 - 24</code></td>
+  </tr>
+  <tr>
+    <td>再拖滑块到 240</td><td>216</td>
+    <td>绑定又活了</td>
+  </tr>
+</table>
+
+<h3>1.3 三个容易踩的变体</h3>
+
+<ul>
+  <li><b>「自己赋给自己」也算赋值</b>：<code>rectA.width = rectA.width</code> 同样会杀死绑定——判定依据是「发生了 QML 写入」，不是「值有没有变」。</li>
+  <li><b>写在函数里、写在组件完成时都一样</b>：<code>Component.onCompleted: rectA.width = 300</code> 是初学者最常见的绑定杀手：初始化代码只跑一次，却永久废掉了后面的绑定。</li>
+  <li><b>声明式动画不会杀绑定</b>：<code>Behavior on width { NumberAnimation {} }</code> 或 <code>State</code> 里的属性变化，是「绑定算出值 → 动画把这个值过渡过去」，绑定仍然在。真正杀绑定的是命令式写入（<code>xxx.prop = ...</code>）以及 C++ 侧直接 <code>setProperty</code>。</li>
+</ul>
+
+<div class="warn">
+  <span class="t">怎么排查「界面卡住不动」</span>
+  ① 全局搜 <code>\.width =</code>、<code>\.height =</code>、<code>\.color =</code> 这类赋值；<br>
+  ② 在可疑属性上挂一个 <code>onXxxChanged: console.log(...)</code>，看依赖变化后它有没有重算；<br>
+  ③ <code>qmllint</code> <b>不会</b>报这种问题，它只能查语法与类型，查不出「绑定被赋值顶掉」。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="q2">2. 题 2：Binding 关闭后为什么能回到 200</h2>
+
+<div class="qa">
+  <div class="q">  <span>2</span><code>Binding</code> 元素 <code>when</code> 变为 <code>false</code> 时，<code>rectB</code> 为什么能回到 200？如果 <code>rectB</code> 原本写的是 <code>width: boxB.width / 2</code>，<code>RestoreBindingOrValue</code> 会回到什么？</div>
+  <div class="a">
+    <p class="one-line">一句话：Binding 在「接管」时把目标属性原来的状态存了一份，放开时按 <code>restoreMode</code> 把这份状态装回去。</p>
+  </div>
+</div>
+
+<h3>2.1 机制：接管 → 存档 → 归还</h3>
+
+<pre><code>Rectangle {
+    id: rectB
+    width: 200                    <span class="c">// ① 声明时：字面值，不是绑定</span>
+
+    Binding {
+        target: rectB
+        property: "width"
+        value: boxB.width - 24    <span class="c">// ③ when 为 true 时，接管 width</span>
+        when: bindSwitch.checked
+        restoreMode: Binding.RestoreBindingOrValue
+    }
+}</code></pre>
+
+<ol>
+  <li><b>接管</b>：<code>when</code> 为 <code>true</code> 时，Binding 对象把 <code>rectB.width</code> 挂上自己的绑定（和题 1 的 ③ 一样，是安装监听器），此时 width 由 <code>boxB.width - 24</code> 决定。</li>
+  <li><b>存档</b>：在接管的那一刻，它记下「这个属性原来是什么状态」——原来有绑定就记绑定，没有绑定就记值。本例记的是 <b>值 200</b>。</li>
+  <li><b>归还</b>：<code>when</code> 变 <code>false</code> 时，Binding 撤掉自己的绑定，再按 <code>restoreMode</code> 处理存档：
+    <ul>
+      <li><code>RestoreBindingOrValue</code>（默认）：有绑定就还原绑定，否则还原值 → <b>回到 200</b>；</li>
+      <li><code>RestoreNone</code>：丢存档，保持最后算出来的那个宽度；</li>
+      <li><code>RestoreBinding</code> / <code>RestoreValue</code>：只认其中一种。</li>
+    </ul>
+  </li>
+  <li><b>再打开</b>：重新走 ①→②，于是又跟着容器走。</li>
+</ol>
+
+<div class="why">
+  <span class="t">这也是「可撤销的绑定」这个词的来源</span>
+  普通的 <code>width: expr</code> 没有存档机制，被赋值顶掉就是永久失去；<code>Binding</code> 元素额外多了一份存档和开关，所以能来回切。代价是多一个对象、多一点开销，以及对「存档时机」的依赖（见 2.3）。
+</div>
+
+<h3>2.2 两种原写法的不同结果</h3>
+
+<table>
+  <tr>
+    <th>rectB 原本的声明</th><th>存档里存的是</th><th>when = false 后</th>
+  </tr>
+  <tr>
+    <td><code>width: 200</code></td>
+    <td>值 200</td>
+    <td>宽度变 200，且<b>不再</b>随容器变化</td>
+  </tr>
+  <tr>
+    <td><code>width: boxB.width / 2</code></td>
+    <td><b>绑定</b>（一条活的表达式）</td>
+    <td>宽度回到 <code>boxB.width / 2</code> 的当前值，并且<b>继续跟着容器变</b>——还原的是绑定本身，不是那一刻的数字</td>
+  </tr>
+</table>
+
+<p>所以第 2 题的后半问答案是：<b>恢复绑定</b>。这也说明 <code>RestoreBindingOrValue</code> 的名字很准确——它优先还绑定，只有本来就没有绑定才还值。</p>
+
+<details>
+  <summary>动手验证（改一行就能看到差别）</summary>
+  <p>把 <code>rectB</code> 的 <code>width: 200</code> 临时改成 <code>width: boxB.width / 2</code>，然后：</p>
+  <ol>
+    <li>关掉开关 → 宽度变成容器的一半，<b>再拖滑块，它继续变</b>；</li>
+    <li>再把 <code>restoreMode</code> 改成 <code>Binding.RestoreNone</code> → 关掉开关后宽度<b>冻在</b>最后的值，拖滑块也不动；</li>
+    <li>把 <code>restoreMode</code> 改成 <code>Binding.RestoreValue</code> → 会还原成存档时的数字（此时是当时算出来的值），但不再跟随容器。</li>
+  </ol>
+  <p>三条各跑一遍，<code>restoreMode</code> 就不用背了。记得改完还原。</p>
+</details>
+
+<h3>2.3 一个必须知道的细节：存档是「接管那一刻」的状态</h3>
+
+<p>Binding 不是「记住声明时的初始值」，而是记住<b>它开始接管时</b>属性长什么样。举例：</p>
+
+<pre><code><span class="c">// 假设接管前有人先赋了一次值</span>
+rectB.width = 333            <span class="c">// 绑定被销毁，宽度 333</span>
+bindSwitch.checked = true    <span class="c">// Binding 接管，此时存档 = 值 333</span>
+bindSwitch.checked = false   <span class="c">// 归还 → 回到 333，而不是 200</span></code></pre>
+
+<p>由此得到两条实践结论：</p>
+<ul>
+  <li>不要指望 <code>Binding</code> 帮你「恢复出厂值」，它只负责「恢复到接管前」。</li>
+  <li>如果 <code>when</code> 一开机就是 <code>false</code>，Binding 从未接管过，也就没有存档；此后激活时才第一次存档。</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="q3">3. 题 3：什么场景故意用 Qt.binding()</h2>
+
+<div class="qa">
+  <div class="q"><span>3</span>什么场景你会<b>故意</b>不用 <code>Binding</code> 元素，而用 <code>Qt.binding()</code>？</div>
+  <div class="a">
+    <p class="one-line">一句话：当「要不要绑定」这件事本身写在代码逻辑里（运行时按需安装/替换/重装），而不是一个声明期就固定下来的布尔开关时。</p>
+  </div>
+</div>
+
+<h3>3.1 判据：需求是「开关」还是「动作」</h3>
+
+<table>
+  <tr><th>你的需求</th><th>选择</th><th>理由</th></tr>
+  <tr>
+    <td>某个功能开/关时，绑定跟着生效/失效（切主题、切布局、只读模式、预览模式）</td>
+    <td><code>Binding</code> + <code>when</code></td>
+    <td>条件是一个持续存在的状态，用声明式表达最直观，还能自动还原</td>
+  </tr>
+  <tr>
+    <td>绑定被命令式代码破坏后，要在某一时刻装回去（拖拽结束、动画结束、用户点「确定」）</td>
+    <td><code>Qt.binding()</code></td>
+    <td>这是<b>一次性动作</b>，没有「关闭」的语义，不需要存档</td>
+  </tr>
+  <tr>
+    <td>公式在运行时才知道，或要在几套公式间切换</td>
+    <td><code>Qt.binding()</code>（或带 <code>value</code> 表达式的 <code>Binding</code>）</td>
+    <td>直接换一条绑定最直观；用 <code>Binding</code> 则要配一个「当前公式」状态</td>
+  </tr>
+  <tr>
+    <td>对象是动态创建/第三方组件，无法事先在里面塞一个 <code>Binding</code> 元素</td>
+    <td><code>Qt.binding()</code></td>
+    <td>从外部对已有对象安装绑定</td>
+  </tr>
+  <tr>
+    <td>批量处理一批对象（Repeater 生成的 N 个 delegate）</td>
+    <td><code>Qt.binding()</code></td>
+    <td>函数里循环即可，不必为每个对象都声明 Binding</td>
+  </tr>
+</table>
+
+<h3>3.2 典型案例：拖拽结束后把绑定装回去</h3>
+
+<p>拖拽的天然做法是命令式写 <code>x</code>/<code>y</code>/<code>width</code>，一定会杀死原来的绑定。收尾时用 <code>Qt.binding()</code> 装回去，比在组件里预埋 Binding 更自然：</p>
+
+<span class="file-tag">示意代码（不属于现有页面，理解用）</span>
+<pre><code>Rectangle {
+    id: handle
+    width: parent.width - 24          <span class="c">// 平时由布局决定</span>
+
+    MouseArea {
+        anchors.fill: parent
+        drag.target: handle
+        drag.axis: Drag.XAxis
+
+        onReleased: {
+            <span class="c">// 拖拽期间 width 被赋值破坏过，这里一次性装回去</span>
+            handle.width = Qt.binding(function() {
+                return handle.parent.width - 24
+            })
+            handle.x = 0              <span class="c">// x 若也有绑定，同样重建</span>
+        }
+    }
+}</code></pre>
+
+<h3>3.3 典型案例：运行时切换公式</h3>
+
+<pre><code>property bool compact: false
+
+function applyWidth() {
+    rect.width = Qt.binding(function() {
+        return compact ? 120 : box.width - 24
+    })
+    <span class="c">// 注意：函数体里读了 compact，所以 compact 变 → 绑定自动重算</span>
+    <span class="c">// 不需要再手动 applyWidth() 一次</span>
+}
+
+Component.onCompleted: applyWidth()</code></pre>
+
+<div class="callout">
+  <span class="t">顺带一提</span>
+  上例里如果 <code>compact</code> 只是一个布尔状态、只想在两种布局间切，那用 <code>width: compact ? 120 : box.width - 24</code> 或者 <code>State</code> 才是最省事的写法——<code>Qt.binding()</code> 的价值只在「必须由代码触发重建」时才体现出来。别把它当成万能替代。
+</div>
+
+<h3>3.4 用 Qt.binding() 的三条纪律</h3>
+
+<ul>
+  <li><b>传 <code>function(){}</code>，不传它的调用结果</b>：写 <code>Qt.binding(compute())</code> 传进去的是返回值，绑定会变成常量。</li>
+  <li><b>别在会反复触发的信号里无脑重建</b>：<code>onXxxChanged</code> 里每次都 <code>= Qt.binding(...)</code>，会不停销毁/创建绑定，开销与调试噪音都不小。重建应发生在「状态切换的那一次」。</li>
+  <li><b>装完就不要再赋值</b>：<code>rect.width = Qt.binding(...)</code> 之后再写 <code>rect.width = 300</code>，绑定立刻又死了——重建绑定不等于把它变成「免疫赋值」。</li>
+</ul>
+
+<div class="warn">
+  <span class="t">常见误区</span>
+  「用了 <code>Qt.binding()</code> 就安全了」是错的。它只是当下装了一条新绑定；它同样会被下一次命令式写入杀死。真正的安全感来自<b>减少命令式写入</b>：能声明就声明，能 <code>Binding</code> + <code>when</code> 就别用赋值。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="q4">4. 三题速查表 + 自检清单</h2>
+
+<table>
+  <tr><th>题目</th><th>核心答案</th><th>连带记忆</th></tr>
+  <tr>
+    <td>赋值 vs <code>Qt.binding()</code></td>
+    <td>赋值销毁绑定后写值；<code>Qt.binding()</code> 新建一条绑定再立即求值</td>
+    <td>绑定不可暂停、无法查询，只能重建</td>
+  </tr>
+  <tr>
+    <td><code>Binding</code> 关闭后回到 200</td>
+    <td>接管时存档、放开时按 <code>restoreMode</code> 归还；原来没绑定所以还值</td>
+    <td>原写法是 <code>boxB.width / 2</code> 时，归还的是<b>绑定</b></td>
+  </tr>
+  <tr>
+    <td>何时用 <code>Qt.binding()</code></td>
+    <td>绑定要由代码「一次性安装/替换」时；持续的开/关条件用 <code>Binding</code> + <code>when</code></td>
+    <td>重建后的绑定依然怕赋值</td>
+  </tr>
+</table>
+
+<h3>自检清单</h3>
+<ul class="checklist">
+  <li>能用一句话说明「赋值杀死绑定」发生在属性写入的哪个环节</li>
+  <li>知道 <code>Qt.binding()</code> 的返回值是「绑定对象」而不是值</li>
+  <li>能解释 <code>restoreMode</code> 四个取值在本页两个色块上的不同表现</li>
+  <li>知道 Binding 存档的是「接管那一刻」的状态，不是声明时的初始值</li>
+  <li>能举出一个「该用 <code>Qt.binding()</code>」和一个「该用 <code>Binding</code> + <code>when</code>」的真实场景</li>
+  <li>知道 <code>qmllint</code> 查不出绑定被赋值破坏，需要靠搜索赋值 / 观察 / 日志</li>
+</ul>
+
+<div class="checkpoint">
+  <span class="t">延伸阅读</span>
+  指导文档内对应章节：<a href="01-binding实现指导.html#s9">第 9 步 绑定破坏页</a>（本页三道题的直接来源）、<a href="01-binding实现指导.html#s6">第 6 步 温度换算页</a>（<code>RestoreNone</code> 的真实用法）、第 9 步末尾的 Q4 问答。
+</div>
+
+</main>
+
+<footer>
+  P1 · 绑定实验台 · 绑定机制自测与解析 · 与《01-binding 实现指导》配套使用
+</footer>
+
+</body>
+</html>

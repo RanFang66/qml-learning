@@ -58,7 +58,7 @@ Item {
             RowLayout {
                 Label {
                     text: qsTr("华氏度")
-                    Layout.preferredWidth: 96                    
+                    Layout.preferredWidth: 96
                 }
                 TextField {
                     Layout.fillWidth: true
@@ -157,5 +157,5 @@ Item {
 
             Item { Layout.fillHeight: true }
         }
-    }    
+    }
 }
