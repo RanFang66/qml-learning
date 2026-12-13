@@ -13,7 +13,7 @@ Item {
     }
 
     function log(message) {
-        logModel.append({ "message": message})
+        logModel.append({ "message": message })
         console.log("[P1] " + message)
     }
 
@@ -65,8 +65,8 @@ Item {
         }
 
         Section {
-            title: qsTr("动态创建(Loader + Component)")
-            
+            title: qsTr("动态创建（Loader + Component）")
+
             Loader {
                 id: loader
                 Layout.fillWidth: true

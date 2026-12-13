@@ -18,7 +18,7 @@
 
 | 周 | 项目 | 目录 | 状态 |
 |---|---|---|---|
-| 1 | P1 绑定实验台 | `projects/01-bindings/` | 5 页中 4 页已实现（第 6~9 步，检查点 5~8 通过）；`LifecyclePage.qml` 待做（第 10 步）；另有《02-binding自测解析.html》覆盖赋值/`Qt.binding()`/`Binding` 三题 |
+| 1 | P1 绑定实验台 | `projects/01-bindings/` | 5 页全部实现（第 6~10 步，检查点 5~9 通过），`qmllint` 零警告；下一步：第 12 步验收清单与扩展练习。已知问题见 README（温度页反向输入未夹紧到滑块范围）；另有《02-binding自测解析.html》覆盖赋值/`Qt.binding()`/`Binding` 三题 |
 | 14~16 | P14 RK3588 上板 | `projects/14-rk3588/` | 未开始 |
 
 - 指导文档里的命令已用 Qt 6.12.1 实测（构建通过、`qmllint` 零警告、运行无 QML 警告），文档中的代码可按步骤照写。

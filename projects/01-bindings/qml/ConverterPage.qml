@@ -81,13 +81,13 @@ Item {
         }
 
         Section {
-            title: qsTr("2. 反向输入： 只修改celsius, 其他两个值自动刷新")
+            title: qsTr("2. 反向输入：只修改 celsius，其他两个值自动刷新")
 
             Text {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
                 color: "#555"
-                text: qsTr("在下面输入框输入华氏度或开尔文,celsius会自动刷新,其他两个值也会自动刷新")
+                text: qsTr("在下面输入框输入摄氏度、华氏度或开尔文（回车生效），celsius 会自动刷新，另外两个值也跟着刷新")
             }
 
             RowLayout {

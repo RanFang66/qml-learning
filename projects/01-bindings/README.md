@@ -76,15 +76,17 @@ QT_ASSUME_STDERR_HAS_CONSOLE=1 \
 | LinkagePage.qml | 第 7 步 | 检查点 6 | ✅ 通过 |
 | CounterPage.qml | 第 8 步 | 检查点 7 | ✅ 通过 |
 | BindingBreakPage.qml | 第 9 步 | 检查点 8 | ✅ 通过 |
-| LifecyclePage.qml | 第 10 步 | 检查点 9 | ⬜ 未实现 |
+| LifecyclePage.qml | 第 10 步 | 检查点 9 | ✅ 通过 |
 
-构建 / 静态检查记录（2026-12-13，Linux + Qt 6.12.1）：
+构建 / 静态检查记录（2026-12-13，Linux + Qt 6.12.1；第 10 步完成后复验）：
 
 - `cmake --build --preset linux`：通过；
-- `--target BindingsLab_qmllint`：零警告；
+- `--target BindingsLab_qmllint`：零警告（第 11 步的目标已达成）；
 - `QT_QPA_PLATFORM=offscreen` 启动：无 QML 运行期警告（无 binding loop、无 undefined 属性）。
 
-当前遗留的已知问题：无。
+当前遗留的已知问题：
+
+- 温度页的反向输入**没有夹紧到滑块范围**：`celsius` 输入超出 −40~100（或开尔文输入落到 −40 °C 以下）时，`Slider` 会把 `value` 夹到区间端点，而 `page.celsius` 不受限，导致「标签显示 200 °C、滑块停在 100」的不一致。修法：输入侧 `Math.max(-40, Math.min(100, v))`，或放宽 `Slider` 的 `from`/`to`。
 
 ## 检查点 8 的自测要点（绑定破坏页）
 
@@ -95,3 +97,10 @@ QT_ASSUME_STDERR_HAS_CONSOLE=1 \
 5. 关掉橙色区「绑定生效」，橙块回到 200；打开，又跟随容器。
 
 三题的机制解析（赋值 vs `Qt.binding()`、`restoreMode` 的存档/归还、何时该用哪种）见 `02-binding自测解析.html`。
+
+## 检查点 9 的自测要点（生命周期页）
+
+1. 启动后日志第一条是 `LifecyclePage 根对象 onCompleted`；
+2. 点「创建子组件」，日志追加 `Loader 内子组件 onCompleted`，控制台同步打印；
+3. 点「销毁子组件」，追加 `Loader 内子组件 onDestruction`，再点「清空日志」应回到空状态；
+4. 结论（已实测）：同一组件内 `onCompleted` 是**父 → 子**，`onDestruction` 是**子 → 父**；而 Loader 创建的子组件是**独立组件**，它的完成/销毁与页面初始化顺序无关。
