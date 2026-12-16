@@ -252,6 +252,8 @@
 
 #### 第 2 周 · P2 响应式设备仪表盘外壳
 
+> 实现指导已就绪：`projects/02-shell/02-shell实现指导.html`。按文档一步步手写，不要直接抄完整工程；完成后跑 `qmllint` 并打 `git tag p2-done`。
+
 **学什么**
 
 - `anchors` 的完整规则（锚定、margin、centerIn、fill）与使用边界

@@ -19,6 +19,7 @@
 | 周 | 项目 | 目录 | 状态 |
 |---|---|---|---|
 | 1 | P1 绑定实验台 | `projects/01-bindings/` | ✅ 第 1 周完成（tag `p1-done`）：5 页 + 4 个改造题全部复验通过，`qmllint` 零警告；复盘笔记 `docs/notes/week-01.md`、周知识点/面试问答 `docs/interview/week-01.md`。遗留：温度页输入未夹紧/华氏开尔文未 trim（README 已知问题）；下一步第 2 周 P2 响应式设备仪表盘外壳 |
+| 2 | P2 响应式设备仪表盘外壳 | `projects/02-shell/` | 未开始；实现指导已就绪：`projects/02-shell/02-shell实现指导.html` |
 | 14~16 | P14 RK3588 上板 | `projects/14-rk3588/` | 未开始 |
 
 - 指导文档里的命令已用 Qt 6.12.1 实测（构建通过、`qmllint` 零警告、运行无 QML 警告），文档中的代码可按步骤照写。

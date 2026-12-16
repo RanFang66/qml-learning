@@ -1,0 +1,2252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 · 响应式设备仪表盘外壳 · 实现指导</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #22262b;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --code-bg: #1f2430;
+    --code-fg: #e6e6e6;
+    --inline-bg: #f3f4f6;
+    --green: #15803d;
+    --green-bg: #f0fdf4;
+    --orange: #b45309;
+    --orange-bg: #fffbeb;
+    --red: #b91c1c;
+    --red-bg: #fef2f2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0 20px 80px;
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    color: var(--fg);
+    background: var(--bg);
+    line-height: 1.75;
+    font-size: 16px;
+  }
+  main { max-width: 940px; margin: 0 auto; }
+  header.hero {
+    max-width: 940px;
+    margin: 0 auto 28px;
+    padding: 36px 0 24px;
+    border-bottom: 2px solid var(--line);
+  }
+  header.hero .badge {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: .08em;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 999px;
+    padding: 3px 12px;
+    margin-bottom: 12px;
+  }
+  h1 { font-size: 30px; margin: 0 0 10px; line-height: 1.3; }
+  .lead { color: var(--muted); margin: 0 0 18px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: var(--muted); }
+  .meta b { color: var(--fg); font-weight: 600; }
+
+  h2 {
+    font-size: 23px;
+    margin: 46px 0 14px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  h3 { font-size: 18px; margin: 30px 0 10px; }
+  h4 { font-size: 16px; margin: 22px 0 8px; }
+  p { margin: 10px 0; }
+  ul, ol { margin: 10px 0; padding-left: 24px; }
+  li { margin: 5px 0; }
+  a { color: var(--accent); }
+
+  code {
+    font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+    background: var(--inline-bg);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 0.9em;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border-radius: 8px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-size: 13.5px;
+    line-height: 1.6;
+    margin: 14px 0;
+  }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  .file-tag {
+    display: inline-block;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    background: #111827;
+    color: #d1d5db;
+    border-radius: 6px 6px 0 0;
+    padding: 3px 10px;
+    margin-bottom: -14px;
+    position: relative;
+    top: 14px;
+  }
+
+  table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 14.5px; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #f9fafb; font-weight: 600; }
+  td code { font-size: 0.88em; }
+
+  .callout {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 12px 16px;
+    border-radius: 0 6px 6px 0;
+    margin: 16px 0;
+  }
+  .callout .t { font-weight: 700; display: block; margin-bottom: 4px; }
+  .why { border-left-color: #7c3aed; background: #f5f3ff; }
+  .why .t { color: #6d28d9; }
+  .warn { border-left-color: var(--orange); background: var(--orange-bg); }
+  .warn .t { color: var(--orange); }
+  .checkpoint { border-left-color: var(--green); background: var(--green-bg); }
+  .checkpoint .t { color: var(--green); }
+  .danger { border-left-color: var(--red); background: var(--red-bg); }
+  .danger .t { color: var(--red); }
+
+  details {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0 16px;
+    margin: 16px 0;
+    background: #fcfcfd;
+  }
+  details[open] { padding-bottom: 12px; }
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    padding: 12px 0;
+    color: var(--accent);
+    user-select: none;
+  }
+
+  .toc {
+    background: #f9fafb;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 22px;
+    margin: 20px 0 0;
+  }
+  .toc ol { margin: 6px 0; }
+  .toc a { text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+
+  .goal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 16px 0; }
+  .goal {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 14px;
+    background: #fff;
+  }
+  .goal b { display: block; margin-bottom: 4px; }
+  .goal span { color: var(--muted); font-size: 14px; }
+
+  .steps { counter-reset: step; list-style: none; padding-left: 0; }
+  .steps > li {
+    position: relative;
+    padding-left: 42px;
+    margin: 10px 0;
+  }
+  .steps > li::before {
+    counter-increment: step;
+    content: counter(step);
+    position: absolute;
+    left: 0; top: 2px;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 26px;
+  }
+
+  .kbd {
+    font-family: Consolas, monospace;
+    border: 1px solid #cbd5e1;
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    padding: 0 5px;
+    font-size: 0.85em;
+    background: #f8fafc;
+  }
+  footer { max-width: 940px; margin: 60px auto 0; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+  @media print {
+    body { font-size: 12pt; }
+    details { break-inside: avoid; }
+    details:not([open]) > *:not(summary) { display: block; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <span class="badge">第 2 周 · P2</span>
+  <h1>响应式设备仪表盘外壳（DashboardShell）· 一步步实现指导</h1>
+  <p class="lead">从空目录开始，手写一个能在 1280×800 与 800×480 之间自由缩放、不重叠不裁切的上位机外壳：侧栏/抽屉自适应、顶部状态栏、StackView 内容区、自动消失的提示条、全局快捷键。重点不是页面长什么样，而是把 <code>anchors</code>、<code>Layouts</code>、<code>implicitWidth</code>、焦点与快捷键的真正规则弄明白。</p>
+  <div class="meta">
+    <span><b>环境</b> Qt 6.12.1 · llvm-mingw_64 / Linux gcc</span>
+    <span><b>构建</b> CMake + Ninja · C++20</span>
+    <span><b>预计</b> 5~7 小时（可分 2~3 次）</span>
+    <span><b>产物</b> projects/02-shell</span>
+  </div>
+</header>
+
+<main>
+
+<div class="toc">
+  <b>本页目录</b>
+  <ol>
+    <li><a href="#s0">目标、前置与最终效果</a></li>
+    <li><a href="#s1">第 1 步：建目录、复制 presets、占位文件</a></li>
+    <li><a href="#s2">第 2 步：CMakeLists.txt 与 main.cpp</a></li>
+    <li><a href="#s3">第 3 步：UiConst.qml 单例（统一常量）</a></li>
+    <li><a href="#s4">第 4 步：外壳骨架（ApplicationWindow 的三段式）</a></li>
+    <li><a href="#s5">第 5 步：anchors 规则与自适应断点</a></li>
+    <li><a href="#s6">第 6 步：侧栏 / Drawer / NavList</a></li>
+    <li><a href="#s7">第 7 步：StackView 内容区与切换动画</a></li>
+    <li><a href="#s8">第 8 步：四个占位页面</a></li>
+    <li><a href="#s9">第 9 步：顶部状态栏与自动消失的提示条</a></li>
+    <li><a href="#s10">第 10 步：快捷键、Keys、焦点与 FocusScope</a></li>
+    <li><a href="#s11">第 11 步：高 DPI、Screen、TextMetrics 与字体</a></li>
+    <li><a href="#s12">第 12 步：qmllint 与警告清零</a></li>
+    <li><a href="#s13">验收清单与扩展练习</a></li>
+    <li><a href="#s14">知识点索引 + 排错手册 + 自测</a></li>
+  </ol>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s0">0. 目标、前置与最终效果</h2>
+
+<p>第 1 周解决的是「数据怎么流」：单一数据源、绑定、派生、生命周期。第 2 周解决的是「界面怎么排」：窗口尺寸一变，每一块空间该由谁决定。学完这一周，你应该能在不看参考资料的情况下，把任意一个界面拆成「anchors 负责什么、Layout 负责什么、<code>implicitWidth/Height</code> 负责什么」三件事。</p>
+
+<h3>0.1 做完你会得到什么</h3>
+
+<div class="goal-grid">
+  <div class="goal"><b>响应式导航</b><span>宽屏（≥900）左侧固定侧栏；窄屏自动隐藏侧栏，顶部出现 ☰ 打开 Drawer。</span></div>
+  <div class="goal"><b>顶部状态栏</b><span>连接指示灯（在线时呼吸闪烁）、在线文字、每秒刷新的时钟、用户模式。</span></div>
+  <div class="goal"><b>StackView 内容区</b><span>4 个页面（概览/设备/日志/设置），切换时有淡入淡出过渡，栈深度始终为 1。</span></div>
+  <div class="goal"><b>自动消失的提示条</b><span>切页/启动时底部弹出 Toast，约 2.5 秒后淡出，可重复触发并重新计时。</span></div>
+  <div class="goal"><b>快捷键与焦点</b><span><span class="kbd">F1</span> 打开帮助对话框，<span class="kbd">Ctrl+1</span>~<span class="kbd">Ctrl+4</span> 切页；DevicesPage 搜索框回车过滤、Esc 清空。</span></div>
+  <div class="goal"><b>统一常量</b><span>所有间距、字号、颜色、尺寸都来自 <code>UiConst</code> 单例，为第 3 周主题化做准备。</span></div>
+</div>
+
+<h3>0.2 前置检查（5 分钟）</h3>
+
+<p>确认第 1 周的环境还在，并且 <code>01-bindings</code> 能构建（新工程要复用同一个 Qt 套件和 preset 写法）：</p>
+<pre><code># Windows（Git Bash）
+ls D:/Qt/6.12.1/llvm-mingw_64/bin/qml.exe
+ls D:/Qt/Tools/CMake_64/bin/cmake.exe
+cd projects/01-bindings
+D:/Qt/Tools/CMake_64/bin/cmake.exe --build --preset windows
+
+# Linux（本机）
+ls /opt/Qt/6.12.1/gcc_64/bin/qml
+which cmake ninja gcc
+cd projects/01-bindings
+cmake --build --preset linux</code></pre>
+<div class="warn">
+  <span class="t">本周换工程：改一下 VS Code 的两个设置</span>
+  把 <code>.vscode/settings.json</code> 里的 <code>cmake.sourceDirectory</code> 改成 <code>${workspaceFolder}/projects/02-shell</code>，<code>C_Cpp.default.compileCommands</code> 改成 <code>${workspaceFolder}/build/02-shell/compile_commands.json</code>。命令行的命令必须先 <code>cd projects/02-shell</code>，因为 presets 在项目目录里。
+</div>
+
+<div class="callout">
+  <span class="t">本周不抄上一周的代码</span>
+  <code>CMakePresets.json</code> 可以直接复制（它只描述工具链），<code>CMakeLists.txt</code>、<code>main.cpp</code>、QML 都要自己重新敲。输入一遍才算学会。
+</div>
+
+<h3>0.3 工程最终结构</h3>
+<pre><code>projects/02-shell/
+├── CMakeLists.txt
+├── CMakePresets.json          ← 从 01-bindings 原样复制
+├── main.cpp
+├── README.md                  ← 可最后写
+└── qml/
+    ├── Main.qml               ← ApplicationWindow：header/footer/侧栏或Drawer/StackView/Toast/Shortcut
+    ├── UiConst.qml            ← pragma Singleton：间距/字号/颜色/尺寸常量
+    ├── StatusLed.qml          ← 连接指示灯（在线时呼吸闪烁）
+    ├── NavList.qml            ← 导航列表（侧栏与抽屉共用）
+    ├── OverviewPage.qml       ← 概览：卡片 + GridLayout 自适应 + Screen/TextMetrics
+    ├── DevicesPage.qml        ← 设备：搜索框 + Keys + 指示灯列表
+    ├── LogsPage.qml           ← 日志：ListView + 清空按钮
+    └── SettingsPage.qml       ← 设置：ComboBox / CheckBox 占位</code></pre>
+<h3>0.4 与第 1 周的关系</h3>
+<table>
+  <tr><th>第 1 周（P1）</th><th>第 2 周（P2，本周）</th></tr>
+  <tr><td>焦点在「绑定与数据流」：赋值杀绑定、Binding、生命周期</td><td>焦点在「布局与外壳」：anchors、Layouts、implicit 尺寸、自适应断点</td></tr>
+  <tr><td>硬编码颜色/间距（学习绑定为主）</td><td>全部来自 <code>UiConst</code> 单例（为第 3 周主题化打底）</td></tr>
+  <tr><td><code>TabBar + StackLayout</code> 简单切页</td><td><code>Drawer + 侧栏</code> 响应式导航 + <code>StackView</code> 带过渡的页面切换</td></tr>
+  <tr><td>只跑了一个窗口尺寸</td><td>1280×800 / 1024×640 / 800×480 三档都要不重叠、不裁切</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="s1">1. 第 1 步：建目录、复制 presets、占位文件</h2>
+
+<p>还是「先让空壳能跑」：建目录、复制 presets、把所有要用的文件先建成最小占位，后面每一步只改一到两个文件。</p>
+<pre><code>mkdir -p projects/02-shell/qml
+cd projects/02-shell
+cp ../01-bindings/CMakePresets.json .
+touch CMakeLists.txt main.cpp
+touch qml/Main.qml qml/UiConst.qml qml/StatusLed.qml qml/NavList.qml \
+      qml/OverviewPage.qml qml/DevicesPage.qml qml/LogsPage.qml qml/SettingsPage.qml</code></pre>
+<p>占位内容（最小的、能在第 2 步通过构建的样子）：</p>
+<span class="file-tag">qml/Main.qml（占位）</span>
+<pre><code>import QtQuick
+import QtQuick.Controls.Basic
+
+ApplicationWindow {
+    width: 1280
+    height: 800
+    visible: true
+    title: qsTr(&quot;DashboardShell&quot;)
+}</code></pre><span class="file-tag">qml/UiConst.qml（占位）</span>
+<pre><code>pragma Singleton
+
+import QtQuick
+
+QtObject {
+}</code></pre><span class="file-tag">qml/StatusLed.qml 与 qml/NavList.qml（占位）</span>
+<pre><code>import QtQuick
+
+Item {
+}</code></pre><span class="file-tag">qml/OverviewPage.qml / DevicesPage.qml / LogsPage.qml / SettingsPage.qml（占位）</span>
+<pre><code>import QtQuick
+
+Item {
+}</code></pre>
+<div class="checkpoint">
+  <span class="t">检查点 1</span>
+  完成第 2 步后：<code>cmake --preset linux</code> → <code>cmake --build --preset linux</code> 能生成 <code>build/02-shell/DashboardShell</code>，运行后出现一个 1280×800 的空窗口，标题 <code>DashboardShell</code>。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s2">2. 第 2 步：CMakeLists.txt 与 main.cpp</h2>
+
+<p>和 P1 基本一样，只多了两个本周特有的点：模块输出目录要和可执行文件错开；<code>UiConst.qml</code> 要声明为单例。</p>
+
+<details>
+  <summary>参考实现：CMakeLists.txt（先自己写，再展开对照）</summary>
+<span class="file-tag">CMakeLists.txt</span>
+<pre><code>cmake_minimum_required(VERSION 3.21)
+
+project(DashboardShell VERSION 0.1 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+find_package(Qt6 6.8 REQUIRED COMPONENTS Quick QuickControls2)
+
+qt_standard_project_setup(REQUIRES 6.8)
+
+qt_add_executable(DashboardShell
+    main.cpp
+)
+
+# 把 UiConst.qml 声明为 QML 单例（需要 pragma Singleton + 这个源文件属性）
+set_source_files_properties(qml/UiConst.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+
+qt_add_qml_module(DashboardShell
+    URI DashboardShell
+    VERSION 1.0
+    OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/DashboardShell_qml
+    QML_FILES
+        qml/Main.qml
+        qml/UiConst.qml
+        qml/StatusLed.qml
+        qml/NavList.qml
+        qml/OverviewPage.qml
+        qml/DevicesPage.qml
+        qml/LogsPage.qml
+        qml/SettingsPage.qml
+)
+
+target_link_libraries(DashboardShell PRIVATE
+    Qt6::Quick
+    Qt6::QuickControls2
+)
+
+set_target_properties(DashboardShell PROPERTIES
+    WIN32_EXECUTABLE ON
+)</code></pre></details>
+
+<h3>2.1 逐块理解</h3>
+
+<table>
+  <tr><th>写法</th><th>作用</th><th>容易踩的坑</th></tr>
+  <tr><td><code>qt_add_qml_module(... URI DashboardShell ...)</code></td><td>把 <code>qml/</code> 下的文件编成名为 <code>DashboardShell</code> 的 QML 模块并注册类型</td><td>URI 必须与 <code>loadFromModule("DashboardShell", "Main")</code> 完全一致</td></tr>
+  <tr><td><code>OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/DashboardShell_qml</code></td><td>把模块文件放到独立子目录</td><td>第 1 周踩过：不写时默认输出到 <code>&lt;build&gt;/DashboardShell/</code>，Linux 的可执行文件也叫 <code>DashboardShell</code>，链接报 <code>Is a directory</code>（Windows 有 <code>.exe</code> 后缀不暴露）</td></tr>
+  <tr><td><code>set_source_files_properties(qml/UiConst.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)</code></td><td>让 CMake 把 UiConst 写进生成 qmldir 的 <code>singleton</code> 行</td><td>只写 <code>pragma Singleton</code> 不够：<code>qmllint</code> 报 <code>Type UiConst not declared as singleton in qmldir but using pragma Singleton</code>，运行期所有 <code>UiConst.xxx</code> 都是 undefined</td></tr>
+  <tr><td><code>WIN32_EXECUTABLE ON</code></td><td>Windows 下不弹控制台窗口</td><td>调试看 QML 输出时要加 <code>QT_ASSUME_STDERR_HAS_CONSOLE=1</code></td></tr>
+</table>
+
+<details>
+  <summary>参考实现：main.cpp</summary>
+<span class="file-tag">main.cpp</span>
+<pre><code>#include &lt;QGuiApplication&gt;
+#include &lt;QQmlApplicationEngine&gt;
+#include &lt;QQuickStyle&gt;
+
+int main(int argc, char *argv[])
+{
+    QQuickStyle::setStyle(QStringLiteral(&quot;Basic&quot;));
+
+    QGuiApplication app(argc, argv);
+    QGuiApplication::setOrganizationName(QStringLiteral(&quot;qml-learning&quot;));
+    QGuiApplication::setApplicationName(QStringLiteral(&quot;DashboardShell&quot;));
+
+    QQmlApplicationEngine engine;
+
+    // 启动流程，加载 DashboardShell 模块中名为 Main 的 QML 类型
+    engine.loadFromModule(&quot;DashboardShell&quot;, &quot;Main&quot;);
+
+    if (engine.rootObjects().isEmpty()) {
+        return -1;
+    }
+
+    return app.exec();
+}</code></pre></details>
+
+<p>与 P1 的 <code>main.cpp</code> 完全相同，只有 <code>loadFromModule</code> 的模块名改成 <code>DashboardShell</code>。<code>QQuickStyle::setStyle("Basic")</code> 必须在 <code>QGuiApplication</code> 构造之前调用，这是 Qt Quick Controls 的要求。</p>
+
+<details>
+  <summary>参考实现：CMakePresets.json（从 01-bindings 复制，不需要改）</summary>
+<span class="file-tag">CMakePresets.json</span>
+<pre><code>{
+  &quot;version&quot;: 6,
+  &quot;cmakeMinimumRequired&quot;: { &quot;major&quot;: 3, &quot;minor&quot;: 25, &quot;patch&quot;: 0 },
+  &quot;configurePresets&quot;: [
+    {
+      &quot;name&quot;: &quot;base&quot;,
+      &quot;hidden&quot;: true,
+      &quot;generator&quot;: &quot;Ninja&quot;,
+      &quot;binaryDir&quot;: &quot;${sourceDir}/../../build/${sourceDirName}&quot;,
+      &quot;cacheVariables&quot;: {
+        &quot;CMAKE_BUILD_TYPE&quot;: &quot;RelWithDebInfo&quot;,
+        &quot;CMAKE_EXPORT_COMPILE_COMMANDS&quot;: &quot;ON&quot;
+      }
+    },
+    {
+      &quot;name&quot;: &quot;windows&quot;,
+      &quot;displayName&quot;: &quot;Windows · clang (llvm-mingw) + Qt 6.12.1&quot;,
+      &quot;description&quot;: &quot;Windows 桌面开发：Qt 6.12.1 llvm-mingw_64 / clang++ / Ninja&quot;,
+      &quot;inherits&quot;: &quot;base&quot;,
+      &quot;condition&quot;: {
+        &quot;type&quot;: &quot;equals&quot;,
+        &quot;lhs&quot;: &quot;${hostSystemName}&quot;,
+        &quot;rhs&quot;: &quot;Windows&quot;
+      },
+      &quot;cacheVariables&quot;: {
+        &quot;CMAKE_PREFIX_PATH&quot;: &quot;D:/Qt/6.12.1/llvm-mingw_64&quot;,
+        &quot;CMAKE_CXX_COMPILER&quot;: &quot;D:/Qt/Tools/llvm-mingw2217_64/bin/clang++.exe&quot;,
+        &quot;CMAKE_MAKE_PROGRAM&quot;: &quot;D:/Qt/Tools/Ninja/ninja.exe&quot;
+      }
+    },
+    {
+      &quot;name&quot;: &quot;linux&quot;,
+      &quot;displayName&quot;: &quot;Linux · gcc + Qt 6.12.1&quot;,
+      &quot;description&quot;: &quot;Ubuntu 开发：优先用 Qt 在线安装的 gcc_64，找不到则用系统 Qt 包&quot;,
+      &quot;inherits&quot;: &quot;base&quot;,
+      &quot;condition&quot;: {
+        &quot;type&quot;: &quot;equals&quot;,
+        &quot;lhs&quot;: &quot;${hostSystemName}&quot;,
+        &quot;rhs&quot;: &quot;Linux&quot;
+      },
+      &quot;cacheVariables&quot;: {
+        &quot;CMAKE_PREFIX_PATH&quot;: &quot;$env{HOME}/Qt/6.12.1/gcc_64;/opt/Qt/6.12.1/gcc_64&quot;
+      }
+    }
+  ],
+  &quot;buildPresets&quot;: [
+    {
+      &quot;name&quot;: &quot;windows&quot;,
+      &quot;configurePreset&quot;: &quot;windows&quot;,
+      &quot;condition&quot;: {
+        &quot;type&quot;: &quot;equals&quot;,
+        &quot;lhs&quot;: &quot;${hostSystemName}&quot;,
+        &quot;rhs&quot;: &quot;Windows&quot;
+      }
+    },
+    {
+      &quot;name&quot;: &quot;linux&quot;,
+      &quot;configurePreset&quot;: &quot;linux&quot;,
+      &quot;condition&quot;: {
+        &quot;type&quot;: &quot;equals&quot;,
+        &quot;lhs&quot;: &quot;${hostSystemName}&quot;,
+        &quot;rhs&quot;: &quot;Linux&quot;
+      }
+    }
+  ]
+}</code></pre></details>
+
+<div class="why">
+  <span class="t">为什么 presets 复制过来就能用</span>
+  <code>binaryDir</code> 写的是 <code>${sourceDir}/../../build/${sourceDirName}</code>，<code>${sourceDirName}</code> 会自动变成 <code>02-shell</code>，输出目录就落在 <code>build/02-shell</code>；<code>windows</code>/<code>linux</code> 两个 preset 靠 <code>condition</code> 只启用本机那个。所以复制到新项目后不需要改任何路径。
+</div>
+
+<div class="checkpoint">
+  <span class="t">检查点 2</span>
+  构建命令（Windows 用 <code>D:/Qt/Tools/CMake_64/bin/cmake.exe</code> 全路径，Linux 直接用 <code>cmake</code>）：
+  <pre><code>cd projects/02-shell
+cmake --preset linux
+cmake --build --preset linux
+cmake --build --preset linux --target DashboardShell_qmllint</code></pre>
+  三条命令都成功，运行 <code>build/02-shell/DashboardShell</code> 看到空窗口，<code>qmllint</code> 零警告。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s3">3. 第 3 步：UiConst.qml 单例（统一常量）</h2>
+
+<p>先把「魔法数字」收拢到一个地方。验收要求「所有尺寸/间距来自统一常量」，而且第 3 周做主题切换时，这一层的价值会立刻体现出来。</p>
+
+<h3>3.1 为什么用单例，而不是每个文件写一份</h3>
+<ul>
+  <li>UI 里到处是 <code>8</code>、<code>16</code>、<code>20</code>、<code>"#2563eb"</code>，改一次密度要翻 8 个文件；</li>
+  <li>QML 单例（<code>pragma Singleton</code>）在模块里只有一个实例，任何文件都可以直接写 <code>UiConst.spacingM</code>，不需要传参数；</li>
+  <li><code>readonly property</code> 保证外部只能读；内部值改一行，所有绑定自动重算。</li>
+</ul>
+
+<details>
+  <summary>参考实现：qml/UiConst.qml</summary>
+<span class="file-tag">UiConst.qml</span>
+<pre><code>pragma Singleton
+
+pragma ComponentBehavior: Bound
+
+import QtQuick
+
+// 全局尺寸/颜色/字号常量（第 3 周会把它升级成可切换主题的 Theme 单例）
+QtObject {
+    // 间距
+    readonly property int spacingXs: 4
+    readonly property int spacingS: 8
+    readonly property int spacingM: 12
+    readonly property int spacingL: 16
+    readonly property int spacingXl: 24
+
+    // 圆角
+    readonly property int radiusS: 4
+    readonly property int radiusM: 8
+
+    // 字号
+    readonly property int fontSizeCaption: 11
+    readonly property int fontSizeSmall: 12
+    readonly property int fontSizeBody: 14
+    readonly property int fontSizeTitle: 18
+
+    // 颜色
+    readonly property color colorBg: &quot;#f4f6f9&quot;
+    readonly property color colorPanel: &quot;#ffffff&quot;
+    readonly property color colorSidebar: &quot;#1f2937&quot;
+    readonly property color colorSidebarText: &quot;#e5e7eb&quot;
+    readonly property color colorSidebarActive: &quot;#374151&quot;
+    readonly property color colorText: &quot;#1f2937&quot;
+    readonly property color colorMuted: &quot;#6b7280&quot;
+    readonly property color colorBorder: &quot;#e5e7eb&quot;
+    readonly property color colorAccent: &quot;#2563eb&quot;
+    readonly property color colorOnline: &quot;#16a34a&quot;
+    readonly property color colorOffline: &quot;#9ca3af&quot;
+    readonly property color colorWarn: &quot;#d97706&quot;
+    readonly property color colorToastBg: &quot;#111827&quot;
+    readonly property color colorToastText: &quot;#f9fafb&quot;
+
+    // 外壳布局
+    readonly property int sidebarWidth: 200
+    readonly property int toolbarHeight: 48
+    readonly property int footerHeight: 28
+    readonly property int compactBreakpoint: 900
+    readonly property int toastDuration: 2500
+    readonly property int pageMargin: 20
+}</code></pre></details>
+
+<h3>3.2 使用姿势</h3>
+<pre><code>import QtQuick
+import QtQuick.Controls.Basic
+import QtQuick.Layouts
+
+ColumnLayout {
+    anchors.fill: parent
+    anchors.margins: UiConst.pageMargin   // 20
+    spacing: UiConst.spacingL             // 16
+
+    Label {
+        font.pixelSize: UiConst.fontSizeTitle
+        color: UiConst.colorText
+        text: qsTr(&quot;设备列表&quot;)
+    }
+}</code></pre>
+<div class="warn">
+  <span class="t">两个必须同时做：pragma Singleton + CMake 源文件属性</span>
+  <code>UiConst.qml</code> 第一行必须是 <code>pragma Singleton</code>（在 import 之前）；<code>CMakeLists.txt</code> 里必须有 <code>set_source_files_properties(qml/UiConst.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)</code>。<br>
+  漏掉 CMake 那句时，构建可能不报错，但运行和检查会出这些问题：
+  <ul>
+    <li><code>qmllint</code>：<code>Member "spacingM" not found on type "UiConst" [missing-property]</code>，以及 <code>Type UiConst not declared as singleton in qmldir but using pragma Singleton [import]</code>；</li>
+    <li>运行：一大片 <code>Unable to assign [undefined] to int / double / QColor</code>。</li>
+  </ul>
+  改完 CMakeLists 要重新 <code>cmake --preset linux</code>（重新 configure）再构建，才能重新生成 qmldir。
+</div>
+
+<div class="checkpoint">
+  <span class="t">检查点 3</span>
+  把 <code>UiConst.spacingM</code> 从 12 改成 24、或把 <code>colorAccent</code> 改个颜色，重新构建后界面上所有引用它的地方同时变化；<code>qmllint</code> 零警告。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s4">4. 第 4 步：外壳骨架（ApplicationWindow 的三段式）</h2>
+
+<p>先摆出「顶部栏 + 中间内容 + 底部条」三段，理解 <code>ApplicationWindow</code> 的结构，再往里填。</p>
+
+<h3>4.1 ApplicationWindow 的四个位置</h3>
+<table>
+  <tr><th>属性/区域</th><th>说明</th></tr>
+  <tr><td><code>header</code></td><td>顶部区域，通常放 <code>ToolBar</code>，自动占满窗口宽度</td></tr>
+  <tr><td><code>footer</code></td><td>底部区域，自动占满窗口宽度</td></tr>
+  <tr><td>默认属性（直接写在花括号里的子项）</td><td>进入 <code>contentItem</code>，位于 header 与 footer 之间</td></tr>
+  <tr><td><code>menuBar</code></td><td>传统菜单栏；本周不用</td></tr>
+</table>
+
+<div class="why">
+  <span class="t">为什么用 header / footer 而不是自己摆三个 ColumnLayout</span>
+  窗口缩放、系统菜单/状态栏预留、焦点处理都由 <code>ApplicationWindow</code> 负责；<code>contentItem</code> 的高度自动等于「窗口高 − header − footer」。你自己在 <code>anchors</code> 里写 <code>parent</code> 时，记住直接子项的 <code>parent</code> 是 <code>contentItem</code>，不是窗口本身。
+</div>
+
+<h3>4.2 骨架代码（逐步演化，这里先看结构）</h3>
+<pre><code>ApplicationWindow {
+    id: root
+    width: 1280
+    height: 800
+    minimumWidth: 720
+    minimumHeight: 480
+    visible: true
+    title: qsTr(&quot;设备上位机外壳 · DashboardShell&quot;)
+    color: UiConst.colorBg
+
+    header: ToolBar {
+        height: UiConst.toolbarHeight     // 48
+        // 标题、状态灯、时钟、用户 —— 第 9 步填
+    }
+
+    footer: Rectangle {
+        height: UiConst.footerHeight      // 28
+        // 页脚状态 —— 第 9 步填
+    }
+
+    RowLayout {
+        anchors.fill: parent             // 填满 contentItem
+        spacing: 0
+        // 左侧栏（第 6 步） + StackView（第 7 步）
+    }
+}</code></pre>
+<h3>4.3 三个尺寸概念：<code>width</code> / <code>implicitWidth</code> / <code>Layout.preferredWidth</code></h3>
+
+<p>这是本周验收明确要求能解释的内容，面试也常问。</p>
+<table>
+  <tr><th>概念</th><th>谁负责设置</th><th>含义</th><th>典型场景</th></tr>
+  <tr><td><code>width</code> / <code>height</code></td><td>布局系统或你手动</td><td>最终实际尺寸</td><td>普通 Item、绝对定位</td></tr>
+  <tr><td><code>implicitWidth</code> / <code>implicitHeight</code></td><td>控件自己（比如 Button 根据文字算）</td><td>「没人管我时我想要的尺寸」；被 <code>width</code> 覆盖前作为默认值</td><td>自定义组件暴露自然尺寸；Layout 用它的默认值</td></tr>
+  <tr><td><code>Layout.preferredWidth</code></td><td>Layout 的子项上</td><td>Layout 分配空间时的「首选值」，可能被拉伸/压缩</td><td><code>RowLayout</code> 里标签固定宽度、侧栏宽度</td></tr>
+  <tr><td><code>Layout.fillWidth</code></td><td>Layout 的子项上</td><td>有剩余空间时是否吃掉</td><td>中间内容区、输入框</td></tr>
+  <tr><td><code>Layout.minimumWidth</code> / <code>maximumWidth</code></td><td>Layout 的子项上</td><td>分配时的上下限</td><td>防止侧栏被挤没</td></tr>
+</table>
+
+<div class="why">
+  <span class="t">优先级与关系（记这一句就够）</span>
+  <code>Layout</code> 在布局时：先看 <code>Layout.minimum/maximum</code> 限制，再看 <code>Layout.preferredWidth</code> 有没有显式设置，没有就用 <code>implicitWidth</code>，把剩余空间按 <code>Layout.fillWidth</code> 分给子项，最后写入子项的 <code>width</code>。<br>
+  所以：<b>作为 Layout 子项时，直接写 <code>width</code> 没有用（会被覆盖）</b>；<code>implicitWidth</code> 是组件自己给布局的“建议”，<code>Layout.preferredWidth</code> 是父布局对这个子项的“要求”。
+</div>
+
+<div class="danger">
+  <span class="t">anchors 和 Layout 不能混用</span>
+  在 <code>RowLayout</code> / <code>ColumnLayout</code> / <code>GridLayout</code> 的子项上写 <code>anchors.fill: parent</code> 或 <code>anchors.left: ...</code>，运行时会出现 <code>Detected anchors on an item that is managed by a layout. This is undefined behavior; use Layout.alignment instead.</code>。作为 Layout 子项就用 <code>Layout.*</code>；只有父级是普通 <code>Item</code> 时用 <code>anchors</code>。
+</div>
+
+<div class="checkpoint">
+  <span class="t">检查点 4</span>
+  把窗口从 1280×800 拖到 800×480：顶部 48px、底部 28px 不消失，中间区域跟着变小；拖动时控制台不出现 anchors/layout 警告。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s5">5. 第 5 步：anchors 规则与自适应断点</h2>
+
+<p><code>anchors</code> 是 QML 里最常用也最容易写错的一组属性。先背规则，再写本周唯一的断点判断。</p>
+
+<h3>5.1 anchors 的完整规则</h3>
+
+<table>
+  <tr><th>写法</th><th>含义</th><th>注意点</th></tr>
+  <tr><td><code>anchors.left / right / top / bottom: other.left / right / top / bottom</code></td><td>把一条边锚到另一条边</td><td>同一轴的两条边都锚时，<code>width</code>/<code>height</code> 被自动算出，不要再手写 width</td></tr>
+  <tr><td><code>anchors.leftMargin / rightMargin / topMargin / bottomMargin</code></td><td>锚定后的边距</td><td>与对应方向的 anchor 配套使用</td></tr>
+  <tr><td><code>anchors.margins: 20</code></td><td>四条边统一 margin</td><td>必须至少有一条 anchor 生效</td></tr>
+  <tr><td><code>anchors.fill: parent</code></td><td>四边全部锚到 parent</td><td>等价 <code>left/right/top/bottom: parent.left/right/top/bottom</code></td></tr>
+  <tr><td><code>anchors.centerIn: parent</code></td><td>水平+垂直居中</td><td>不能和 left/right/top/bottom 同时用</td></tr>
+  <tr><td><code>anchors.horizontalCenter / verticalCenter</code></td><td>单轴居中</td><td>常用于 Toast 底部居中、登录框居中</td></tr>
+</table>
+
+<div class="callout">
+  <span class="t">anchors 的三条使用边界</span>
+  <ol>
+    <li><b>Layout 子项不要用 anchors</b>——包括 <code>anchors.fill: parent</code>，用 <code>Layout.fillWidth/fillHeight</code> 代替；</li>
+    <li><b>同一个轴上不要同时写 anchors 和 <code>width/height</code></b>（如同时 <code>anchors.left/right</code> 和 <code>width: 200</code>），会产生冲突；</li>
+    <li><b>anchors 是相对某条边的</b>：<code>anchors.left: sibling.left</code> 表示左对齐；<code>anchors.left: sibling.right</code> 表示在它右边。</li>
+  </ol>
+</div>
+
+<h3>5.2 响应式断点：宽屏侧栏 / 窄屏抽屉</h3>
+
+<p>不需要写两个界面，只需要一个绑定出来的布尔值：</p>
+<pre><code>ApplicationWindow {
+    id: root
+
+    // 窗口宽度小于断点时进入紧凑模式
+    readonly property bool compact: width &lt; UiConst.compactBreakpoint   // 900
+
+    // 窄屏时如果抽屉还开着、用户又拉宽窗口，就把抽屉关掉
+    onCompactChanged: {
+        if (!compact) {
+            drawer.close()
+        }
+    }
+}</code></pre>
+<p>然后让各个部件读 <code>root.compact</code>：</p>
+<pre><code>// 侧栏：宽屏显示，窄屏隐藏（同时把宽度让出去）
+Rectangle {
+    id: sidebar
+    visible: !root.compact
+    Layout.fillHeight: true
+    Layout.preferredWidth: root.compact ? 0 : UiConst.sidebarWidth
+}
+
+// 顶部菜单按钮：只在窄屏出现
+ToolButton {
+    visible: root.compact
+    text: &quot;☰&quot;
+    onClicked: drawer.open()
+}
+
+// Drawer：宽屏下禁用边缘滑动，避免误触
+Drawer {
+    id: drawer
+    interactive: root.compact
+}</code></pre>
+<div class="why">
+  <span class="t">为什么用 <code>width &lt; 900</code> 而不是屏幕宽度</span>
+  响应式外壳关心的是「当前窗口能放下多宽的东西」，不是显示器有多大。用 <code>width</code> 绑定，窗口被用户拖窄、被 WMS 分屏、被拖到不同 DPI 屏幕都自动正确。
+</div>
+
+<div class="checkpoint">
+  <span class="t">检查点 5</span>
+  暂时把 <code>compactBreakpoint</code> 改大（比如 1400），把窗口从 1280 拖到 1600、再拖回 1000：侧栏隐藏/出现、☰ 按钮出现/消失都跟着变；如果抽屉开着时把窗口拉宽，抽屉自动关闭。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s6">6. 第 6 步：侧栏 / Drawer / NavList</h2>
+
+<p>侧栏和 Drawer 里放的是同一份导航列表，抽成一个 <code>NavList.qml</code> 复用（第 3 周会把这种复用升级成正式组件库）。</p>
+
+<h3>6.1 NavList 的设计</h3>
+<ul>
+  <li>根是 <code>ColumnLayout</code>，放在侧栏的 ColumnLayout 里时 <code>Layout.fillWidth/fillHeight: true</code>；</li>
+  <li><code>property var entries: []</code>：字符串数组，例如 <code>["概览","设备","日志","设置"]</code>；</li>
+  <li><code>property int currentIndex</code>：当前页下标，由 Main 绑定传入，<code>highlighted</code> 高亮；</li>
+  <li><code>signal activated(int index)</code>：点击时对外发信号，由 Main 决定切换逻辑（组件不碰页面栈，解耦）；</li>
+  <li>文件顶部加 <code>pragma ComponentBehavior: Bound</code>：delegate 里要用外层 <code>root</code>，且 <code>modelData</code>/<code>index</code> 必须 <code>required property</code> 声明，这样 <code>qmllint</code> 才能零警告（第 1 周学过）。</li>
+</ul>
+
+<details>
+  <summary>参考实现：qml/NavList.qml</summary>
+<span class="file-tag">NavList.qml</span>
+<pre><code>pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Controls.Basic
+import QtQuick.Layouts
+
+ColumnLayout {
+    id: root
+
+    property int currentIndex: 0
+    property var entries: []
+    signal activated(int index)
+
+    spacing: UiConst.spacingXs
+
+    Repeater {
+        model: root.entries
+
+        delegate: ItemDelegate {
+            id: item
+            required property string modelData
+            required property int index
+            Layout.fillWidth: true
+            text: (index + 1) + &quot;. &quot; + modelData
+            highlighted: index === root.currentIndex
+            onClicked: root.activated(index)
+        }
+    }
+}</code></pre></details>
+
+<h3>6.2 在 Main.qml 里放侧栏和 Drawer</h3>
+
+<p>两侧都用同一个 <code>NavList</code>，只是外层容器不同：</p>
+<pre><code>// Drawer：窄屏时从左侧滑出（直接在 ApplicationWindow 子项里声明）
+Drawer {
+    id: drawer
+    width: Math.min(UiConst.sidebarWidth, root.width * 0.75)
+    height: root.height
+    interactive: root.compact
+
+    background: Rectangle { color: UiConst.colorPanel }
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: UiConst.spacingS
+        spacing: UiConst.spacingS
+
+        Label {
+            text: qsTr(&quot;导航&quot;)
+            font.pixelSize: UiConst.fontSizeCaption
+            color: UiConst.colorMuted
+            Layout.leftMargin: UiConst.spacingS
+            Layout.topMargin: UiConst.spacingS
+        }
+        NavList {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            currentIndex: root.currentPage
+            entries: root.navEntries
+            onActivated: (index) =&gt; root.goToPage(index)
+        }
+    }
+}</code></pre><pre><code>// 宽屏侧栏：作为 RowLayout 的第一个子项
+Rectangle {
+    id: sidebar
+    visible: !root.compact
+    Layout.fillHeight: true
+    Layout.preferredWidth: root.compact ? 0 : UiConst.sidebarWidth
+    color: UiConst.colorPanel
+
+    Rectangle {               // 右侧 1px 分割线
+        anchors.right: parent.right
+        height: parent.height
+        width: 1
+        color: UiConst.colorBorder
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: UiConst.spacingS
+        spacing: UiConst.spacingS
+
+        Label { ... 同 Drawer 的“导航”标题 ... }
+        NavList {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            currentIndex: root.currentPage
+            entries: root.navEntries
+            onActivated: (index) =&gt; root.goToPage(index)
+        }
+    }
+}</code></pre>
+<div class="callout">
+  <span class="t">本步先放一个最小 goToPage</span>
+  第 7 步才会接 StackView，所以这里先写：
+  function goToPage(index) {
+    if (index &lt; 0 || index &gt;= navEntries.length || index === currentPage) return
+    currentPage = index
+    drawer.close()
+    console.log(&quot;goToPage:&quot;, index, navEntries[index])
+}
+  这样本步就能跑、能看到效果；第 7 步把 <code>console.log</code> 换成 <code>stackView.replaceCurrentItem(...)</code>。
+</div>
+
+<h3>6.3 Drawer 的要点</h3>
+<ul>
+  <li><code>Drawer</code> 是 Popup 的一种，默认从窗口左边缘滑出；<code>width</code>/<code>height</code> 自己定（我们取侧栏宽度与窗口 75% 的较小值）；</li>
+  <li><code>open()</code> / <code>close()</code> 控制显隐；<code>interactive</code> 控制是否允许从边缘拖拽；</li>
+  <li>它覆盖在 header/content 之上，不需要放进 RowLayout；直接作为 <code>ApplicationWindow</code> 的子项声明即可；</li>
+  <li><code>background</code> 是自己画的 Rectangle，默认是白/灰底；这里用 <code>UiConst.colorPanel</code>。</li>
+</ul>
+
+<div class="checkpoint">
+  <span class="t">检查点 6</span>
+  1280 宽：左侧显示「导航」+ 4 个条目，点击会高亮并打印 <code>goToPage: n 名称</code>；拖到 800 宽：侧栏消失、右上角出现 ☰；点 ☰ 左侧滑出抽屉，点击条目后抽屉自动关闭。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s7">7. 第 7 步：StackView 内容区与切换动画</h2>
+
+<p>把中间的占位区域换成 <code>StackView</code>。四个页面作为独立的 <code>Component</code>，切换时用 <code>replaceCurrentItem</code>，这样栈深度永远是 1。</p>
+
+<h3>7.1 为什么用 replaceCurrentItem 而不是一直 push</h3>
+<table>
+  <tr><th>操作</th><th>语义</th><th>用于</th></tr>
+  <tr><td><code>push(item)</code></td><td>压入新页，栈深度 +1</td><td>从列表进详情、向导下一步</td></tr>
+  <tr><td><code>pop()</code></td><td>弹出当前页，返回上一页</td><td>详情返回列表</td></tr>
+  <tr><td><code>replaceCurrentItem(component)</code></td><td>替换当前页，栈深度不变（Qt 6.7+，旧写法 <code>replace(item)</code> 也能用）</td><td>顶部/侧栏的一级导航切换</td></tr>
+</table>
+
+<p>顶部导航是平级的四个页签，不是「进详情」，所以用 replace。若一直 push，切 10 次就有 10 层，内存跟着涨。</p>
+
+<h3>7.2 Main.qml 里的过渡与切换函数</h3>
+<pre><code>StackView {
+    id: stackView
+    Layout.fillWidth: true
+    Layout.fillHeight: true
+    initialItem: overviewComp
+
+    pushEnter: Transition { NumberAnimation { property: &quot;opacity&quot;; from: 0.0; to: 1.0; duration: 160 } }
+    pushExit:  Transition { NumberAnimation { property: &quot;opacity&quot;; from: 1.0; to: 0.0; duration: 160 } }
+    popEnter:  Transition { NumberAnimation { property: &quot;opacity&quot;; from: 0.0; to: 1.0; duration: 160 } }
+    popExit:   Transition { NumberAnimation { property: &quot;opacity&quot;; from: 1.0; to: 0.0; duration: 160 } }
+    replaceEnter: Transition { NumberAnimation { property: &quot;opacity&quot;; from: 0.0; to: 1.0; duration: 160 } }
+    replaceExit:  Transition { NumberAnimation { property: &quot;opacity&quot;; from: 1.0; to: 0.0; duration: 160 } }
+}</code></pre><pre><code>readonly property var navEntries: [qsTr(&quot;概览&quot;), qsTr(&quot;设备&quot;), qsTr(&quot;日志&quot;), qsTr(&quot;设置&quot;)]
+property int currentPage: 0
+
+function pageComponent(index) {
+    switch (index) {
+    case 0: return overviewComp
+    case 1: return devicesComp
+    case 2: return logsComp
+    case 3: return settingsComp
+    default: return overviewComp
+    }
+}
+
+function goToPage(index) {
+    if (index &lt; 0 || index &gt;= navEntries.length || index === currentPage) {
+        return
+    }
+    currentPage = index
+    stackView.replaceCurrentItem(pageComponent(index))
+    drawer.close()
+    // toast.show(...)  第 9 步加
+}
+
+Component { id: overviewComp; OverviewPage {} }
+Component { id: devicesComp; DevicesPage {} }
+Component { id: logsComp; LogsPage {} }
+Component { id: settingsComp; SettingsPage {} }</code></pre>
+<div class="why">
+  <span class="t">用 Component 包一层，而不是直接写 <code>OverviewPage {}</code></span>
+  <code>StackView</code> 的 initialItem / replace 需要「页面模板」，每次切换创建一个新实例（旧的销毁）。如果直接把 <code>OverviewPage {}</code> 当子项写进 RowLayout，它会一直存在、且被 Layout 当成普通子项布局，不是 StackView 的内容。
+</div>
+
+<div class="callout">
+  <span class="t">过渡写在 StackView 上，切换函数不用传参数</span>
+  Qt 6 里 <code>replaceCurrentItem(component)</code> 不传 operation 时会使用 <code>replaceEnter</code>/<code>replaceExit</code>；传 <code>StackView.Immediate</code> 就跳过动画。这里我们保留默认动画，切换时 160ms 淡出淡入。
+</div>
+
+<div class="checkpoint">
+  <span class="t">检查点 7</span>
+  点侧栏 4 个条目：中间区域显示不同页面并有淡入淡出；来回切换时页数不增加（栈深度始终为 1）；切换时既不重复执行也不报错（同页点击应被 <code>index === currentPage</code> 挡住）。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s8">8. 第 8 步：四个占位页面</h2>
+
+<p>这四页不需要业务逻辑，但每页都放了本周要学的布局/数据点。先写简单版，再对照参考实现看差异。</p>
+
+<h3>8.1 OverviewPage：GridLayout 自适应 + TextMetrics</h3>
+<p>要点：</p>
+<ul>
+  <li>页面根是 <code>Item</code>，内部 <code>ColumnLayout { anchors.fill: parent; anchors.margins: UiConst.pageMargin }</code>（和第 1 周一样，页面根不要直接用 Layout）；</li>
+  <li>卡片用内联组件 <code>component StatCard: Rectangle { ... }</code>，属性用 <code>property string title</code>；卡片内部是 ColumnLayout，所以卡片自己作为 GridLayout 子项要写 <code>Layout.fillWidth: true</code>；</li>
+  <li><code>GridLayout.columns</code> 绑定到自身宽度：<code>width &lt; 520 ? 1 : (width &lt; 820 ? 2 : 3)</code>，内容区变窄时卡片从 3 列变 2 列再变 1 列，这是页面内的第二级响应式；</li>
+  <li><code>Screen.width / height / devicePixelRatio</code> 来自 <code>import QtQuick</code> 的 <code>Screen</code> 附加类型；它们随窗口移动/缩放更新；</li>
+  <li><code>TextMetrics</code> 用来量文字宽度/算省略号：<code>advanceWidth</code> 是推荐宽度，<code>elidedText</code> 是设置 <code>elide</code>+<code>elideWidth</code> 后的结果。</li>
+</ul>
+
+<details>
+  <summary>参考实现：qml/OverviewPage.qml</summary>
+<span class="file-tag">OverviewPage.qml</span>
+<pre><code>pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Controls.Basic
+import QtQuick.Layouts
+
+Item {
+    id: page
+
+    component StatCard: Rectangle {
+        id: card
+
+        property string title: &quot;&quot;
+        property string value: &quot;&quot;
+        property color accent: UiConst.colorAccent
+
+        Layout.fillWidth: true
+        implicitHeight: 92
+        radius: UiConst.radiusM
+        color: UiConst.colorPanel
+        border.color: UiConst.colorBorder
+
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: UiConst.spacingM
+            spacing: UiConst.spacingXs
+
+            Label {
+                text: card.title
+                color: UiConst.colorMuted
+                font.pixelSize: UiConst.fontSizeSmall
+            }
+            Label {
+                text: card.value
+                color: card.accent
+                font.pixelSize: 24
+                font.bold: true
+                Layout.fillWidth: true
+            }
+        }
+    }
+
+    TextMetrics {
+        id: titleMetrics
+        font.pixelSize: UiConst.fontSizeTitle
+        font.bold: true
+        text: qsTr(&quot;设备概览&quot;)
+    }
+
+    TextMetrics {
+        id: elideMetrics
+        font.pixelSize: UiConst.fontSizeSmall
+        elide: Text.ElideRight
+        elideWidth: 180
+        text: qsTr(&quot;这是一段很长的设备名称，用来演示 TextMetrics 的省略号计算&quot;)
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: UiConst.pageMargin
+        spacing: UiConst.spacingL
+
+        Label {
+            text: qsTr(&quot;设备概述&quot;)
+            font.pixelSize: UiConst.fontSizeTitle
+            font.bold: true
+            color: UiConst.colorText
+        }
+
+        GridLayout {
+            Layout.fillWidth: true
+            columns: width &lt; 520 ? 1 : (width &lt; 820 ? 2 : 3)
+            rowSpacing: UiConst.spacingM
+            columnSpacing: UiConst.spacingM
+
+            StatCard {
+                title: qsTr(&quot;在线设备&quot;)
+                value: &quot;12 / 14&quot;
+                accent: UiConst.colorOnline
+            }
+            StatCard {
+                title: qsTr(&quot;活动告警&quot;)
+                value: &quot;1&quot;
+                accent: UiConst.colorWarn
+            }
+            StatCard {
+                title: qsTr(&quot;已运行&quot;)
+                value: &quot;3 h 42 m&quot;
+            }
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: infoColumn.implicitHeight + UiConst.spacingM * 2
+            radius: UiConst.radiusM
+            color: UiConst.colorPanel
+            border.color: UiConst.colorBorder
+
+            ColumnLayout {
+                id: infoColumn
+                anchors.fill: parent
+                anchors.margins: UiConst.spacingM
+                spacing: UiConst.spacingXs
+
+                Label {
+                    text: qsTr(&quot;内容区尺寸：%1 × %2&quot;).arg(Math.round(page.width)).arg(Math.round(page.height))
+                    color: UiConst.colorText
+                    font.pixelSize: UiConst.fontSizeBody
+                }
+                Label {
+                    text: qsTr(&quot;屏幕：%1 × %2，设备像素比 %3&quot;).arg(Screen.width).arg(Screen.height).arg(Screen.devicePixelRatio.toFixed(2))
+                    color: UiConst.colorMuted
+                    font.pixelSize: UiConst.fontSizeSmall
+                }
+                Label {
+                    text: qsTr(&quot;TextMetrics：标题「设备概览」宽 %1 px；长名称省略为：%2&quot;)
+                          .arg(Math.round(titleMetrics.advanceWidth))
+                          .arg(elideMetrics.elidedText)
+                    color: UiConst.colorMuted
+                    font.pixelSize: UiConst.fontSizeSmall
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                }
+            }
+        }
+
+        Item { Layout.fillHeight: true }
+    }
+}</code></pre></details>
+
+<h3>8.2 DevicesPage：ListModel + 搜索框 + Keys</h3>
+
+<p>要点：</p>
+<ul>
+  <li>搜索框用 <code>Keys.onReturnPressed</code> 提交过滤、<code>Keys.onEscapePressed</code> 清空——前提是它持有焦点；</li>
+  <li>过滤在绑定里完成：每行 <code>readonly property bool matched</code>，<code>visible: row.matched</code>；<code>ColumnLayout</code> 会忽略 <code>visible: false</code> 的子项，所以行距自动收紧；</li>
+  <li>数量显示用 <code>page.matchCount()</code> 函数遍历 ListModel；<code>for (let i ...)</code> 用 <code>let/const</code>，不要用 <code>var</code>（<code>qmllint</code> 会报 <code>var declaration in block scope is hoisted to function scope</code>）；</li>
+  <li><code>Repeater</code> 的 delegate 用 <code>required property</code> 接 ListModel 的 role（第 1 周 CounterPage 的写法），并在文件顶部加 <code>pragma ComponentBehavior: Bound</code>。</li>
+</ul>
+
+<details>
+  <summary>参考实现：qml/DevicesPage.qml</summary>
+<span class="file-tag">DevicesPage.qml</span>
+<pre><code>pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Controls.Basic
+import QtQuick.Layouts
+
+Item {
+    id: page
+
+    property string filterText: &quot;&quot;
+
+    ListModel {
+        id: devices
+        ListElement { name: &quot;PLC-01 (Modbus RTU)&quot;; address: &quot;COM3 · 9600 8N1&quot;; online: true }
+        ListElement { name: &quot;温控器-02&quot;; address: &quot;192.168.1.21:502&quot;; online: true }
+        ListElement { name: &quot;串口网关-03&quot;; address: &quot;/dev/ttyUSB0&quot;; online: false }
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: UiConst.pageMargin
+        spacing: UiConst.spacingM
+
+        Label {
+            text: qsTr(&quot;设备列表&quot;)
+            font.pixelSize: UiConst.fontSizeTitle
+            font.bold: true
+            color: UiConst.colorText
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: UiConst.spacingS
+
+            TextField {
+                id: searchField
+                Layout.fillWidth: true
+                focus: true
+                placeholderText: qsTr(&quot;搜索设备（回车过滤，Esc 清空）&quot;)
+                Keys.onReturnPressed: page.filterText = text
+                Keys.onEscapePressed: {
+                    text = &quot;&quot;
+                    page.filterText = &quot;&quot;
+                }
+            }
+            Button {
+                text: qsTr(&quot;应用&quot;)
+                onClicked: page.filterText = searchField.text
+            }
+        }
+
+        Label {
+            color: UiConst.colorMuted
+            font.pixelSize: UiConst.fontSizeSmall
+            text: page.filterText === &quot;&quot;
+                  ? qsTr(&quot;显示全部设备，共 %1 台&quot;).arg(devices.count)
+                  : qsTr(&quot;过滤条件「%1」，匹配 %2 台&quot;).arg(page.filterText).arg(page.matchCount())
+        }
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: UiConst.spacingS
+
+            Repeater {
+                model: devices
+
+                delegate: Rectangle {
+                    id: row
+                    required property string name
+                    required property string address
+                    required property bool online
+
+                    readonly property bool matched: page.filterText === &quot;&quot;
+                            || row.name.toLowerCase().indexOf(page.filterText.toLowerCase()) !== -1
+
+                    visible: row.matched
+                    Layout.fillWidth: true
+                    implicitHeight: 52
+                    radius: UiConst.radiusM
+                    color: UiConst.colorPanel
+                    border.color: UiConst.colorBorder
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: UiConst.spacingM
+                        anchors.rightMargin: UiConst.spacingM
+                        spacing: UiConst.spacingM
+
+                        StatusLed {
+                            online: row.online
+                            Layout.preferredWidth: 12
+                            Layout.preferredHeight: 12
+                        }
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 0
+                            Label {
+                                text: row.name
+                                color: UiConst.colorText
+                                font.pixelSize: UiConst.fontSizeBody
+                                font.bold: true
+                            }
+                            Label {
+                                text: row.address
+                                color: UiConst.colorMuted
+                                font.pixelSize: UiConst.fontSizeCaption
+                            }
+                        }
+                        Label {
+                            text: row.online ? qsTr(&quot;在线&quot;) : qsTr(&quot;离线&quot;)
+                            color: row.online ? UiConst.colorOnline : UiConst.colorMuted
+                            font.pixelSize: UiConst.fontSizeSmall
+                        }
+                    }
+                }
+            }
+        }
+
+        Item { Layout.fillHeight: true }
+    }
+
+    function matchCount() {
+        let n = 0
+        for (let i = 0; i &lt; devices.count; ++i) {
+            const d = devices.get(i)
+            if (page.filterText === &quot;&quot; || d.name.toLowerCase().indexOf(page.filterText.toLowerCase()) !== -1) {
+                ++n
+            }
+        }
+        return n
+    }
+}</code></pre></details>
+
+<h3>8.3 LogsPage：ListView + 清空</h3>
+
+<p>要点：</p>
+<ul>
+  <li>Count 绑定控制「清空」按钮可用状态：<code>enabled: logs.count &gt; 0</code>；列表空时显示居中提示 <code>visible: logs.count === 0</code>；</li>
+  <li>delegate 的根是 RowLayout，宽度绑 <code>logView.width</code>（ListView 不自动给 delegate 宽度，需要自己给）；</li>
+  <li>时间列用等宽字体 <code>font.family: "monospace"</code>，避免每次刷新数字抖动；</li>
+  <li>消息列 <code>elide: Text.ElideRight</code> 配合 <code>Layout.fillWidth: true</code>，窄窗口时自动省略而不是撑破布局。</li>
+</ul>
+
+<details>
+  <summary>参考实现：qml/LogsPage.qml</summary>
+<span class="file-tag">LogsPage.qml</span>
+<pre><code>pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Controls.Basic
+import QtQuick.Layouts
+
+Item {
+    id: page
+
+    ListModel {
+        id: logs
+        ListElement { time: &quot;09:00:01&quot;; level: &quot;INFO&quot;; message: &quot;程序启动，加载配置完成&quot; }
+        ListElement { time: &quot;09:00:03&quot;; level: &quot;INFO&quot;; message: &quot;连接设备 PLC-01 成功&quot; }
+        ListElement { time: &quot;09:00:08&quot;; level: &quot;WARN&quot;; message: &quot;温控器-02 响应超时，重试中&quot; }
+        ListElement { time: &quot;09:00:10&quot;; level: &quot;INFO&quot;; message: &quot;温控器-02 已重连&quot; }
+        ListElement { time: &quot;09:01:22&quot;; level: &quot;INFO&quot;; message: &quot;采集周期 1000 ms，共 14 台设备&quot; }
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: UiConst.pageMargin
+        spacing: UiConst.spacingM
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: UiConst.spacingS
+
+            Label {
+                text: qsTr(&quot;运行日志&quot;)
+                font.pixelSize: UiConst.fontSizeTitle
+                font.bold: true
+                color: UiConst.colorText
+                Layout.fillWidth: true
+            }
+            Label {
+                text: qsTr(&quot;%1 条&quot;).arg(logs.count)
+                color: UiConst.colorMuted
+                font.pixelSize: UiConst.fontSizeSmall
+            }
+            Button {
+                text: qsTr(&quot;清空&quot;)
+                enabled: logs.count &gt; 0
+                onClicked: logs.clear()
+            }
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            radius: UiConst.radiusM
+            color: UiConst.colorPanel
+            border.color: UiConst.colorBorder
+
+            ListView {
+                id: logView
+                anchors.fill: parent
+                anchors.margins: UiConst.spacingS
+                clip: true
+                spacing: UiConst.spacingXs
+                model: logs
+
+                delegate: RowLayout {
+                    id: logRow
+                    required property string time
+                    required property string level
+                    required property string message
+                    required property int index
+
+                    width: logView.width
+                    spacing: UiConst.spacingS
+
+                    Label {
+                        text: logRow.time
+                        color: UiConst.colorMuted
+                        font.pixelSize: UiConst.fontSizeSmall
+                        font.family: &quot;monospace&quot;
+                    }
+                    Label {
+                        text: logRow.level
+                        color: logRow.level === &quot;WARN&quot; ? UiConst.colorWarn : UiConst.colorOnline
+                        font.pixelSize: UiConst.fontSizeSmall
+                        font.bold: true
+                        Layout.preferredWidth: 48
+                    }
+                    Label {
+                        text: logRow.message
+                        color: UiConst.colorText
+                        font.pixelSize: UiConst.fontSizeSmall
+                        Layout.fillWidth: true
+                        elide: Text.ElideRight
+                    }
+                }
+            }
+
+            Label {
+                anchors.centerIn: parent
+                visible: logs.count === 0
+                color: UiConst.colorMuted
+                text: qsTr(&quot;日志已清空&quot;)
+            }
+        }
+
+        Item { Layout.fillHeight: true }
+    }
+}</code></pre></details>
+
+<h3>8.4 SettingsPage：Controls 占位</h3>
+
+<p>要点：</p>
+<ul>
+  <li><code>ComboBox</code> 的 <code>onActivated</code> 参数是 index，读取文字用 <code>textAt(index)</code>；</li>
+  <li><code>CheckBox</code> 只有 <code>text</code> 和 <code>checked</code> 两个最常用属性；</li>
+  <li>这些控件用 Basic 风格时外观朴素，这是有意的：第 3 周才会做主题和组件库，本周只关心布局。</li>
+</ul>
+
+<details>
+  <summary>参考实现：qml/SettingsPage.qml</summary>
+<span class="file-tag">SettingsPage.qml</span>
+<pre><code>pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Controls.Basic
+import QtQuick.Layouts
+
+Item {
+    id: page
+
+    property string userMode: qsTr(&quot;操作员&quot;)
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: UiConst.pageMargin
+        spacing: UiConst.spacingM
+
+        Label {
+            text: qsTr(&quot;设置&quot;)
+            font.pixelSize: UiConst.fontSizeTitle
+            font.bold: true
+            color: UiConst.colorText
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: settingsColumn.implicitHeight + UiConst.spacingM * 2
+            radius: UiConst.radiusM
+            color: UiConst.colorPanel
+            border.color: UiConst.colorBorder
+
+            ColumnLayout {
+                id: settingsColumn
+                anchors.fill: parent
+                anchors.margins: UiConst.spacingM
+                spacing: UiConst.spacingM
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: UiConst.spacingM
+                    Label {
+                        text: qsTr(&quot;用户模式&quot;)
+                        color: UiConst.colorText
+                        font.pixelSize: UiConst.fontSizeBody
+                        Layout.fillWidth: true
+                    }
+                    ComboBox {
+                        model: [qsTr(&quot;操作员&quot;), qsTr(&quot;工程师&quot;)]
+                        onActivated: (index) =&gt; page.userMode = textAt(index)
+                    }
+                }
+
+                CheckBox {
+                    text: qsTr(&quot;启动时自动连接设备&quot;)
+                    checked: true
+                }
+
+                CheckBox {
+                    text: qsTr(&quot;显式确认危险操作&quot;)
+                    checked: true
+                }
+
+                CheckBox {
+                    text: qsTr(&quot;记录调试日志&quot;)
+                }
+            }
+        }
+
+        Label {
+            text: qsTr(&quot;当前用户模式：%1&quot;).arg(page.userMode)
+            color: UiConst.colorMuted
+            font.pixelSize: UiConst.fontSizeSmall
+        }
+
+        Item { Layout.fillHeight: true }
+    }
+}</code></pre></details>
+
+<div class="checkpoint">
+  <span class="t">检查点 8</span>
+  四页都能打开：概览页卡片随宽度 3→2→1 列变化；设备页在搜索框输入 "plc" 回车只剩一行、按 Esc 清空恢复全部；日志页点清空后按钮变灰并出现「日志已清空」；设置页 ComboBox 切换后下方文字跟着变。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s9">9. 第 9 步：顶部状态栏与自动消失的提示条</h2>
+
+<h3>9.1 状态指示灯 StatusLed.qml</h3>
+
+<p>一个小复用组件：外框 <code>Item</code> 由使用方用 <code>Layout.preferredWidth/Height: 12</code> 控制尺寸，内部圆点用 <code>Math.min(parent.width, parent.height)</code> 保证永远是圆形；<code>online</code> 时用 <code>SequentialAnimation on opacity</code> 做呼吸闪烁。</p>
+
+<details>
+  <summary>参考实现：qml/StatusLed.qml</summary>
+<span class="file-tag">StatusLed.qml</span>
+<pre><code>pragma ComponentBehavior: Bound
+
+import QtQuick
+
+Item {
+    id: root
+
+    property bool online: false
+    readonly property color ledColor: root.online ? UiConst.colorOnline : UiConst.colorOffline
+
+    implicitWidth: UiConst.spacingM
+    implicitHeight: UiConst.spacingM
+
+    Rectangle {
+        anchors.centerIn: parent
+        width: Math.min(parent.width, parent.height)
+        height: width
+        radius: width / 2
+        color: root.ledColor
+        border.color: Qt.darker(root.ledColor, 1.25)
+        border.width: 1
+
+        SequentialAnimation on opacity {
+            running: root.online
+            loops: Animation.Infinite
+            NumberAnimation { from: 1.0; to: 0.35; duration: 700 }
+            NumberAnimation { from: 0.35; to: 1.0; duration: 700 }
+        }
+    }
+}</code></pre></details>
+
+<div class="why">
+  <span class="t">为什么不用 <code>width: height</code></span>
+  在 Layout 里子项的 <code>width</code> 会被布局覆盖，<code>implicitWidth</code>/<code>implicitHeight</code> 才是「我自己想要的尺寸」。这里给 StatusLed 设 <code>implicitWidth/Height = UiConst.spacingM</code>（12），Layout 里再用 <code>Layout.preferredWidth/Height: 12</code> 明确要求；圆点内部用 <code>anchors.centerIn: parent</code> + 两边取小，避免形状变形。
+</div>
+
+<h3>9.2 顶部 ToolBar：状态灯、时钟、用户</h3>
+<pre><code>header: ToolBar {
+    height: UiConst.toolbarHeight
+
+    background: Rectangle {
+        color: UiConst.colorPanel
+        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: UiConst.colorBorder }
+    }
+
+    RowLayout {
+        anchors.fill: parent
+        anchors.leftMargin: UiConst.spacingS
+        anchors.rightMargin: UiConst.spacingM
+        spacing: UiConst.spacingS
+
+        ToolButton { visible: root.compact; text: &quot;☰&quot;; onClicked: drawer.open() }
+
+        Label {
+            text: root.navEntries[root.currentPage]
+            font.pixelSize: UiConst.fontSizeTitle
+            font.bold: true
+            color: UiConst.colorText
+        }
+
+        Item { Layout.fillWidth: true }        // 弹簧：把后面的都推到右边
+
+        StatusLed { online: root.deviceOnline; Layout.preferredWidth: 12; Layout.preferredHeight: 12 }
+        Label {
+            text: root.deviceOnline ? qsTr(&quot;已连接&quot;) : qsTr(&quot;未连接&quot;)
+            color: root.deviceOnline ? UiConst.colorOnline : UiConst.colorMuted
+            font.pixelSize: UiConst.fontSizeSmall
+        }
+        Label {
+            Layout.leftMargin: UiConst.spacingM
+            text: Qt.formatTime(root.now, &quot;hh:mm:ss&quot;)
+            font.pixelSize: UiConst.fontSizeSmall
+            font.family: &quot;monospace&quot;
+            color: UiConst.colorText
+        }
+        Label {
+            Layout.leftMargin: UiConst.spacingM
+            text: qsTr(&quot;操作员 · 本地&quot;)
+            font.pixelSize: UiConst.fontSizeSmall
+            color: UiConst.colorMuted
+        }
+    }
+}
+
+// 每秒刷新一次 now，绑定会自动重算时间文本
+property date now: new Date()
+Timer {
+    interval: 1000
+    running: true
+    repeat: true
+    onTriggered: root.now = new Date()
+}</code></pre>
+<h3>9.3 底部提示条（Toast）</h3>
+
+<p>要实现「可自动消失，重复调用重新计时」。核心是 <code>opacity</code> 绑定 <code>Behavior</code> 做淡入淡出，<code>Timer.restart()</code> 重置倒计时：</p>
+<pre><code>Rectangle {
+    id: toast
+    z: 100
+    visible: opacity &gt; 0
+    opacity: 0
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    anchors.bottomMargin: UiConst.spacingL
+    width: Math.min(toastLabel.implicitWidth + UiConst.spacingXl * 2, parent.width - UiConst.spacingXl * 2)
+    height: 36
+    radius: height / 2
+    color: UiConst.colorToastBg
+
+    function show(text) {
+        toastLabel.text = text
+        opacity = 1
+        hideTimer.restart()
+    }
+
+    Behavior on opacity { NumberAnimation { duration: 150 } }
+
+    Label {
+        id: toastLabel
+        anchors.centerIn: parent
+        width: parent.width - UiConst.spacingXl
+        horizontalAlignment: Text.AlignHCenter
+        color: UiConst.colorToastText
+        font.pixelSize: UiConst.fontSizeSmall
+        elide: Text.ElideRight
+    }
+
+    Timer {
+        id: hideTimer
+        interval: UiConst.toastDuration    // 2500 ms
+        onTriggered: toast.opacity = 0
+    }
+}</code></pre>
+<div class="warn">
+  <span class="t">Toast 的 <code>parent</code> 是 <code>contentItem</code>，不是窗口</span>
+  直接写在 <code>ApplicationWindow</code> 花括号里的子项都进入 <code>contentItem</code>，所以 <code>anchors.bottom: parent.bottom</code> 是「内容区底部」（footer 上方），不会盖住页脚；<code>parent.width</code> 也是内容区宽度。
+</div>
+
+<p>在 <code>goToPage</code> 的末尾和启动时调用：</p>
+<pre><code>// goToPage 里
+toast.show(qsTr(&quot;已切换到「%1」&quot;).arg(navEntries[index]))
+
+// Main 根部
+Component.onCompleted: toast.show(qsTr(&quot;外壳已就绪 · 按 F1 查看快捷键&quot;))</code></pre>
+<div class="checkpoint">
+  <span class="t">检查点 9</span>
+  启动时底部出现「外壳已就绪…」约 2.5 秒后自动淡出；切页时出现「已切换到…」；连续快速切页时提示会重新计时，不会闪一下就消失；把窗口拖窄，时钟不会被挤出窗口，标题和右边内容不重叠。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s10">10. 第 10 步：快捷键、Keys、焦点与 FocusScope</h2>
+
+<h3>10.1 Shortcut：窗口内全局生效</h3>
+<pre><code>Shortcut { sequence: &quot;Ctrl+1&quot;; onActivated: root.goToPage(0) }
+Shortcut { sequence: &quot;Ctrl+2&quot;; onActivated: root.goToPage(1) }
+Shortcut { sequence: &quot;Ctrl+3&quot;; onActivated: root.goToPage(2) }
+Shortcut { sequence: &quot;Ctrl+4&quot;; onActivated: root.goToPage(3) }
+Shortcut { sequence: &quot;F1&quot;; onActivated: helpDialog.open() }</code></pre>
+<ul>
+  <li><code>sequence</code> 既可以是字符串（<code>"Ctrl+1"</code>、<code>"F1"</code>），也可以是 <code>StandardKey</code>（如 <code>StandardKey.Copy</code>）；</li>
+  <li><code>Shortcut</code> 不关心焦点在哪个控件上，只要所在窗口是活动窗口且自身 <code>enabled</code> 就会触发——和 <code>Keys</code> 的最大区别；</li>
+  <li>跨平台注意 macOS 用 <code>Meta</code>，这里写 <code>Ctrl</code> 是 Windows/Linux 习惯，做跨平台产品时用 <code>StandardKey</code> 或按平台切换。</li>
+</ul>
+
+<h3>10.2 Keys：只对当前获得焦点的元素生效</h3>
+
+<p>DevicesPage 的搜索框：</p>
+<pre><code>TextField {
+    id: searchField
+    Layout.fillWidth: true
+    focus: true
+    placeholderText: qsTr(&quot;搜索设备（回车过滤，Esc 清空）&quot;)
+
+    Keys.onReturnPressed: page.filterText = text
+    Keys.onEscapePressed: {
+        text = &quot;&quot;
+        page.filterText = &quot;&quot;
+    }
+}</code></pre>
+<ul>
+  <li><code>Keys</code> 是附加到 Item 上的属性，只有当这个 item 有 <b>active focus</b> 时才会收到按键；</li>
+  <li>常用处理器：<code>onPressed</code>、<code>onReturnPressed</code>、<code>onEscapePressed</code>、<code>onSpacePressed</code>；<code>Keys.onPressed: function(event) { ... event.accepted = true }</code> 可以处理任意键；</li>
+  <li>设置 <code>focus: true</code> 是把该元素设为所在 FocusScope 的默认焦点项，真正要立即拿到焦点用 <code>forceActiveFocus()</code>；</li>
+  <li>切换页面后焦点可能留在旧页面，需要时在 <code>StackView</code> 的 <code>onCurrentItemChanged</code> 或页面 <code>onVisibleChanged</code> 里调用 <code>forceActiveFocus()</code>。</li>
+</ul>
+
+<h3>10.3 焦点与 FocusScope（概念速记）</h3>
+<table>
+  <tr><th>概念</th><th>含义</th></tr>
+  <tr><td><code>focus</code></td><td>「如果所在作用域拿到焦点，我要不要成为焦点项」</td></tr>
+  <tr><td><code>activeFocus</code></td><td>这个元素现在是否真的持有键盘焦点（同一时刻窗口里只有一个）</td></tr>
+  <tr><td><code>FocusScope</code></td><td>焦点作用域边界：内部有自己的 <code>focusItem</code>，能重定向 Tab 顺序；<code>StackView</code> 的页面、单独的 <code>Component</code> 根对象通常都是 FocusScope</td></tr>
+  <tr><td><code>Tab</code> / <code>focusReason</code></td><td>Tab 在可聚焦控件间移动；因 Tab/鼠标/代码获得焦点时 <code>focusReason</code> 不同，可用于只在键盘导航时显示焦点框</td></tr>
+</table>
+
+<h3>10.4 帮助对话框（F1）</h3>
+<pre><code>Dialog {
+    id: helpDialog
+    title: qsTr(&quot;快捷键&quot;)
+    modal: true
+    x: Math.round((root.width - width) / 2)
+    y: Math.round((root.height - height) / 2)
+    standardButtons: Dialog.Close
+
+    ColumnLayout {
+        spacing: UiConst.spacingS
+        Label { text: qsTr(&quot;Ctrl+1 … Ctrl+4    切换页面&quot;) }
+        Label { text: qsTr(&quot;F1                 打开本帮助&quot;) }
+        Label { text: qsTr(&quot;Esc                关闭对话框 / 清空搜索框&quot;) }
+        Label { text: qsTr(&quot;Tab                在控件之间移动焦点&quot;) }
+    }
+}</code></pre>
+<div class="callout">
+  <span class="t">Dialog 是 Popup，不是 Item</span>
+  <code>Dialog</code> 不能用 <code>anchors.centerIn: parent</code>（Popup 没有 anchors 布局），要手动设 <code>x</code>/<code>y</code> 或使用 <code>anchors.centerIn</code> 不存在的写法；这里按 <code>root.width/height</code> 算居中。默认 <code>closePolicy</code> 包含 Esc/点外部关闭，<code>standardButtons: Dialog.Close</code> 提供关闭按钮。
+</div>
+
+<details>
+  <summary>参考实现：完整的 qml/Main.qml（做完上面所有步骤后对照）</summary>
+<span class="file-tag">Main.qml</span>
+<pre><code>pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Controls.Basic
+import QtQuick.Layouts
+
+ApplicationWindow {
+    id: root
+
+    width: 1280
+    height: 800
+    minimumWidth: 720
+    minimumHeight: 480
+    visible: true
+    title: qsTr(&quot;设备上位机外壳 · DashboardShell&quot;)
+    color: UiConst.colorBg
+
+    readonly property bool compact: width &lt; UiConst.compactBreakpoint
+    readonly property var navEntries: [qsTr(&quot;概览&quot;), qsTr(&quot;设备&quot;), qsTr(&quot;日志&quot;), qsTr(&quot;设置&quot;)]
+    property int currentPage: 0
+    property bool deviceOnline: true
+    property date now: new Date()
+
+    function pageComponent(index) {
+        switch (index) {
+        case 0: return overviewComp
+        case 1: return devicesComp
+        case 2: return logsComp
+        case 3: return settingsComp
+        default: return overviewComp
+        }
+    }
+
+    function goToPage(index) {
+        if (index &lt; 0 || index &gt;= navEntries.length || index === currentPage) {
+            return
+        }
+        currentPage = index
+        stackView.replaceCurrentItem(pageComponent(index))
+        drawer.close()
+        toast.show(qsTr(&quot;已切换到「%1」&quot;).arg(navEntries[index]))
+    }
+
+    onCompactChanged: {
+        if (!compact) {
+            drawer.close()
+        }
+    }
+
+    Timer {
+        interval: 1000
+        running: true
+        repeat: true
+        onTriggered: root.now = new Date()
+    }
+
+    Component.onCompleted: toast.show(qsTr(&quot;外壳已就绪 · 按 F1 查看快捷键&quot;))
+
+    header: ToolBar {
+        height: UiConst.toolbarHeight
+
+        background: Rectangle {
+            color: UiConst.colorPanel
+
+            Rectangle {
+                anchors.bottom: parent.bottom
+                width: parent.width
+                height: 1
+                color: UiConst.colorBorder
+            }
+        }
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: UiConst.spacingS
+            anchors.rightMargin: UiConst.spacingM
+            spacing: UiConst.spacingS
+
+            ToolButton {
+                visible: root.compact
+                text: &quot;☰&quot;
+                font.pixelSize: 18
+                onClicked: drawer.open()
+            }
+
+            Label {
+                text: root.navEntries[root.currentPage]
+                font.pixelSize: UiConst.fontSizeTitle
+                font.bold: true
+                color: UiConst.colorText
+                Layout.leftMargin: root.compact ? 0 : UiConst.spacingS
+            }
+
+            Item { Layout.fillWidth: true }
+
+            StatusLed {
+                online: root.deviceOnline
+                Layout.preferredWidth: 12
+                Layout.preferredHeight: 12
+            }
+            Label {
+                text: root.deviceOnline ? qsTr(&quot;已连接&quot;) : qsTr(&quot;未连接&quot;)
+                color: root.deviceOnline ? UiConst.colorOnline : UiConst.colorMuted
+                font.pixelSize: UiConst.fontSizeSmall
+            }
+
+            Label {
+                Layout.leftMargin: UiConst.spacingM
+                text: Qt.formatTime(root.now, &quot;hh:mm:ss&quot;)
+                color: UiConst.colorText
+                font.pixelSize: UiConst.fontSizeSmall
+                font.family: &quot;monospace&quot;
+            }
+
+            Label {
+                Layout.leftMargin: UiConst.spacingM
+                text: qsTr(&quot;操作员 · 本地&quot;)
+                color: UiConst.colorMuted
+                font.pixelSize: UiConst.fontSizeSmall
+            }
+        }
+    }
+
+    footer: Rectangle {
+        height: UiConst.footerHeight
+        color: UiConst.colorPanel
+
+        Rectangle {
+            anchors.top: parent.top
+            width: parent.width
+            height: 1
+            color: UiConst.colorBorder
+        }
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: UiConst.spacingM
+            anchors.rightMargin: UiConst.spacingM
+            spacing: UiConst.spacingM
+
+            Label {
+                text: qsTr(&quot;就绪 · 第 %1 / %2 页&quot;).arg(root.currentPage + 1).arg(root.navEntries.length)
+                color: UiConst.colorMuted
+                font.pixelSize: UiConst.fontSizeSmall
+            }
+            Item { Layout.fillWidth: true }
+            Label {
+                text: qsTr(&quot;内容区 %1×%2&quot;).arg(Math.round(stackView.width)).arg(Math.round(stackView.height))
+                color: UiConst.colorMuted
+                font.pixelSize: UiConst.fontSizeSmall
+            }
+        }
+    }
+
+    Drawer {
+        id: drawer
+        width: Math.min(UiConst.sidebarWidth, root.width * 0.75)
+        height: root.height
+        interactive: root.compact
+
+        background: Rectangle {
+            color: UiConst.colorPanel
+        }
+
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: UiConst.spacingS
+            spacing: UiConst.spacingS
+
+            Label {
+                text: qsTr(&quot;导航&quot;)
+                font.pixelSize: UiConst.fontSizeCaption
+                color: UiConst.colorMuted
+                Layout.leftMargin: UiConst.spacingS
+                Layout.topMargin: UiConst.spacingS
+            }
+            NavList {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                currentIndex: root.currentPage
+                entries: root.navEntries
+                onActivated: (index) =&gt; root.goToPage(index)
+            }
+        }
+    }
+
+    RowLayout {
+        anchors.fill: parent
+        spacing: 0
+
+        Rectangle {
+            id: sidebar
+            visible: !root.compact
+            Layout.fillHeight: true
+            Layout.preferredWidth: root.compact ? 0 : UiConst.sidebarWidth
+            color: UiConst.colorPanel
+
+            Rectangle {
+                anchors.right: parent.right
+                height: parent.height
+                width: 1
+                color: UiConst.colorBorder
+            }
+
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: UiConst.spacingS
+                spacing: UiConst.spacingS
+
+                Label {
+                    text: qsTr(&quot;导航&quot;)
+                    font.pixelSize: UiConst.fontSizeCaption
+                    color: UiConst.colorMuted
+                    Layout.leftMargin: UiConst.spacingS
+                    Layout.topMargin: UiConst.spacingS
+                }
+                NavList {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    currentIndex: root.currentPage
+                    entries: root.navEntries
+                    onActivated: (index) =&gt; root.goToPage(index)
+                }
+            }
+        }
+
+        StackView {
+            id: stackView
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            initialItem: overviewComp
+            pushEnter: Transition {
+                NumberAnimation { property: &quot;opacity&quot;; from: 0.0; to: 1.0; duration: 160 }
+            }
+            pushExit: Transition {
+                NumberAnimation { property: &quot;opacity&quot;; from: 1.0; to: 0.0; duration: 160 }
+            }
+            popEnter: Transition {
+                NumberAnimation { property: &quot;opacity&quot;; from: 0.0; to: 1.0; duration: 160 }
+            }
+            popExit: Transition {
+                NumberAnimation { property: &quot;opacity&quot;; from: 1.0; to: 0.0; duration: 160 }
+            }
+            replaceEnter: Transition {
+                NumberAnimation { property: &quot;opacity&quot;; from: 0.0; to: 1.0; duration: 160 }
+            }
+            replaceExit: Transition {
+                NumberAnimation { property: &quot;opacity&quot;; from: 1.0; to: 0.0; duration: 160 }
+            }
+        }
+    }
+
+    Rectangle {
+        id: toast
+        z: 100
+        visible: opacity &gt; 0
+        opacity: 0
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: UiConst.spacingL
+        width: Math.min(toastLabel.implicitWidth + UiConst.spacingXl * 2, parent.width - UiConst.spacingXl * 2)
+        height: 36
+        radius: height / 2
+        color: UiConst.colorToastBg
+
+        function show(text) {
+            toastLabel.text = text
+            opacity = 1
+            hideTimer.restart()
+        }
+
+        Behavior on opacity { NumberAnimation { duration: 150 } }
+
+        Label {
+            id: toastLabel
+            anchors.centerIn: parent
+            width: parent.width - UiConst.spacingXl
+            horizontalAlignment: Text.AlignHCenter
+            color: UiConst.colorToastText
+            font.pixelSize: UiConst.fontSizeSmall
+            elide: Text.ElideRight
+        }
+
+        Timer {
+            id: hideTimer
+            interval: UiConst.toastDuration
+            onTriggered: toast.opacity = 0
+        }
+    }
+
+    Shortcut { sequence: &quot;Ctrl+1&quot;; onActivated: root.goToPage(0) }
+    Shortcut { sequence: &quot;Ctrl+2&quot;; onActivated: root.goToPage(1) }
+    Shortcut { sequence: &quot;Ctrl+3&quot;; onActivated: root.goToPage(2) }
+    Shortcut { sequence: &quot;Ctrl+4&quot;; onActivated: root.goToPage(3) }
+    Shortcut { sequence: &quot;F1&quot;; onActivated: helpDialog.open() }
+
+    Dialog {
+        id: helpDialog
+        title: qsTr(&quot;快捷键&quot;)
+        modal: true
+        x: Math.round((root.width - width) / 2)
+        y: Math.round((root.height - height) / 2)
+        standardButtons: Dialog.Close
+
+        ColumnLayout {
+            spacing: UiConst.spacingS
+            Label { text: qsTr(&quot;Ctrl+1 … Ctrl+4    切换页面&quot;) }
+            Label { text: qsTr(&quot;F1                 打开本帮助&quot;) }
+            Label { text: qsTr(&quot;Esc                关闭对话框 / 清空搜索框&quot;) }
+            Label { text: qsTr(&quot;Tab                在控件之间移动焦点&quot;) }
+        }
+    }
+
+    Component { id: overviewComp; OverviewPage {} }
+    Component { id: devicesComp; DevicesPage {} }
+    Component { id: logsComp; LogsPage {} }
+    Component { id: settingsComp; SettingsPage {} }
+}</code></pre></details>
+
+<div class="checkpoint">
+  <span class="t">检查点 10</span>
+  <ul>
+    <li>按 <span class="kbd">F1</span> 打开「快捷键」对话框，按 <span class="kbd">Esc</span> 或点 Close 关闭；</li>
+    <li>按 <span class="kbd">Ctrl+2</span> 切到设备页，<span class="kbd">Ctrl+4</span> 切到设置页；</li>
+    <li>切到设备页后点一下搜索框，输入文字按 <span class="kbd">Esc</span> 清空、按回车过滤；</li>
+    <li>按 <span class="kbd">Tab</span> 时焦点框在可交互控件间移动，且不会“卡死”在某个容器上。</li>
+  </ul>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s11">11. 第 11 步：高 DPI、Screen、TextMetrics 与字体</h2>
+
+<h3>11.1 Qt 6 的高 DPI：默认开启，用逻辑像素写代码</h3>
+<ul>
+  <li>Qt 5 需要 <code>AA_EnableHighDpiScaling</code>；<b>Qt 6 默认启用高 DPI 缩放</b>，不需要在 <code>main.cpp</code> 里加开关，也不要加已经废弃的代码；</li>
+  <li>QML 里的像素（<code>width: 1280</code>、<code>font.pixelSize: 14</code>）都是<b>逻辑像素</b>，系统按 <code>devicePixelRatio</code> 放大到物理像素；</li>
+  <li>不要自己乘缩放系数；需要知道缩放比时读 <code>Screen.devicePixelRatio</code>（比如显示在调试信息里）；</li>
+  <li>只有在自绘图片/Canvas 时才需要关心物理像素；位图资源用 <code>@2x</code> 后缀或 SVG 让 Qt 选择。</li>
+</ul>
+<pre><code>Label {
+    text: qsTr(&quot;屏幕：%1 × %2，设备像素比 %3&quot;)
+          .arg(Screen.width).arg(Screen.height).arg(Screen.devicePixelRatio.toFixed(2))
+}</code></pre>
+<h3>11.2 TextMetrics：量文字、算省略</h3>
+
+<p><code>TextMetrics</code> 不是可视元素，是计算工具，典型用途：给标签/按钮算合适宽度、判断文字是否溢出、自动生成带省略号的字符串。</p>
+<pre><code>TextMetrics {
+    id: titleMetrics
+    font.pixelSize: UiConst.fontSizeTitle
+    font.bold: true
+    text: qsTr(&quot;设备概览&quot;)
+}
+
+TextMetrics {
+    id: elideMetrics
+    font.pixelSize: UiConst.fontSizeSmall
+    elide: Text.ElideRight
+    elideWidth: 180
+    text: qsTr(&quot;这是一段很长的设备名称，用来演示 TextMetrics 的省略号计算&quot;)
+}
+
+Label {
+    text: qsTr(&quot;标题宽 %1 px；长名称省略为：%2&quot;)
+          .arg(Math.round(titleMetrics.advanceWidth))
+          .arg(elideMetrics.elidedText)
+}</code></pre>
+<ul>
+  <li><code>advanceWidth</code>：行宽（更接近排版宽度）；<code>boundingRect</code>：紧贴墨迹的包围盒（含上下伸部）；</li>
+  <li>设置 <code>elide</code> + <code>elideWidth</code> 后，<code>elidedText</code> 就是带省略号的文本；</li>
+  <li>使用时记得把 <code>font</code> 家族/大小/粗细也配好，否则测的是默认字体。</li>
+</ul>
+
+<h3>11.3 字体与 FontLoader（可选）</h3>
+<ul>
+  <li><code>font.pixelSize</code>（逻辑像素，界面常用）与 <code>font.pointSize</code>（印刷单位）二选一；<code>font.family</code> 用等宽就写 <code>"monospace"</code>，Qt 会替换成平台等宽字体；</li>
+  <li>要打包自带字体（例如嵌入式设备没有中文字体），用 <code>FontLoader</code>：</li>
+</ul>
+<pre><code>// 把字体文件放进项目，并在 CMakeLists 的 qt_add_qml_module 里加 RESOURCES fonts/MyFont.ttf
+FontLoader {
+    id: appFont
+    source: &quot;qrc:/fonts/MyFont.ttf&quot;
+}
+
+Label {
+    text: qsTr(&quot;设备概览&quot;)
+    font.family: appFont.name
+    font.pixelSize: UiConst.fontSizeTitle
+}</code></pre>
+<div class="callout">
+  <span class="t">FontLoader 本周不强制</span>
+  本工程不打字体文件，先用系统字体。等第 3 周做组件库/主题或第 14 周上板时，如果板端缺字体，再把字体文件加进项目并用 <code>FontLoader</code>。注意 <code>qt_add_qml_module</code> 的 <code>RESOURCES</code>（不是 <code>QML_FILES</code>）用于非 QML 资源。
+</div>
+
+<div class="checkpoint">
+  <span class="t">检查点 11</span>
+  概览页显示「内容区尺寸 / 屏幕尺寸 / 设备像素比 / TextMetrics 结果」；拖动窗口时前三项实时变化，TextMetrics 数值保持不变（文字没变）。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s12">12. 第 12 步：qmllint 与警告清零</h2>
+
+<p>和第 1 周一样，质量门是 <code>BindingsLab_qmllint</code> 对应的本工程目标 <code>DashboardShell_qmllint</code> 零警告：</p>
+<pre><code>cd projects/02-shell
+cmake --build --preset linux --target DashboardShell_qmllint
+# Windows: D:/Qt/Tools/CMake_64/bin/cmake.exe --build --preset windows --target DashboardShell_qmllint</code></pre>
+<p>本周最容易出现的几条警告及修法：</p>
+<table>
+  <tr><th>警告/错误</th><th>原因</th><th>修法</th></tr>
+  <tr><td><code>Type UiConst not declared as singleton in qmldir but using pragma Singleton [import]</code></td><td>只在 QML 里写了 <code>pragma Singleton</code>，CMake 没声明</td><td>CMakeLists 加 <code>set_source_files_properties(qml/UiConst.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)</code> 并重新 configure</td></tr>
+  <tr><td><code>Member "spacingM" not found on type "UiConst" [missing-property]</code></td><td>同上（qmldir 里没有 singleton 行）</td><td>同上；再看 UiConst.qml 的属性名是否写对</td></tr>
+  <tr><td><code>Unqualified access [unqualified]</code></td><td>delegate / 内层组件里使用了外层 id（如 <code>root</code>、<code>page</code>、<code>logView</code>）</td><td>文件顶部加 <code>pragma ComponentBehavior: Bound</code>；或把名字用 id 限定（<code>page.filterText</code>）</td></tr>
+  <tr><td><code>var declaration in block scope is hoisted to function scope</code></td><td>函数里在 <code>for</code> / <code>if</code> 块内用 <code>var</code></td><td>改用 <code>let</code> / <code>const</code></td></tr>
+  <tr><td><code>Required property ... was not initialized</code></td><td>用了 <code>required property</code> 但实例化时没传</td><td>补传；qmllint 也会报 <code>[required]</code></td></tr>
+  <tr><td>运行时 <code>Detected anchors on an item that is managed by a layout</code></td><td>给 Layout 子项写了 <code>anchors.*</code></td><td>去掉 anchors，改用 <code>Layout.alignment</code> / <code>Layout.fillWidth</code></td></tr>
+  <tr><td><code>Binding loop detected for property "width"</code></td><td>布局里形成了尺寸互相依赖（如子项宽度绑定父项宽度，父项又由子项决定）</td><td>打破环：用 <code>Layout.preferredWidth</code> 或显式常量</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="s13">13. 验收清单与扩展练习</h2>
+
+<h3>13.1 验收（第 2 周末）</h3>
+<ul>
+  <li>[ ] 1280×800、1024×640、800×480 三种窗口尺寸都不重叠、不裁切（截图对比；可用拖动或临时改 <code>width/height</code> 截图）</li>
+  <li>[ ] 宽屏有固定侧栏、窄屏变 Drawer，断点行为正确且抽屉会自动关闭</li>
+  <li>[ ] 顶部状态栏有指示灯（在线时闪烁）、当前时间（每秒刷新）、用户/模式文字</li>
+  <li>[ ] 中间内容区 4 页可切换，带淡入淡出动画；<code>StackView.depth</code> 始终为 1</li>
+  <li>[ ] 底部提示条出现后约 2.5 秒自动消失，重复触发会重新计时</li>
+  <li>[ ] <span class="kbd">F1</span> 打开帮助，<span class="kbd">Ctrl+1</span>~<span class="kbd">Ctrl+4</span> 切页；设备页搜索框回车/Esc 生效</li>
+  <li>[ ] 所有颜色、字号、间距、断点值都来自 <code>UiConst</code>（页面里搜不到裸的 <code>16</code>、<code>"#..."</code> 等；<code>UiConst.qml</code> 本身除外）</li>
+  <li>[ ] 能口头解释 <code>width</code>、<code>implicitWidth</code>、<code>Layout.preferredWidth</code> 三者的区别与优先级</li>
+  <li>[ ] <code>DashboardShell_qmllint</code> 零警告</li>
+</ul>
+
+<h3>13.2 扩展练习（做完再打 tag）</h3>
+<ol>
+  <li><b>在线/离线切换</b>：给状态栏的指示灯加一个可点击的开关（或放一个临时按钮），切换 <code>root.deviceOnline</code>，验证状态灯颜色、呼吸动画和文字同步变化。</li>
+  <li><b>Toast 队列/类型</b>：给 <code>toast.show(text, level)</code> 增加 <code>level</code>（info/warn/error），不同级别换背景色，并在页面清空日志时通过页面信号发出提示。</li>
+  <li><b>页面内第二级响应式</b>：在 LogsPage 窄窗口时把「时间/级别/消息」三列改成两行显示（用 <code>width < 520</code> 的绑定 + 两个 RowLayout 的 visible 切换）。</li>
+  <li><b>键盘可达性</b>：给侧栏导航加 <span class="kbd">↑</span>/<span class="kbd">↓</span> 键盘导航（<code>Keys</code> + 手动 focus），体会 FocusScope/焦点链。</li>
+  <li><b>主题变量演练</b>：把 <code>UiConst</code> 里的颜色按语义分成 <code>surface / text / accent / border / status</code> 组，为第 3 周 <code>Theme.qml</code> 切换深浅色做准备。</li>
+</ol>
+
+<h3>13.3 写复盘笔记与面试问答</h3>
+
+<pre><code># 第 2 周：响应式设备仪表盘外壳
+
+## 做了什么
+- 项目路径：
+- 三档尺寸截图：
+- 关键文件：
+
+## 三个新认知
+1.
+2.
+3.
+
+## 踩坑记录
+| 现象 | 原因 | 解决 | 最小复现 |
+|---|---|---|---|
+
+## 自测
+- width / implicitWidth / Layout.preferredWidth 的区别：
+- anchors 和 Layout 的使用边界：
+- 高 DPI 下逻辑像素与 devicePixelRatio：
+- qmllint 结果：</code></pre>
+
+<p>另外在 <code>docs/interview/week-02.md</code> 里整理本周的知识点与面试问答（结构见 <code>docs/interview/README.md</code>）。</p>
+
+<h3>13.4 打标签</h3>
+<pre><code>git add projects/02-shell
+git commit -m "P2: 响应式设备仪表盘外壳"
+git tag p2-done</code></pre>
+
+<!-- ============================================================ -->
+<h2 id="s14">14. 知识点索引 + 排错手册 + 自测</h2>
+
+<h3>14.1 概念 → 出现位置</h3>
+<table>
+  <tr><th>概念</th><th>在哪里用到</th><th>一句话</th></tr>
+  <tr><td><code>ApplicationWindow</code></td><td>Main.qml</td><td>带 header / footer / contentItem 的窗口</td></tr>
+  <tr><td><code>pragma Singleton</code></td><td>UiConst.qml</td><td>模块级唯一对象，配合 <code>QT_QML_SINGLETON_TYPE</code></td></tr>
+  <tr><td><code>QtObject</code></td><td>UiConst.qml</td><td>最轻量的非可视对象，用来放常量</td></tr>
+  <tr><td><code>anchors</code>（left/right/top/bottom/fill/centerIn/margins）</td><td>各页面根、侧栏分割线、Toast</td><td>普通容器的定位；Layout 子项禁用</td></tr>
+  <tr><td><code>RowLayout / ColumnLayout / GridLayout</code></td><td>Main、各页面</td><td>Layout 家族负责分配空间</td></tr>
+  <tr><td><code>Layout.fillWidth / preferredWidth / fillHeight</code></td><td>侧栏、内容区、卡片</td><td>Layout 子项的「拉伸 / 首选 / 填充」</td></tr>
+  <tr><td><code>implicitWidth / implicitHeight</code></td><td>StatusLed、Toast、按钮文字</td><td>组件自然尺寸，Layout 的默认依据</td></tr>
+  <tr><td><code>ToolBar</code> / <code>ToolButton</code></td><td>header</td><td>顶部栏与图标按钮</td></tr>
+  <tr><td><code>Drawer</code></td><td>窄屏导航</td><td>从边缘滑出的 Popup 面板</td></tr>
+  <tr><td><code>StackView</code> / <code>Transition</code></td><td>中间内容区</td><td>页面栈、push/pop/replace 与切换动画</td></tr>
+  <tr><td><code>Repeater</code> + <code>ItemDelegate</code></td><td>NavList</td><td>按字符串数组生成导航项</td></tr>
+  <tr><td><code>ListView</code> + <code>ListModel</code></td><td>LogsPage、DevicesPage</td><td>列表与模型（第 1 周已学）</td></tr>
+  <tr><td><code>Shortcut</code></td><td>Main.qml</td><td>窗口级全局快捷键</td></tr>
+  <tr><td><code>Keys</code></td><td>DevicesPage 搜索框</td><td>需要焦点的局部按键处理</td></tr>
+  <tr><td><code>FocusScope</code> / <code>focus</code> / <code>activeFocus</code></td><td>页面、对话框</td><td>焦点作用域与键盘焦点</td></tr>
+  <tr><td><code>Dialog</code></td><td>F1 帮助</td><td>Popup 型对话框，手动居中</td></tr>
+  <tr><td><code>Screen</code> / <code>devicePixelRatio</code></td><td>OverviewPage</td><td>屏幕信息与高 DPI 缩放比</td></tr>
+  <tr><td><code>TextMetrics</code></td><td>OverviewPage</td><td>测文字宽度、自动省略</td></tr>
+  <tr><td><code>FontLoader</code></td><td>第 11 步可选</td><td>加载项目内字体文件</td></tr>
+  <tr><td><code>pragma ComponentBehavior: Bound</code></td><td>所有含 delegate 的文件</td><td>让 qmllint 能检查，模型字段必须 required</td></tr>
+</table>
+
+<h3>14.2 排错手册</h3>
+<table>
+  <tr><th>现象</th><th>原因</th><th>处理</th></tr>
+  <tr><td><code>Member "spacingM" not found on type "UiConst"</code> 或运行时报 <code>Unable to assign [undefined]</code></td><td><code>UiConst.qml</code> 没被注册成 singleton</td><td>加 <code>set_source_files_properties(qml/UiConst.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)</code>，重新 configure</td></tr>
+  <tr><td>布局警告 <code>Detected anchors on an item that is managed by a layout</code></td><td>RowLayout/ColumnLayout/GridLayout 子项上写了 anchors</td><td>改用 <code>Layout.fillWidth</code> / <code>Layout.alignment</code></td></tr>
+  <tr><td>窗口缩小后侧栏没消失 / 抽屉不出现</td><td><code>compact</code> 没绑定到 <code>width</code>，或 Drawer 的 <code>interactive</code> 没开</td><td>检查 <code>readonly property bool compact: width &lt; UiConst.compactBreakpoint</code> 与 <code>Drawer { interactive: root.compact }</code></td></tr>
+  <tr><td><code>StackView</code> 切页没反应 / 页面叠着不消失</td><td>用了 <code>push</code> 而不是 <code>replaceCurrentItem</code>；或 <code>pageComponent</code> 返回的是 item 实例而不是 Component</td><td>用 <code>Component { id: xxx; Page {} }</code>，切换调 <code>stackView.replaceCurrentItem(pageComponent(index))</code></td></tr>
+  <tr><td>快捷键不触发</td><td><code>Shortcut</code> 放在不可见/未激活的窗口里；<code>sequence</code> 拼错；焦点在文本输入框里 Ctrl+数字被吞</td><td>把 Shortcut 放进 <code>ApplicationWindow</code> 子项；<code>sequence: "Ctrl+1"</code>；必要时加 <code>enabled: true</code> 排查</td></tr>
+  <tr><td>搜索框按 Esc 没反应</td><td>TextField 没有 active focus</td><td>先点击输入框或 <code>forceActiveFocus()</code>；注意 <code>Keys</code> 只在持有焦点时生效</td></tr>
+  <tr><td>Toast 看不见 / 被页脚盖住</td><td>Toast 的 <code>z</code> 不够，或 <code>opacity</code> 初值没为 0</td><td>Toast 设为最后一个子项并 <code>z: 100</code>；<code>opacity: 0</code> + <code>visible: opacity &gt; 0</code></td></tr>
+  <tr><td>文本被截断但没省略号</td><td>Label 没有受限宽度或没设 <code>elide</code></td><td><code>Layout.fillWidth: true</code> + <code>elide: Text.ElideRight</code>；或用 <code>TextMetrics</code> 手动算</td></tr>
+  <tr><td>窗口 800×480 时内容被压扁</td><td><code>minimumWidth/Height</code> 设得太大，或页面内用了固定像素宽度</td><td>窗口最小设 720×480；页面内用 Layout 比例，不用固定 <code>width</code></td></tr>
+</table>
+
+<h3>14.3 学完自测（先答，再看答案）</h3>
+
+<details>
+  <summary>Q1：<code>width</code>、<code>implicitWidth</code>、<code>Layout.preferredWidth</code> 的区别？</summary>
+  <p><code>width</code> 是最终尺寸；<code>implicitWidth</code> 是控件自己算出来的“自然尺寸”（例如 Button 按文字算），在没有外部约束时作为默认值；<code>Layout.preferredWidth</code> 是 Layout 子项给父布局的“首选尺寸”。父布局分配空间时优先看 <code>Layout.preferredWidth</code>，没有就看 <code>implicitWidth</code>，再结合 <code>fillWidth</code> 和 max/min 限制，最后把结果写进子项的 <code>width</code>。</p>
+</details>
+
+<details>
+  <summary>Q2：为什么 RowLayout 的子项写 <code>anchors.fill: parent</code> 会报错？</summary>
+  <p>Layout 自己会设置子项的几何（x/y/width/height），anchors 再做另一套定位会冲突，运行时打印 <code>Detected anchors on an item that is managed by a layout</code>。应改用 <code>Layout.fillWidth/fillHeight</code> 和 <code>Layout.alignment</code>。普通 Item 容器里才用 anchors。</p>
+</details>
+
+<details>
+  <summary>Q3：Qt 6 的高 DPI 还需要在 main.cpp 里设置什么吗？</summary>
+  <p>不需要，Qt 6 默认启用高 DPI 缩放，QML 里的尺寸都是逻辑像素。若要看缩放比用 <code>Screen.devicePixelRatio</code>，不要自己手动乘系数。</p>
+</details>
+
+<details>
+  <summary>Q4：<code>Shortcut</code> 和 <code>Keys</code> 有什么区别？</summary>
+  <p><code>Shortcut</code> 是窗口级快捷键，不依赖焦点，只要窗口激活且 Shortcut 可用就触发；<code>Keys</code> 是挂到某个 Item 上的按键处理器，只有该 Item 拥有 active focus 时才收到事件，适合输入框的 Esc/回车等局部行为。</p>
+</details>
+
+<details>
+  <summary>Q5：为什么 Drawer 和 StackView 要放在 <code>RowLayout</code> 外面？</summary>
+  <p><code>Drawer</code> 是浮动在窗口之上的 Popup（覆盖 header 和 content），不参与布局；<code>StackView</code> 是内容区的常规子项，放在 <code>RowLayout</code> 里用 <code>Layout.fillWidth/fillHeight</code> 吃掉剩余空间。如果把它们放在同一个 RowLayout，Drawer 会被当成一个普通列占用宽度。</p>
+</details>
+
+<details>
+  <summary>Q6：Toast 为什么不需要写 <code>visible = true/false</code> 的赋值？</summary>
+  <p>用 <code>opacity</code> 绑定 <code>Behavior on opacity</code> 做动画，<code>visible: opacity &gt; 0</code> 只是根据透明度决定是否绘制；<code>show()</code> 里把 <code>opacity</code> 设为 1 并重启 <code>Timer</code>，<code>Timer</code> 到点把 <code>opacity</code> 设回 0，动画自然淡出。全程没有手工同步可见性，仍是声明式。</p>
+</details>
+
+</main>
+
+<footer>
+  <p>配套文档：<code>QML学习方案.md</code> 第 2 周 · P2。上一周：P1 绑定实验台。下一周：P3 组件库与主题（Theme 单例、控件定制、图标与资源）。</p>
+  <p>遇到文档没覆盖的问题，先记到 <code>docs/notes/week-02.md</code> 的踩坑表里，再回头补文档；知识点与面试问答记到 <code>docs/interview/week-02.md</code>。</p>
+</footer>
+
+</body>
+</html>
