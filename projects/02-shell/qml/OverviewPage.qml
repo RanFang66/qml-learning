@@ -35,7 +35,7 @@ Item{
             Label {
                 text: card.value
                 color: card.accent
-                font.pixelSize: 24
+                font.pixelSize: UiConst.fontSizeDisplay
                 font.bold: true
                 Layout.fillWidth: true
             }
@@ -54,7 +54,7 @@ Item{
         font.pixelSize: UiConst.fontSizeSmall
         elide: Text.ElideRight
         elideWidth: UiConst.elideWidth
-        text: qsTr("This is a very log device name, to demostrate TextMetrics display")
+        text: qsTr("This is a very long device name, to demonstrate TextMetrics display")
     }
 
     ColumnLayout {
@@ -71,7 +71,7 @@ Item{
 
         GridLayout {
             Layout.fillWidth: true
-            columns: width < UiConst.gridBreadpointSm ? 1: (width < UiConst.gridBreakpointMd ? 2 : 3)
+            columns: width < UiConst.gridBreakpointSm ? 1: (width < UiConst.gridBreakpointMd ? 2 : 3)
             rowSpacing: UiConst.spacingM
             columnSpacing: UiConst.spacingM
 
@@ -119,7 +119,7 @@ Item{
                 }
 
                 Label {
-                    text: qsTr("TextMetrics: title [devices overview] width %1 px; long name abbrevative as %2")
+                    text: qsTr("TextMetrics: title [devices overview] width %1 px; long name abbreviated as %2")
                     .arg(Math.round(titleMetrics.advanceWidth))
                     .arg(elideMetrics.elidedText)
                     color: UiConst.colorMuted

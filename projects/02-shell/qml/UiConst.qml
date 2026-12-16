@@ -52,6 +52,6 @@ QtObject {
     readonly property int pageMargin:           20
     readonly property int statCardHeight:       92
     readonly property int elideWidth:           180
-    readonly property int gridBreadpointSm:     520
+    readonly property int gridBreakpointSm:     520
     readonly property int gridBreakpointMd:      820
 }

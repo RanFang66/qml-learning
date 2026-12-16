@@ -9,7 +9,7 @@ ApplicationWindow {
     minimumWidth: 720
     minimumHeight: 480
     visible: true
-    title: qsTr("DashBoard Shell")
+    title: qsTr("Dashboard Shell")
     color: UiConst.colorBg
 
     // Go compact mode when the width of app is lower then break point
