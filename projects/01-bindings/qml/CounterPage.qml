@@ -13,7 +13,13 @@ Item {
         id: history
     }
 
+    ListModel {
+        id: undoHist
+    }
+
     function change(delta) {
+        undoHist.clear()
+
         var next = page.value + delta
         history.append({
             "delta": delta,
@@ -28,13 +34,25 @@ Item {
             return
         }
         var idx = history.count - 1
+        undoHist.append(history.get(idx))
         page.value = history.get(idx).before
         history.remove(idx)
+    }
+
+    function redo() {
+        if (undoHist.count === 0) {
+            return
+        }
+        var idx = undoHist.count - 1
+        page.value = undoHist.get(idx).after
+        history.append(undoHist.get(idx))
+        undoHist.remove(idx)
     }
 
     function reset() {
         page.value = 0
         history.clear()
+        undoHist.clear()
     }
 
     ColumnLayout {
@@ -84,8 +102,14 @@ Item {
                 }
 
                 Button {
+                    text: qsTr("重做")
+                    enabled: undoHist.count > 0
+                    onClicked: page.redo()
+                }
+
+                Button {
                     text: qsTr("重置")
-                    enabled: page.value !== 0 || history.count > 0
+                    enabled: page.value !== 0 || history.count > 0 || undoHist.count > 0
                     onClicked: page.reset()
                 }
 

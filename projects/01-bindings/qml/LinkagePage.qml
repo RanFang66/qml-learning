@@ -51,7 +51,12 @@ Item {
                     implicitWidth: 120
                     implicitHeight: 56
                     radius: 6
-                    color: Qt.hsla(0.6 - slider.value / 100 * 0.6, 0.65, 0.55, 1.0)
+                    gradient: Gradient{
+                        orientation: Gradient.Horizontal
+                        GradientStop {position: 0.0; color: Qt.hsla(0.6 - slider.value / 100 * 0.6, 0.65, 0.5, 1.0)}
+                        GradientStop {position: 1.0; color: Qt.hsla(0.1 + slider.value / 100 * 0.4, 0.65, 0.5, 1.0)}
+                    }
+                    // color: Qt.hsla(0.6 - slider.value / 100 * 0.6, 0.65, 0.55, 1.0)
                 }
 
                 Rectangle {
@@ -64,7 +69,12 @@ Item {
                         width: parent.width * slider.value / 100
                         height: parent.height
                         radius: parent.radius
-                        color: Qt.hsla(0.6 - slider.value / 100 * 0.6, 0.65, 0.55, 1.0)
+                        gradient: Gradient{
+                            orientation: Gradient.Horizontal
+                            GradientStop {position: 0.0; color: Qt.hsla(0.55 - slider.value / 100 * 0.55, 0.8, 0.6, 1.0)}
+                            GradientStop {position: 1.0 - 0.5 * (slider.value / 100); color: Qt.hsla(0.1 + slider.value / 100 * 0.4, 0.8, 0.6, 1.0)}
+                        }
+                        // color: Qt.hsla(0.6 - slider.value / 100 * 0.6, 0.65, 0.55, 1.0)
                     }
                 }
             }

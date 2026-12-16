@@ -24,7 +24,7 @@ Week 1 的练习工程：一个窗口、5 个演示页，全部围绕 QML 属性
     ├── LinkagePage.qml      # 第 7 步：一个滑块驱动四处视觉
     ├── CounterPage.qml      # 第 8 步：计数器 + ListModel 历史 + 撤销
     ├── BindingBreakPage.qml # 第 9 步：绑定破坏 与 Binding 元素开关
-    └── LifecyclePage.qml    # 第 10 步：生命周期（待实现）
+    └── LifecyclePage.qml    # 第 10 步：生命周期（Loader + Component 创建/销毁日志）
 ```
 
 文档说明：每个项目目录只放「指导文档 + 自己的代码」，工程文件不预先生成。
@@ -78,7 +78,19 @@ QT_ASSUME_STDERR_HAS_CONSOLE=1 \
 | BindingBreakPage.qml | 第 9 步 | 检查点 8 | ✅ 通过 |
 | LifecyclePage.qml | 第 10 步 | 检查点 9 | ✅ 通过 |
 
-构建 / 静态检查记录（2026-12-13，Linux + Qt 6.12.1；第 10 步完成后复验）：
+第 12 步验收记录（2026-12-16 检查）：
+
+| 项 | 状态 | 备注 |
+|---|---|---|
+| 12.1 验收自查清单 | 🟡 待确认 | 代码侧三条已满足：`qmllint` 零警告、5 页可操作、无 `onValueChanged` 手工同步；口头/理解类三条需本人过一遍 |
+| 12.2① 双向输入（温度页摄氏度输入框） | ✅ 完成 | 唯一数据源仍为 `celsius` |
+| 12.2② 渐变联动（LinkagePage 色块换 Gradient） | ✅ 完成 | 两个色块均已改为 `Gradient`，stop 颜色/位置都绑定到 `slider.value`；alpha 已改回 `1.0`，首 stop 色相改为 `0.55 - 0.55*v`（不再出现负值被夹） |
+| 12.2③ 计数器「重做」 | ✅ 完成 | `change()` 开头已 `undoHist.clear()`；「重置」`enabled` 已加 `|| undoHist.count > 0`；实测 +1,+1,撤销,+10,重做→仍为 11，全撤销后可重做回 11 |
+| 12.2④ `Section.title` 改 `required property` | ✅ 完成 | 10 处调用都传了 `title`，`qmllint` 零警告；故意漏传时 `qmllint` 报 `Component is missing required property title from Section [required]`，运行期报 `Required property title was not initialized` |
+| 12.3 复盘笔记 `docs/notes/week-01.md` | ❌ 未做 | 模板见 `QML学习方案.md` 9.2 |
+| 12.4 打 tag `p1-done` | ❌ 未做 | `git tag` 目前为空 |
+
+构建 / 静态检查记录（2026-12-13，Linux + Qt 6.12.1；第 10 步完成后复验；2026-12-16 第 12 步复验）：
 
 - `cmake --build --preset linux`：通过；
 - `--target BindingsLab_qmllint`：零警告（第 11 步的目标已达成）；
@@ -87,6 +99,7 @@ QT_ASSUME_STDERR_HAS_CONSOLE=1 \
 当前遗留的已知问题：
 
 - 温度页的反向输入**没有夹紧到滑块范围**：`celsius` 输入超出 −40~100（或开尔文输入落到 −40 °C 以下）时，`Slider` 会把 `value` 夹到区间端点，而 `page.celsius` 不受限，导致「标签显示 200 °C、滑块停在 100」的不一致。修法：输入侧 `Math.max(-40, Math.min(100, v))`，或放宽 `Slider` 的 `from`/`to`。
+- （已修，2026-12-16）计数器「重做」栈未清空、联动页渐变 alpha/色相越界，复验均通过。
 
 ## 检查点 8 的自测要点（绑定破坏页）
 

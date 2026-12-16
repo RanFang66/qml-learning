@@ -5,7 +5,7 @@ import QtQuick.Layouts
 ColumnLayout {
     id: root
 
-    property string title
+    required property string title  // if not input title property, fault will occur: Required property title was not initialized
 
     spacing: 8
 
