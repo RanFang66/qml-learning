@@ -18,7 +18,7 @@
 
 | 周 | 项目 | 目录 | 状态 |
 |---|---|---|---|
-| 1 | P1 绑定实验台 | `projects/01-bindings/` | 5 页全部实现（第 6~10 步，检查点 5~9 通过），`qmllint` 零警告；下一步：第 12 步验收清单与扩展练习。已知问题见 README（温度页反向输入未夹紧到滑块范围）；另有《02-binding自测解析.html》覆盖赋值/`Qt.binding()`/`Binding` 三题 |
+| 1 | P1 绑定实验台 | `projects/01-bindings/` | ✅ 第 1 周完成（tag `p1-done`）：5 页 + 4 个改造题全部复验通过，`qmllint` 零警告；复盘笔记 `docs/notes/week-01.md`、周知识点/面试问答 `docs/interview/week-01.md`。遗留：温度页输入未夹紧/华氏开尔文未 trim（README 已知问题）；下一步第 2 周 P2 响应式设备仪表盘外壳 |
 | 14~16 | P14 RK3588 上板 | `projects/14-rk3588/` | 未开始 |
 
 - 指导文档里的命令已用 Qt 6.12.1 实测（构建通过、`qmllint` 零警告、运行无 QML 警告），文档中的代码可按步骤照写。
@@ -63,6 +63,7 @@
 - `QML学习方案.md` 是主文档。更新时保持「16 周 / 4 阶段 / 项目编号 P1~P14」的结构；版本与路径必须与上述环境一致。
 - `QML学习方案.html` 是 md 的渲染版（手机/平板阅读用），**不要手改**：改完 md 后运行 `python docs/_build/build-plan-html.py` 重新生成（模板 `docs/_build/plan-template.html`，依赖 pandoc）。
 - 新增项目或调整计划时，同步更新总览表、对应周次详情、资源链接。
+- 每周结束两份笔记：`docs/notes/week-XX.md`（复盘）与 `docs/interview/week-XX.md`（本周知识点 + 面试高频问答，结构见 `docs/interview/README.md`）。
 - 文档中的命令默认按 Windows + Git Bash 书写；板端（RK3588）命令按 Linux/Git Bash 书写并标注执行位置。
 
 ## 已知问题 / 经验

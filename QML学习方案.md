@@ -1305,9 +1305,14 @@ D:/Qt/Examples/Qt-6.12.1/serialbus/       # Modbus/CAN
 | 周一 30 min | 读本周目标与验收标准，列 3 个具体问题 |
 | 周二~周三 2 h | 读官方文档对应章节 + 跑示例 |
 | 周四~周六 5 h | 写项目，遇到问题先查文档再搜索 |
-| 周日 1 h | 补验收、写复盘、打 tag、更新下周计划 |
+| 周日 1 h | 补验收、写复盘（`docs/notes/week-XX.md`）、写本周知识点/面试问答（`docs/interview/week-XX.md`）、打 tag、更新下周计划 |
 
 ### 9.2 复盘笔记模板（`docs/notes/week-XX.md`）
+
+每周同时产出两份笔记，互相配套：
+
+- `docs/notes/week-XX.md`：复盘笔记（做了什么 / 踩了什么坑 / 数据，模板见下）；
+- `docs/interview/week-XX.md`：本周重要知识点 + 面试高频问答（结构约定见 `docs/interview/README.md`）。
 
 ```markdown
 # 第 XX 周：主题
