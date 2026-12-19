@@ -67,8 +67,8 @@ Item{
             color: UiConst.colorMuted
             font.pixelSize: UiConst.fontSizeSmall
             text: page.filterText === ""
-                ? qsTr("Display all devices, total number: %1").arg(devices.count)
-                : qsTr("Filter text [%1], match %2").arg(page.filterText).arg(page.matchCount())
+                ? qsTr("Showing all devices, total: %1").arg(devices.count)
+                : qsTr("Filter text [%1], %2 matched").arg(page.filterText).arg(page.matchCount())
         }
 
         ColumnLayout {
@@ -91,7 +91,7 @@ Item{
                     visible: row.matched
 
                     Layout.fillWidth: true
-                    implicitHeight: 52
+                    implicitHeight: UiConst.listRowHeight
                     radius: UiConst.radiusM
                     color: UiConst.colorPanel
                     border.color: UiConst.colorBorder

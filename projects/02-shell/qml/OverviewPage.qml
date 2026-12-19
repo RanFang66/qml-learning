@@ -54,7 +54,7 @@ Item{
         font.pixelSize: UiConst.fontSizeSmall
         elide: Text.ElideRight
         elideWidth: UiConst.elideWidth
-        text: qsTr("This is a very long device name, to demonstrate TextMetrics display")
+        text: qsTr("This is a very long device name, used to demonstrate TextMetrics")
     }
 
     ColumnLayout {
@@ -82,7 +82,7 @@ Item{
             }
 
             StatCard {
-                title: qsTr("Activated Warnings")
+                title: qsTr("Active Warnings")
                 value: "1"
                 accent: UiConst.colorWarn
             }
