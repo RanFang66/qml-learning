@@ -291,6 +291,8 @@
 
 #### 第 3 周 · P3 组件库与主题
 
+> 实现指导已就绪：`projects/03-components/03-components实现指导.html`。按文档一步步手写，不要直接抄完整工程；完成后跑 `qmllint` 并打 `git tag p3-done`。
+
 **学什么**
 
 - 组件设计：`required property`、`property alias`、对外 `signal`、默认属性

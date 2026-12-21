@@ -1,0 +1,1844 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03 · 组件库与主题 · 实现指导</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #22262b;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --code-bg: #1f2430;
+    --code-fg: #e6e6e6;
+    --inline-bg: #f3f4f6;
+    --green: #15803d;
+    --green-bg: #f0fdf4;
+    --orange: #b45309;
+    --orange-bg: #fffbeb;
+    --red: #b91c1c;
+    --red-bg: #fef2f2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0 20px 80px;
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    color: var(--fg);
+    background: var(--bg);
+    line-height: 1.75;
+    font-size: 16px;
+  }
+  main { max-width: 940px; margin: 0 auto; }
+  header.hero {
+    max-width: 940px;
+    margin: 0 auto 28px;
+    padding: 36px 0 24px;
+    border-bottom: 2px solid var(--line);
+  }
+  header.hero .badge {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: .08em;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 999px;
+    padding: 3px 12px;
+    margin-bottom: 12px;
+  }
+  h1 { font-size: 30px; margin: 0 0 10px; line-height: 1.3; }
+  .lead { color: var(--muted); margin: 0 0 18px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: var(--muted); }
+  .meta b { color: var(--fg); font-weight: 600; }
+
+  h2 {
+    font-size: 23px;
+    margin: 46px 0 14px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  h3 { font-size: 18px; margin: 30px 0 10px; }
+  h4 { font-size: 16px; margin: 22px 0 8px; }
+  p { margin: 10px 0; }
+  ul, ol { margin: 10px 0; padding-left: 24px; }
+  li { margin: 5px 0; }
+  a { color: var(--accent); }
+
+  code {
+    font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+    background: var(--inline-bg);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 0.9em;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border-radius: 8px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-size: 13.5px;
+    line-height: 1.6;
+    margin: 14px 0;
+  }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  .file-tag {
+    display: inline-block;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    background: #111827;
+    color: #d1d5db;
+    border-radius: 6px 6px 0 0;
+    padding: 3px 10px;
+    margin-bottom: -14px;
+    position: relative;
+    top: 14px;
+  }
+
+  table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 14.5px; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #f9fafb; font-weight: 600; }
+  td code { font-size: 0.88em; }
+
+  .callout {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 12px 16px;
+    border-radius: 0 6px 6px 0;
+    margin: 16px 0;
+  }
+  .callout .t { font-weight: 700; display: block; margin-bottom: 4px; }
+  .why { border-left-color: #7c3aed; background: #f5f3ff; }
+  .why .t { color: #6d28d9; }
+  .warn { border-left-color: var(--orange); background: var(--orange-bg); }
+  .warn .t { color: var(--orange); }
+  .checkpoint { border-left-color: var(--green); background: var(--green-bg); }
+  .checkpoint .t { color: var(--green); }
+  .danger { border-left-color: var(--red); background: var(--red-bg); }
+  .danger .t { color: var(--red); }
+
+  details {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0 16px;
+    margin: 16px 0;
+    background: #fcfcfd;
+  }
+  details[open] { padding-bottom: 12px; }
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    padding: 12px 0;
+    color: var(--accent);
+    user-select: none;
+  }
+
+  .toc {
+    background: #f9fafb;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 22px;
+    margin: 20px 0 0;
+  }
+  .toc ol { margin: 6px 0; }
+  .toc a { text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+
+  .goal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 16px 0; }
+  .goal {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 14px;
+    background: #fff;
+  }
+  .goal b { display: block; margin-bottom: 4px; }
+  .goal span { color: var(--muted); font-size: 14px; }
+
+  .steps { counter-reset: step; list-style: none; padding-left: 0; }
+  .steps > li {
+    position: relative;
+    padding-left: 42px;
+    margin: 10px 0;
+  }
+  .steps > li::before {
+    counter-increment: step;
+    content: counter(step);
+    position: absolute;
+    left: 0; top: 2px;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 26px;
+  }
+
+  .kbd {
+    font-family: Consolas, monospace;
+    border: 1px solid #cbd5e1;
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    padding: 0 5px;
+    font-size: 0.85em;
+    background: #f8fafc;
+  }
+  footer { max-width: 940px; margin: 60px auto 0; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+  @media print {
+    body { font-size: 12pt; }
+    details { break-inside: avoid; }
+    details:not([open]) > *:not(summary) { display: block; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <span class="badge">第 3 周 · P3</span>
+  <h1>组件库与主题（ComponentGallery）· 一步步实现指导</h1>
+  <p class="lead">从空目录开始，手写 8 个可复用组件（AppButton / IconButton / StatusLed / LabeledField / Card / SectionHeader / ConfirmDialog / Toast）+ 一个支持 dark / light 切换的 <code>Theme.qml</code> 单例 + 一个简易 Storybook 展示页。重点是让组件「API 一眼看懂、复制到新工程能直接用、切主题全部变色」。</p>
+  <div class="meta">
+    <span><b>环境</b> Qt 6.12.1 · llvm-mingw_64 / Linux gcc</span>
+    <span><b>构建</b> CMake + Ninja · C++20</span>
+    <span><b>预计</b> 6~8 小时（可分 3 次）</span>
+    <span><b>产物</b> projects/03-components</span>
+  </div>
+</header>
+
+<main>
+
+<div class="toc">
+  <b>本页目录</b>
+  <ol>
+    <li><a href="#s0">目标、前置与最终效果</a></li>
+    <li><a href="#s1">第 1 步：建目录、复制 presets、占位文件与 SVG 资源</a></li>
+    <li><a href="#s2">第 2 步：CMakeLists.txt 与 main.cpp</a></li>
+    <li><a href="#s3">第 3 步：Theme.qml 单例（dark / light 调色板 + token）</a></li>
+    <li><a href="#s4">第 4 步：AppButton（Controls 定制与状态）</a></li>
+    <li><a href="#s5">第 5 步：IconButton 与 SVG 资源嵌入</a></li>
+    <li><a href="#s6">第 6 步：StatusLed</a></li>
+    <li><a href="#s7">第 7 步：LabeledField（alias / signal / 错误态）</a></li>
+    <li><a href="#s8">第 8 步：Card 与 SectionHeader</a></li>
+    <li><a href="#s9">第 9 步：ConfirmDialog</a></li>
+    <li><a href="#s10">第 10 步：Toast</a></li>
+    <li><a href="#s11">第 11 步：展示页 GalleryPage 与 Main</a></li>
+    <li><a href="#s12">第 12 步：qmllint 与警告清零</a></li>
+    <li><a href="#s13">验收清单与扩展练习</a></li>
+    <li><a href="#s14">知识点索引 + 排错手册 + 自测</a></li>
+  </ol>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s0">0. 目标、前置与最终效果</h2>
+
+<p>前两周解决的是「数据怎么流」和「界面怎么排」。这一周解决的是「<b>怎么把界面做成可复用的零件，并且让它们共用一套主题</b>」。验收不是「能跑」，而是三件事：<b>切主题全部页面跟着变</b>、<b>任一组件复制到新工程能直接用</b>、<b>组件 API 一眼能看懂</b>。</p>
+
+<h3>0.1 做完你会得到什么</h3>
+
+<div class="goal-grid">
+  <div class="goal"><b>Theme 单例</b><span><code>Theme.dark</code> 切换 light/dark 调色板；间距、圆角、字号、尺寸、时长全部集中管理。</span></div>
+  <div class="goal"><b>AppButton / IconButton</b><span>自定义 <code>background</code> 与 <code>contentItem</code>；处理 disabled / pressed / checked / hovered / visualFocus 状态。</span></div>
+  <div class="goal"><b>StatusLed / LabeledField</b><span><code>required property</code>、<code>property alias</code>、对外 <code>signal</code>、错误态与聚焦态配色。</span></div>
+  <div class="goal"><b>Card / SectionHeader</b><span><code>default property alias</code> 把子项收进内部布局；可选标题；分割线。</span></div>
+  <div class="goal"><b>ConfirmDialog / Toast</b><span>Dialog 定制 footer/background；复用 AppButton；Toast 支持 info/warn/error 级别并自动消失。</span></div>
+  <div class="goal"><b>展示页</b><span>简易 Storybook：分组展示 8 个组件 + 交互演示 + 右上角主题开关，切换一次全页变色。</span></div>
+</div>
+
+<h3>0.2 前置检查（5 分钟）</h3>
+<pre><code># Windows（Git Bash）
+ls D:/Qt/6.12.1/llvm-mingw_64/bin/qml.exe
+ls D:/Qt/Tools/CMake_64/bin/cmake.exe
+cd projects/02-shell
+D:/Qt/Tools/CMake_64/bin/cmake.exe --build --preset windows
+
+# Linux（本机）
+ls /opt/Qt/6.12.1/gcc_64/bin/qml
+which cmake ninja gcc
+cd projects/02-shell
+cmake --build --preset linux</code></pre>
+<div class="warn">
+  <span class="t">本周换工程：改一下 VS Code 的两个设置</span>
+  把 <code>.vscode/settings.json</code> 里的 <code>cmake.sourceDirectory</code> 改成 <code>${workspaceFolder}/projects/03-components</code>，<code>C_Cpp.default.compileCommands</code> 改成 <code>${workspaceFolder}/build/03-components/compile_commands.json</code>。命令行命令要先 <code>cd projects/03-components</code>。
+</div>
+
+<div class="callout">
+  <span class="t">本周不抄上一周的代码</span>
+  <code>CMakePresets.json</code> 直接复制（只描述工具链），<code>CMakeLists.txt</code>、<code>main.cpp</code>、<code>Theme.qml</code> 和 8 个组件都自己重新敲。可以借用第 2 周 <code>UiConst</code> 的「按语义分组颜色」思路，但不要整份复制。
+</div>
+
+<h3>0.3 工程最终结构</h3>
+<pre><code>projects/03-components/
+├── CMakeLists.txt
+├── CMakePresets.json          ← 从 01-bindings 原样复制
+├── main.cpp
+├── README.md                  ← 可最后写
+├── assets/
+│   └── icons/
+│       └── gear.svg           ← 通过 qt_add_qml_module RESOURCES 嵌入
+└── qml/
+    ├── Main.qml               ← ApplicationWindow + 顶部栏 + 主题开关 + GalleryPage
+    ├── Theme.qml              ← pragma Singleton：dark/light 调色板 + spacing/radius/typography/size/motion token
+    ├── GalleryPage.qml        ← 简易 Storybook 展示页（8 个组件分组演示 + 交互）
+    ├── AppButton.qml          ← 主题化按钮（primary / secondary / danger，支持 checkable）
+    ├── IconButton.qml         ← 方形字形图标按钮
+    ├── StatusLed.qml          ← 连接指示灯（在线呼吸闪烁）
+    ├── LabeledField.qml       ← 标签 + 输入框 + 错误提示（property alias / signal）
+    ├── Card.qml               ← 卡片容器（default property alias content）
+    ├── SectionHeader.qml      ← 分组标题 + 副标题 + 分割线
+    ├── ConfirmDialog.qml      ← 确认对话框（confirmed / canceled 信号，复用 AppButton）
+    └── Toast.qml              ← 自动消失提示条（show(message, level)）</code></pre>
+<h3>0.4 与第 2 周的关系</h3>
+<table>
+  <tr><th>第 2 周（P2 外壳）</th><th>第 3 周（P3，本周）</th></tr>
+  <tr><td>界面写在一个工程里，颜色/尺寸收敛到 <code>UiConst</code> 单例</td><td>把界面零件抽成独立组件库，常量升级为可切换的 <code>Theme</code> 单例</td></tr>
+  <tr><td>只定制过一个 <code>ItemDelegate</code> 的 contentItem/background</td><td>系统定制 <code>Button</code>（background/contentItem）、<code>TextField</code>、<code>Dialog</code>、<code>Switch</code> 外部配合</td></tr>
+  <tr><td>页面和外壳强耦合（Main 里写死页面逻辑）</td><td>每个组件独立文件、API 用 <code>required property</code> + <code>signal</code> 声明，可单独复制复用</td></tr>
+  <tr><td>没有主题概念</td><td><code>Theme.dark</code> 一改，所有组件颜色通过绑定自动重算</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="s1">1. 第 1 步：建目录、复制 presets、占位文件与 SVG 资源</h2>
+
+<p>先让空壳能编译，再把占位文件逐个换成真组件——每一步都可运行、可检查。</p>
+<pre><code>mkdir -p projects/03-components/qml projects/03-components/assets/icons
+cd projects/03-components
+cp ../01-bindings/CMakePresets.json .
+touch CMakeLists.txt main.cpp
+touch qml/Main.qml qml/Theme.qml qml/GalleryPage.qml \
+      qml/AppButton.qml qml/IconButton.qml qml/StatusLed.qml \
+      qml/LabeledField.qml qml/Card.qml qml/SectionHeader.qml \
+      qml/ConfirmDialog.qml qml/Toast.qml</code></pre>
+<p>最小占位内容：</p>
+<span class="file-tag">qml/Main.qml（占位）</span>
+<pre><code>import QtQuick
+import QtQuick.Controls.Basic
+
+ApplicationWindow {
+    width: 1100
+    height: 760
+    visible: true
+    title: qsTr(&quot;ComponentGallery&quot;)
+}</code></pre><span class="file-tag">qml/Theme.qml（占位）</span>
+<pre><code>pragma Singleton
+
+import QtQuick
+
+QtObject {
+}</code></pre><span class="file-tag">其余占位组件（GalleryPage / AppButton / ... / Toast，先都写成）</span>
+<pre><code>import QtQuick
+
+Item {
+}</code></pre>
+<span class="file-tag">assets/icons/gear.svg</span>
+<pre><code>&lt;svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"&gt;
+  &lt;circle cx="12" cy="12" r="5" fill="none" stroke="#2563eb" stroke-width="2"/&gt;
+  &lt;path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"
+        fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round"/&gt;
+&lt;/svg&gt;</code></pre>
+
+<div class="callout">
+  <span class="t">SVG 图标用固定品牌色，不跟随主题</span>
+  这个 SVG 的 <code>stroke</code> 写死为蓝色 <code>#2563eb</code>，在浅色和深色背景上都可见；本周只用它演示「资源如何通过 <code>RESOURCES</code> 嵌入」，真正需要跟随主题变色的图标，后续可用字体图标（<code>FontLoader</code> + <code>Text</code>，用 <code>Theme.color*</code> 着色）或按主题切换两套资源。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s2">2. 第 2 步：CMakeLists.txt 与 main.cpp</h2>
+
+<p>比前两周多两个 CMake 配置点：<code>Theme.qml</code> 注册成 QML 单例、<code>assets/icons/gear.svg</code> 作为资源嵌入模块。</p>
+
+<details>
+  <summary>参考实现：CMakeLists.txt（先自己写，再展开对照）</summary>
+<span class="file-tag">CMakeLists.txt</span>
+<pre><code>cmake_minimum_required(VERSION 3.21)
+
+project(ComponentGallery VERSION 0.1 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+find_package(Qt6 6.8 REQUIRED COMPONENTS Quick QuickControls2)
+
+qt_standard_project_setup(REQUIRES 6.8)
+
+qt_add_executable(ComponentGallery
+    main.cpp
+)
+
+# Theme.qml 是 QML 单例（需要 pragma Singleton + 这个源文件属性）
+set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+
+qt_add_qml_module(ComponentGallery
+    URI ComponentGallery
+    VERSION 1.0
+    OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/ComponentGallery_qml
+    QML_FILES
+        qml/Main.qml
+        qml/Theme.qml
+        qml/GalleryPage.qml
+        qml/AppButton.qml
+        qml/IconButton.qml
+        qml/StatusLed.qml
+        qml/LabeledField.qml
+        qml/Card.qml
+        qml/SectionHeader.qml
+        qml/ConfirmDialog.qml
+        qml/Toast.qml
+    RESOURCES
+        assets/icons/gear.svg
+)
+
+target_link_libraries(ComponentGallery PRIVATE
+    Qt6::Quick
+    Qt6::QuickControls2
+)
+
+set_target_properties(ComponentGallery PROPERTIES
+    WIN32_EXECUTABLE ON
+)</code></pre></details>
+
+<h3>2.1 逐块理解</h3>
+
+<table>
+  <tr><th>写法</th><th>作用</th><th>容易踩的坑</th></tr>
+  <tr><td><code>set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)</code></td><td>让 CMake 在生成的 qmldir 里写 <code>singleton Theme 1.0 qml/Theme.qml</code></td><td>只写 <code>pragma Singleton</code> 不够：<code>qmllint</code> 报 <code>Type Theme not declared as singleton in qmldir but using pragma Singleton</code>，运行期所有 <code>Theme.xxx</code> 都是 undefined。改完要重新 <code>cmake --preset linux</code> 重新 configure</td></tr>
+  <tr><td><code>OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/ComponentGallery_qml</code></td><td>把 QML 模块文件放到独立子目录</td><td>不写时模块默认输出到 <code>&lt;build&gt;/ComponentGallery/</code>，与 Linux 可执行文件同名会报 <code>Is a directory</code>（第 1 周踩过）</td></tr>
+  <tr><td><code>RESOURCES assets/icons/gear.svg</code></td><td>把非 QML 文件嵌入模块资源</td><td>QML 文件用 <code>QML_FILES</code>，其它资源（图片/SVG/字体）用 <code>RESOURCES</code>；资源路径是 <code>qrc:/qt/qml/ComponentGallery/assets/icons/gear.svg</code>（模块 URI 作为前缀）</td></tr>
+  <tr><td><code>find_package(Qt6 6.8 REQUIRED COMPONENTS Quick QuickControls2)</code></td><td>引入 Quick / Controls</td><td>如果 SVG 不显示，确认 Qt 安装带 SVG image format 插件（<code>plugins/imageformats/libqsvg.so</code> / <code>qsvg.dll</code>）</td></tr>
+</table>
+
+<details>
+  <summary>参考实现：main.cpp</summary>
+<span class="file-tag">main.cpp</span>
+<pre><code>#include &lt;QGuiApplication&gt;
+#include &lt;QQmlApplicationEngine&gt;
+#include &lt;QQuickStyle&gt;
+
+int main(int argc, char *argv[])
+{
+    QQuickStyle::setStyle(QStringLiteral(&quot;Basic&quot;));
+
+    QGuiApplication app(argc, argv);
+    QGuiApplication::setOrganizationName(QStringLiteral(&quot;qml-learning&quot;));
+    QGuiApplication::setApplicationName(QStringLiteral(&quot;ComponentGallery&quot;));
+
+    QQmlApplicationEngine engine;
+
+    // 启动流程，加载 ComponentGallery 模块中名为 Main 的 QML 类型
+    engine.loadFromModule(&quot;ComponentGallery&quot;, &quot;Main&quot;);
+
+    if (engine.rootObjects().isEmpty()) {
+        return -1;
+    }
+
+    return app.exec();
+}</code></pre></details>
+
+<p>与前两周结构相同，只把模块名换成 <code>ComponentGallery</code>。<code>QQuickStyle::setStyle("Basic")</code> 必须在 <code>QGuiApplication</code> 之前调用——本周所有控件定制都是基于 Basic 风格写的。</p>
+
+<div class="checkpoint">
+  <span class="t">检查点 1</span>
+  构建命令（Windows 用 <code>D:/Qt/Tools/CMake_64/bin/cmake.exe</code>，Linux 直接用 <code>cmake</code>）：
+  <pre><code>cd projects/03-components
+cmake --preset linux
+cmake --build --preset linux
+cmake --build --preset linux --target ComponentGallery_qmllint</code></pre>
+  三条都成功，运行 <code>build/03-components/ComponentGallery</code> 看到空窗口，<code>qmllint</code> 零警告。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s3">3. 第 3 步：Theme.qml 单例（dark / light 调色板 + token）</h2>
+
+<h3>3.1 设计思路</h3>
+
+<ul>
+  <li><b>一个开关 <code>Theme.dark</code></b>，所有颜色都是 <code>dark ? "#..." : "#..."</code> 的 <code>readonly property</code> 绑定；组件只写 <code>Theme.colorAccent</code> 之类的语义名，不写色值，切换开关所有绑定自动重算；</li>
+  <li><b>颜色按语义分组</b>：Surface（背景/面板/悬停/按下）、Text、Border、Accent / Danger（含 hover/pressed）、Status；</li>
+  <li><b>所有尺寸/间距/字号/圆角/动画时长/组件尺寸</b>都收进来，组件里不出现魔法数字（连 <code>borderWidth: 1</code>、<code>disabledOpacity</code>、<code>pulseMinOpacity</code> 也做 token）；</li>
+  <li><b>对比度意识</b>：主按钮文字用 <code>colorOnAccent</code>（浅色主题白字配蓝底、深色主题深字配亮蓝底），Toast 背景选深色（<code>#1d4ed8</code> / <code>#b45309</code> / <code>#b91c1c</code>）配白色 <code>colorToastText</code>，三个级别与白字对比度都在 5:1 以上；</li>
+  <li><code>colorTransparent</code> 单独做一个 token，因为 Qt 6.12 的 <code>qmllint</code> 不认 <code>Qt.transparent</code>（会报 <code>Member "transparent" not found on type "QtObject" [missing-property]</code>）。</li>
+</ul>
+
+<details>
+  <summary>参考实现：qml/Theme.qml</summary>
+<span class="file-tag">Theme.qml</span>
+<pre><code>pragma Singleton
+
+pragma ComponentBehavior: Bound
+
+import QtQuick
+
+/*!
+    \qmltype Theme
+    \brief 全局主题单例：light / dark 两套调色板 + 间距/圆角/字号/时长/尺寸 token。
+
+    通过 \c Theme.dark 切换深浅色；所有属性只读，组件只引用语义 token，
+    不直接写颜色值或魔法数字。
+*/
+QtObject {
+    // true = 深色主题，false = 浅色主题
+    property bool dark: false
+
+    // ---- Surface（背景/面板） ----
+    readonly property color colorBg:            dark ? &quot;#111827&quot; : &quot;#f4f6f9&quot;
+    readonly property color colorSurface:       dark ? &quot;#1f2937&quot; : &quot;#ffffff&quot;
+    readonly property color colorSurfaceHover:  dark ? &quot;#374151&quot; : &quot;#f3f4f6&quot;
+    readonly property color colorSurfacePressed: dark ? &quot;#4b5563&quot; : &quot;#e5e7eb&quot;
+
+    // ---- Text ----
+    readonly property color colorText:          dark ? &quot;#f3f4f6&quot; : &quot;#1f2937&quot;
+    readonly property color colorMuted:         dark ? &quot;#9ca3af&quot; : &quot;#6b7280&quot;
+    readonly property color colorOnAccent:      dark ? &quot;#111827&quot; : &quot;#ffffff&quot;
+    readonly property color colorOnDanger:      dark ? &quot;#111827&quot; : &quot;#ffffff&quot;
+    readonly property color colorToastText:     &quot;#ffffff&quot;
+    readonly property color colorTransparent:   &quot;transparent&quot;
+
+    // ---- Border ----
+    readonly property color colorBorder:        dark ? &quot;#374151&quot; : &quot;#e5e7eb&quot;
+
+    // ---- Accent / Danger（含悬停与按下态） ----
+    readonly property color colorAccent:        dark ? &quot;#60a5fa&quot; : &quot;#2563eb&quot;
+    readonly property color colorAccentHover:   dark ? &quot;#93c5fd&quot; : &quot;#1d4ed8&quot;
+    readonly property color colorAccentPressed: dark ? &quot;#bfdbfe&quot; : &quot;#1e40af&quot;
+    readonly property color colorDanger:        dark ? &quot;#f87171&quot; : &quot;#dc2626&quot;
+    readonly property color colorDangerHover:   dark ? &quot;#fca5a5&quot; : &quot;#b91c1c&quot;
+    readonly property color colorDangerPressed: dark ? &quot;#fecaca&quot; : &quot;#991b1b&quot;
+
+    // ---- Status ----
+    readonly property color colorSuccess:       dark ? &quot;#34d399&quot; : &quot;#16a34a&quot;
+    readonly property color colorWarning:       dark ? &quot;#fbbf24&quot; : &quot;#d97706&quot;
+    readonly property color colorOffline:       dark ? &quot;#6b7280&quot; : &quot;#9ca3af&quot;
+    readonly property color colorInfoBg:        &quot;#1d4ed8&quot;
+    readonly property color colorWarnBg:        &quot;#b45309&quot;
+    readonly property color colorErrorBg:       &quot;#b91c1c&quot;
+
+    // ---- Spacing ----
+    readonly property int spacingXs: 4
+    readonly property int spacingS:  8
+    readonly property int spacingM:  12
+    readonly property int spacingL:  16
+    readonly property int spacingXl: 24
+    readonly property int pageMargin: 20
+
+    // ---- Radius / Border ----
+    readonly property int radiusS: 4
+    readonly property int radiusM: 8
+    readonly property int radiusL: 12
+    readonly property int borderWidth: 1
+    readonly property int dividerHeight: 1
+
+    // ---- Typography ----
+    readonly property int fontSizeCaption: 11
+    readonly property int fontSizeSmall:   12
+    readonly property int fontSizeBody:    14
+    readonly property int fontSizeTitle:   18
+    readonly property int fontSizeDisplay: 22
+
+    // ---- Sizes ----
+    readonly property int toolbarHeight: 48
+    readonly property int controlHeight: 36
+    readonly property int iconButtonSize: 36
+    readonly property int ledSize: 12
+    readonly property int dialogWidth: 380
+    readonly property int toastHeight: 36
+    readonly property int toastMaxWidth: 420
+    readonly property int cardMinWidth: 160
+
+    // ---- Motion ----
+    readonly property int animationFast: 150
+    readonly property int pulseDuration: 700
+    readonly property int toastDuration: 2500
+    readonly property real pulseMinOpacity: 0.35
+    readonly property real disabledOpacity: 0.45
+}</code></pre></details>
+
+<h3>3.2 使用姿势</h3>
+<pre><code>Rectangle {
+    color: Theme.colorSurface
+    border.color: Theme.colorBorder
+    border.width: Theme.borderWidth
+    radius: Theme.radiusL
+
+    Text {
+        text: qsTr(&quot;Hello&quot;)
+        color: Theme.colorText
+        font.pixelSize: Theme.fontSizeBody
+    }
+}</code></pre>
+<div class="warn">
+  <span class="t">单例的两个必要条件缺一不可</span>
+  ① <code>Theme.qml</code> 第一行 <code>pragma Singleton</code>（在 import 之前）；② <code>CMakeLists.txt</code> 的 <code>QT_QML_SINGLETON_TYPE TRUE</code>。漏掉 ② 时运行会大面积出现 <code>Unable to assign [undefined] to int / double / QColor</code>。<br>
+  另外 <code>Theme</code> 是模块内全局对象，不要在组件里给它赋值除 <code>dark</code> 以外的属性——所有 token 都是 <code>readonly</code>，只让主题开关改 <code>Theme.dark</code>。
+</div>
+
+<div class="checkpoint">
+  <span class="t">检查点 2</span>
+  临时在 Main 里放一个 <code>Rectangle { color: Theme.colorBg }</code> 和 <code>Label { text: Theme.dark ? "dark" : "light" }</code>，把 <code>Theme.dark</code> 改 true/false 重新构建，背景与文字都正确变色；<code>qmllint</code> 零警告。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s4">4. 第 4 步：AppButton（Controls 定制与状态）</h2>
+
+<h3>4.1 Control 为什么没有 <code>color</code>：background 与 contentItem</h3>
+
+<p>Qt Quick Controls 的控件（<code>Button</code>、<code>TextField</code>、<code>ItemDelegate</code>…）都是 <code>Control</code>，自己并不直接画文字和底色，而是把绘制委托给两个可替换的子项：</p>
+
+<ul>
+  <li><code>background</code>：背景（默认随风格，比如 Basic 的 Button 是一个带圆角的 Rectangle）；</li>
+  <li><code>contentItem</code>：内容（默认随风格，Button 是一个 IconLabel/文本）；</li>
+  <li>部分控件还有 <code>indicator</code>（CheckBox/Switch 的指示器）、<code>handle</code>（Slider 手柄）等。</li>
+</ul>
+
+<p>所以「定制按钮」的标准做法就是：继承 <code>Button</code>，覆盖 <code>background</code> 和 <code>contentItem</code>，并根据控件的状态属性决定颜色：</p>
+
+<table>
+  <tr><th>状态属性</th><th>含义</th><th>注意</th></tr>
+  <tr><td><code>enabled</code></td><td>控件是否可用</td><td>禁用时不能只改文字颜色，背景也要变灰并降透明度</td></tr>
+  <tr><td><code>down</code> / <code>pressed</code></td><td>鼠标/触屏按下中</td><td><code>down</code> 更准确表示「按住」</td></tr>
+  <tr><td><code>hovered</code></td><td>鼠标悬停</td><td><b>需要设 <code>hoverEnabled: true</code></b>，否则永远 false</td></tr>
+  <tr><td><code>checked</code></td><td>可选中按钮的选中态</td><td>配合 <code>checkable: true</code> 与 <code>ButtonGroup</code> 使用</td></tr>
+  <tr><td><code>visualFocus</code></td><td>是否通过键盘获得焦点</td><td>用来画焦点框（只在键盘导航时显示，鼠标点击不显示）</td></tr>
+</table>
+
+<h3>4.2 API 设计：required property + variant</h3>
+
+<ul>
+  <li><code>required property string label</code>：不用 Button 自带的 <code>text</code>，而是强制调用方传 <code>label</code>，漏传时 <code>qmllint</code> 报 <code>[required]</code>，API 一眼能看懂；</li>
+  <li><code>property string variant: "primary"</code>：<code>primary</code> / <code>secondary</code> / <code>danger</code>，颜色全部来自 Theme；</li>
+  <li>继承 Button 的 <code>enabled</code>、<code>checkable</code>/<code>checked</code>、<code>onClicked</code> 等，不必自己重造信号；</li>
+  <li><code>background.color</code> 的优先级：<code>!enabled</code> → <code>down || checked</code> → <code>hovered</code> → 默认；禁用用 <code>opacity: Theme.disabledOpacity</code>；</li>
+  <li><code>secondary</code> 用 surface 底 + 1px 边框；<code>visualFocus</code> 时边框变强调色。</li>
+</ul>
+
+<details>
+  <summary>参考实现：qml/AppButton.qml</summary>
+<span class="file-tag">AppButton.qml</span>
+<pre><code>import QtQuick
+import QtQuick.Controls.Basic
+
+/*!
+    \qmltype AppButton
+    \brief 主题化按钮。
+
+    \b API
+    \list
+    \li \c required property string label —— 按钮文字
+    \li \c property string variant —— &quot;primary&quot;（默认）/ &quot;secondary&quot; / &quot;danger&quot;
+    \li 继承 Button：\c enabled、\c checkable / \c checked、\c onClicked
+    \endlist
+    状态配色覆盖：disabled、pressed、checked、hovered（hoverEnabled: true）、visualFocus。
+*/
+Button {
+    id: root
+
+    required property string label
+    property string variant: &quot;primary&quot;   // primary | secondary | danger
+
+    hoverEnabled: true
+    implicitHeight: Theme.controlHeight
+    leftPadding: Theme.spacingL
+    rightPadding: Theme.spacingL
+    topPadding: Theme.spacingS
+    bottomPadding: Theme.spacingS
+
+    readonly property color baseColor: variant === &quot;danger&quot; ? Theme.colorDanger
+                                      : variant === &quot;secondary&quot; ? Theme.colorSurface
+                                      : Theme.colorAccent
+    readonly property color hoverColor: variant === &quot;danger&quot; ? Theme.colorDangerHover
+                                       : variant === &quot;secondary&quot; ? Theme.colorSurfaceHover
+                                       : Theme.colorAccentHover
+    readonly property color pressColor: variant === &quot;danger&quot; ? Theme.colorDangerPressed
+                                       : variant === &quot;secondary&quot; ? Theme.colorSurfacePressed
+                                       : Theme.colorAccentPressed
+    readonly property color labelColor: variant === &quot;secondary&quot; ? Theme.colorText
+                                       : variant === &quot;danger&quot; ? Theme.colorOnDanger
+                                       : Theme.colorOnAccent
+
+    contentItem: Text {
+        text: root.label
+        font.pixelSize: Theme.fontSizeBody
+        font.bold: true
+        color: root.labelColor
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
+        elide: Text.ElideRight
+    }
+
+    background: Rectangle {
+        radius: Theme.radiusS
+        color: !root.enabled ? Theme.colorSurfacePressed
+             : (root.down || root.checked) ? root.pressColor
+             : root.hovered ? root.hoverColor
+             : root.baseColor
+        border.width: root.variant === &quot;secondary&quot; ? Theme.borderWidth : 0
+        border.color: root.visualFocus ? Theme.colorAccent : Theme.colorBorder
+        opacity: root.enabled ? 1.0 : Theme.disabledOpacity
+    }
+}</code></pre></details>
+
+<h3>4.3 ButtonGroup：互斥选择</h3>
+
+<p>需要「一块只选中一个」时用 <code>ButtonGroup</code>（<code>exclusive: true</code> 默认就是互斥），按钮自身开 <code>checkable: true</code>，再用附加属性 <code>ButtonGroup.group</code> 把按钮加入组：</p>
+<pre><code>ButtonGroup {
+    id: sizeGroup
+    exclusive: true
+}
+
+AppButton {
+    label: qsTr(&quot;Small&quot;)
+    variant: &quot;secondary&quot;
+    checkable: true
+    ButtonGroup.group: sizeGroup
+    onClicked: page.selectedSize = label
+}
+
+AppButton {
+    label: qsTr(&quot;Medium&quot;)
+    variant: &quot;secondary&quot;
+    checkable: true
+    checked: true            // 默认选中项
+    ButtonGroup.group: sizeGroup
+    onClicked: page.selectedSize = label
+}</code></pre>
+<div class="callout">
+  <span class="t">为什么 AppButton 的 background 把 <code>checked</code> 和 <code>down</code> 一起判</span>
+  因为用 ButtonGroup 时按钮 <code>checked</code> 会一直保持为 true，如果不处理 checked，选中项在鼠标移走后就看不出被选中了。我们的写法让选中项保持按下态配色，一眼能看出来。
+</div>
+
+<div class="checkpoint">
+  <span class="t">检查点 3</span>
+  在 Main 里临时放 <code>RowLayout</code>：四个 AppButton（primary / secondary / danger / disabled: false），鼠标悬停、按下、禁用状态颜色各不相同；再放一组 ButtonGroup 三个按钮，点击切换时高亮只留在当前项，旁边的 <code>Selected: ...</code> 标签跟着更新；<code>qmllint</code> 零警告。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s5">5. 第 5 步：IconButton 与 SVG 资源嵌入</h2>
+
+<h3>5.1 IconButton：用字体字形当图标</h3>
+
+<ul>
+  <li>方形按钮：<code>implicitWidth/implicitHeight: Theme.iconButtonSize</code>，<code>padding: 0</code>；</li>
+  <li><code>contentItem</code> 是一个居中的 <code>Text</code>，<code>required property string glyph</code>（如 <code>"↻"</code>、<code>"＋"</code>、<code>"✕"</code>、<code>"☰"</code>）；</li>
+  <li>颜色随状态变：禁用 → muted；按下/选中/悬停 → accent；默认 → text；</li>
+  <li>背景默认透明（<code>Theme.colorTransparent</code>），悬停/按下时显示 surface 色，<code>visualFocus</code> 显示焦点边框；</li>
+  <li>为什么不写 <code>Qt.transparent</code>：实测 Qt 6.12 的 <code>qmllint</code> 会报 <code>Member "transparent" not found on type "QtObject" [missing-property]</code>，收进 <code>Theme.colorTransparent: "transparent"</code> 既过 lint 又符合「组件内无硬编码颜色」。</li>
+</ul>
+
+<details>
+  <summary>参考实现：qml/IconButton.qml</summary>
+<span class="file-tag">IconButton.qml</span>
+<pre><code>import QtQuick
+import QtQuick.Controls.Basic
+
+/*!
+    \qmltype IconButton
+    \brief 方形图标按钮（用字体字形作为图标，如 &quot;+&quot;、&quot;↻&quot;、&quot;×&quot;）。
+
+    \b API
+    \list
+    \li \c required property string glyph —— 显示的字形 / 短文本
+    \li 继承 Button：\c enabled、\c onClicked、\c checkable / \c checked
+    \endlist
+*/
+Button {
+    id: root
+
+    required property string glyph
+
+    hoverEnabled: true
+    implicitWidth: Theme.iconButtonSize
+    implicitHeight: Theme.iconButtonSize
+    padding: 0
+
+    contentItem: Text {
+        text: root.glyph
+        font.pixelSize: Theme.fontSizeTitle
+        color: !root.enabled ? Theme.colorMuted
+             : (root.down || root.checked) ? Theme.colorAccent
+             : root.hovered ? Theme.colorAccent
+             : Theme.colorText
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
+    }
+
+    background: Rectangle {
+        radius: Theme.radiusS
+        color: !root.enabled ? Theme.colorTransparent
+             : (root.down || root.checked) ? Theme.colorSurfacePressed
+             : root.hovered ? Theme.colorSurfaceHover
+             : Theme.colorTransparent
+        border.width: root.visualFocus ? Theme.borderWidth : 0
+        border.color: Theme.colorAccent
+    }
+}</code></pre></details>
+
+<h3>5.2 SVG 资源：<code>RESOURCES</code> 嵌入与引用路径</h3>
+
+<p>第 1 步已经建了 <code>assets/icons/gear.svg</code>，2 步的 CMakeLists 里也加了 <code>RESOURCES assets/icons/gear.svg</code>。在 QML 里用 Image 引用：</p>
+<pre><code>Image {
+    source: &quot;qrc:/qt/qml/ComponentGallery/assets/icons/gear.svg&quot;
+    sourceSize.width: Theme.iconButtonSize
+    sourceSize.height: Theme.iconButtonSize
+    fillMode: Image.PreserveAspectFit
+}</code></pre>
+<ul>
+  <li>资源路径 = <code>qrc:/qt/qml/&lt;模块 URI&gt;/&lt;在 CMakeLists 里写的相对路径&gt;</code>；</li>
+  <li>QML 文件放 <code>QML_FILES</code>，其他资源（SVG/PNG/字体/JSON）放 <code>RESOURCES</code>；</li>
+  <li>SVG 会按 <code>sourceSize</code> 栅格化，缩放不失真；<code>fillMode: Image.PreserveAspectFit</code> 保持比例；</li>
+  <li>字体图标方案（可选）：把字体文件也放进 <code>RESOURCES</code>，然后
+    <code>FontLoader { id: iconFont; source: "qrc:/qt/qml/ComponentGallery/assets/fonts/icons.ttf" }</code>，
+    在 Text 里写 <code>font.family: iconFont.name</code> + <code>color: Theme.colorText</code>，就能像普通文字一样随主题变色。本周的 IconButton 用系统 Unicode 字形已经能演示同一套思路，等有图标字体文件再换。</li>
+</ul>
+
+<details>
+  <summary>参考实现：assets/icons/gear.svg</summary>
+<span class="file-tag">gear.svg</span>
+<pre><code>&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 24 24&quot; width=&quot;24&quot; height=&quot;24&quot;&gt;
+  &lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;5&quot; fill=&quot;none&quot; stroke=&quot;#2563eb&quot; stroke-width=&quot;2&quot;/&gt;
+  &lt;path d=&quot;M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1&quot;
+        fill=&quot;none&quot; stroke=&quot;#2563eb&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot;/&gt;
+&lt;/svg&gt;</code></pre></details>
+
+<div class="checkpoint">
+  <span class="t">检查点 4</span>
+  三个 IconButton（启用两个、禁用 <code>✕</code> 一个）悬停/按下/禁用状态正确；Gallery 的 "Embedded SVG" 卡片里 <code>gear.svg</code> 正常显示（可用 <code>Image.status === Image.Ready</code> 断点或直接看界面确认）；<code>qmllint</code> 零警告。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s6">6. 第 6 步：StatusLed</h2>
+
+<p>和第 2 周的 StatusLed 是同一个东西，这次做成主题 token 驱动、API 显式：</p>
+<ul>
+  <li><code>required property bool online</code>：调用方必须明确告诉它在线还是离线；</li>
+  <li>颜色：<code>online ? Theme.colorSuccess : Theme.colorOffline</code>；</li>
+  <li>呼吸动画用独立的 <code>SequentialAnimation</code> + <code>target: dot; property: "opacity"</code>，<code>running: root.online</code>，<code>onStopped: dot.opacity = 1.0</code> 复位（第 2 周踩过：直接停动画会停在中间透明度）；</li>
+  <li>动画时长与最小透明度来自 <code>Theme.pulseDuration</code> / <code>Theme.pulseMinOpacity</code>。</li>
+</ul>
+
+<details>
+  <summary>参考实现：qml/StatusLed.qml</summary>
+<span class="file-tag">StatusLed.qml</span>
+<pre><code>import QtQuick
+
+/*!
+    \qmltype StatusLed
+    \brief 连接状态指示灯：在线时呼吸闪烁，离线时静态灰点。
+
+    \b API
+    \list
+    \li \c required property bool online —— 是否在线
+    \endlist
+*/
+Item {
+    id: root
+
+    required property bool online
+    readonly property color ledColor: root.online ? Theme.colorSuccess : Theme.colorOffline
+
+    implicitWidth: Theme.ledSize
+    implicitHeight: Theme.ledSize
+
+    Rectangle {
+        id: dot
+        anchors.centerIn: parent
+        width: Math.min(parent.width, parent.height)
+        height: width
+        radius: width / 2
+        color: root.ledColor
+        opacity: 1.0
+
+        SequentialAnimation {
+            running: root.online
+            loops: Animation.Infinite
+            onStopped: dot.opacity = 1.0
+            NumberAnimation {
+                target: dot
+                property: &quot;opacity&quot;
+                from: 1.0
+                to: Theme.pulseMinOpacity
+                duration: Theme.pulseDuration
+            }
+            NumberAnimation {
+                target: dot
+                property: &quot;opacity&quot;
+                from: Theme.pulseMinOpacity
+                to: 1.0
+                duration: Theme.pulseDuration
+            }
+        }
+    }
+}</code></pre></details>
+
+<div class="checkpoint">
+  <span class="t">检查点 5</span>
+  两个 StatusLed（online: true / false）并排：在线绿色呼吸闪烁，离线灰色静止；把 online 从 true 改成 false 后圆点回到完全不透明（不残留半透明状态）。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s7">7. 第 7 步：LabeledField（alias / signal / 错误态）</h2>
+
+<h3>7.1 API 设计</h3>
+<table>
+  <tr><th>成员</th><th>作用</th></tr>
+  <tr><td><code>required property string label</code></td><td>字段标签，调用方必须传</td></tr>
+  <tr><td><code>property alias text: field.text</code></td><td>把输入内容转发给内部 TextField：外部读写 <code>field.text</code> 就是读写输入框，不需要自己再复制一份状态</td></tr>
+  <tr><td><code>property string placeholderText</code></td><td>占位文字</td></tr>
+  <tr><td><code>property string errorText</code></td><td>非空时显示错误提示，并把输入框边框标成危险色</td></tr>
+  <tr><td><code>signal accepted()</code></td><td>用户按回车时发出；内部 <code>onAccepted: root.accepted()</code> 转发</td></tr>
+</table>
+
+<div class="why">
+  <span class="t">为什么用 <code>property alias</code> 而不是普通 property + 绑定</span>
+  <code>property alias text: field.text</code> 让外部对 <code>text</code> 的读写直接落到内部 TextField 上：读是实时值，写是真正修改输入框内容；如果是 <code>property string text: field.text</code> 的只读绑定，外部赋值会断绑甚至修改不了输入框。<b>对外暴露输入框内容用 alias 是标准做法。</b>
+</div>
+
+<h3>7.2 TextField 定制要点</h3>
+<ul>
+  <li>颜色引用 Theme：<code>color: Theme.colorText</code>、<code>placeholderTextColor: Theme.colorMuted</code>、<code>selectionColor: Theme.colorAccent</code>、<code>selectedTextColor: Theme.colorOnAccent</code>；</li>
+  <li><code>background</code> 换成 Rectangle：边框颜色按「有 errorText → 危险色；有 activeFocus → 强调色；否则边框色」绑定；</li>
+  <li>根是 <code>ColumnLayout</code>，组件内写 <code>Layout.fillWidth: true</code>，放进任何 Layout 都自动撑满；</li>
+  <li>根用 <code>spacing: Theme.spacingXs</code>，错误提示只在 <code>errorText !== ""</code> 时可见。</li>
+</ul>
+
+<details>
+  <summary>参考实现：qml/LabeledField.qml</summary>
+<span class="file-tag">LabeledField.qml</span>
+<pre><code>import QtQuick
+import QtQuick.Controls.Basic
+import QtQuick.Layouts
+
+/*!
+    \qmltype LabeledField
+    \brief 带标签、占位符和错误提示的输入框。
+
+    \b API
+    \list
+    \li \c required property string label —— 字段标签
+    \li \c property alias text —— 输入内容（转发给内部 TextField）
+    \li \c property string placeholderText —— 占位文字
+    \li \c property string errorText —— 非空时显示错误提示并把边框标红
+    \li \c signal accepted() —— 用户按回车时发出
+    \endlist
+*/
+ColumnLayout {
+    id: root
+
+    required property string label
+    property alias text: field.text
+    property string placeholderText: &quot;&quot;
+    property string errorText: &quot;&quot;
+    signal accepted()
+
+    Layout.fillWidth: true
+    spacing: Theme.spacingXs
+
+    Label {
+        text: root.label
+        color: Theme.colorText
+        font.pixelSize: Theme.fontSizeSmall
+        font.bold: true
+    }
+
+    TextField {
+        id: field
+        Layout.fillWidth: true
+        implicitHeight: Theme.controlHeight
+        placeholderText: root.placeholderText
+        placeholderTextColor: Theme.colorMuted
+        color: Theme.colorText
+        selectionColor: Theme.colorAccent
+        selectedTextColor: Theme.colorOnAccent
+        font.pixelSize: Theme.fontSizeBody
+        leftPadding: Theme.spacingS
+        rightPadding: Theme.spacingS
+
+        background: Rectangle {
+            radius: Theme.radiusS
+            color: Theme.colorSurface
+            border.width: Theme.borderWidth
+            border.color: root.errorText !== &quot;&quot; ? Theme.colorDanger
+                         : field.activeFocus ? Theme.colorAccent
+                         : Theme.colorBorder
+        }
+
+        onAccepted: root.accepted()
+    }
+
+    Label {
+        visible: root.errorText !== &quot;&quot;
+        text: root.errorText
+        color: Theme.colorDanger
+        font.pixelSize: Theme.fontSizeCaption
+        Layout.fillWidth: true
+        wrapMode: Text.WordWrap
+    }
+}</code></pre></details>
+
+<div class="checkpoint">
+  <span class="t">检查点 6</span>
+  两个字段：一个正常（输入内容回车 → 外部 <code>onAccepted</code> 收到并能 toast 提示，外部读 <code>nameField.text</code> 是最新值）；一个 <code>text: "192.168.1."</code> + <code>errorText</code> 边框变红并显示红字；点击输入框时边框变强调色；<code>qmllint</code> 零警告。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s8">8. 第 8 步：Card 与 SectionHeader</h2>
+
+<h3>8.1 Card：<code>default property alias</code> 容器</h3>
+
+<ul>
+  <li><code>property string title: ""</code>：可选标题，空则不显示（用 <code>visible: root.title !== ""</code>）；</li>
+  <li><code>default property alias content: body.data</code>：直接写在 <code>Card { ... }</code> 花括号里的子项自动进入内部的 ColumnLayout（和第 1 周的 Section 同一招）；</li>
+  <li>尺寸：<code>implicitHeight: layout.implicitHeight + Theme.spacingL * 2</code>，<code>Layout.fillWidth: true</code>，<code>implicitWidth: Theme.cardMinWidth</code>；</li>
+  <li>配色：<code>Theme.colorSurface</code> 背景、<code>Theme.colorBorder</code> 边框、<code>Theme.radiusL</code> 圆角。</li>
+</ul>
+
+<div class="callout">
+  <span class="t">implicitHeight 绑定 layout.implicitHeight 会不会循环？</span>
+  不会：<code>layout</code> 用 <code>anchors.fill: parent</code> 占满卡片，但它的 <code>implicitHeight</code> 只由内部子项算出，不依赖自身实际高度；卡片再根据它算自己的自然高度。只要不给 layout 设置跟卡片 height 相关的尺寸绑定，就不会形成 binding loop。
+</div>
+
+<details>
+  <summary>参考实现：qml/Card.qml</summary>
+<span class="file-tag">Card.qml</span>
+<pre><code>import QtQuick
+import QtQuick.Controls.Basic
+import QtQuick.Layouts
+
+/*!
+    \qmltype Card
+    \brief 主题化卡片容器，可选标题，内容默认放进内部 ColumnLayout。
+
+    \b API
+    \list
+    \li \c property string title —— 可选标题（为空则不显示）
+    \li \c default property alias content —— 默认属性，直接写在花括号里的子项
+    \endlist
+*/
+Rectangle {
+    id: root
+
+    property string title: &quot;&quot;
+    default property alias content: body.data
+
+    Layout.fillWidth: true
+    implicitWidth: Theme.cardMinWidth
+    implicitHeight: layout.implicitHeight + Theme.spacingL * 2
+    radius: Theme.radiusL
+    color: Theme.colorSurface
+    border.width: Theme.borderWidth
+    border.color: Theme.colorBorder
+
+    ColumnLayout {
+        id: layout
+        anchors.fill: parent
+        anchors.margins: Theme.spacingL
+        spacing: Theme.spacingM
+
+        Label {
+            visible: root.title !== &quot;&quot;
+            text: root.title
+            color: Theme.colorText
+            font.pixelSize: Theme.fontSizeTitle
+            font.bold: true
+            Layout.fillWidth: true
+        }
+
+        ColumnLayout {
+            id: body
+            Layout.fillWidth: true
+            spacing: Theme.spacingS
+        }
+    }
+}</code></pre></details>
+
+<h3>8.2 SectionHeader：required + 可选副标题 + 分割线</h3>
+
+<ul>
+  <li><code>required property string text</code> 标题必填；<code>property string subtitle: ""</code> 可选；</li>
+  <li>根 ColumnLayout + <code>Layout.fillWidth: true</code>；</li>
+  <li>分割线是 1px 高的 Rectangle，高度用 <code>Theme.dividerHeight</code>，颜色用 <code>Theme.colorBorder</code>。</li>
+</ul>
+
+<details>
+  <summary>参考实现：qml/SectionHeader.qml</summary>
+<span class="file-tag">SectionHeader.qml</span>
+<pre><code>import QtQuick
+import QtQuick.Controls.Basic
+import QtQuick.Layouts
+
+/*!
+    \qmltype SectionHeader
+    \brief 展示页分组标题：标题 + 可选副标题 + 分割线。
+
+    \b API
+    \list
+    \li \c required property string text —— 标题
+    \li \c property string subtitle —— 可选副标题
+    \endlist
+*/
+ColumnLayout {
+    id: root
+
+    required property string text
+    property string subtitle: &quot;&quot;
+
+    Layout.fillWidth: true
+    spacing: Theme.spacingXs
+
+    Label {
+        text: root.text
+        color: Theme.colorText
+        font.pixelSize: Theme.fontSizeDisplay
+        font.bold: true
+        Layout.fillWidth: true
+    }
+
+    Label {
+        visible: root.subtitle !== &quot;&quot;
+        text: root.subtitle
+        color: Theme.colorMuted
+        font.pixelSize: Theme.fontSizeSmall
+        wrapMode: Text.WordWrap
+        Layout.fillWidth: true
+    }
+
+    Rectangle {
+        Layout.fillWidth: true
+        implicitHeight: Theme.dividerHeight
+        color: Theme.colorBorder
+    }
+}</code></pre></details>
+
+<div class="checkpoint">
+  <span class="t">检查点 7</span>
+  在 Main 里放一个 SectionHeader 和一个 Card（Card 里放 Label + StatusLed），宽窗口下 Card 撑满、窄窗口下内容不溢出；切到深色主题时 Card 背景/边框/文字颜色都跟着变。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s9">9. 第 9 步：ConfirmDialog</h2>
+
+<p>用 <code>Dialog</code> 做基类，把 <code>background</code>、<code>contentItem</code>、<code>footer</code> 都换成主题化实现，按钮直接复用 <code>AppButton</code>：</p>
+
+<ul>
+  <li><code>required property string message</code>：正文必填；<b>不要重新声明 <code>title</code></b>——<code>Dialog</code> 自带 <code>title</code> 属性，调用方直接写 <code>title: "..."</code>；</li>
+  <li><code>property string confirmText / cancelText</code>：按钮文字；<code>property bool danger</code>：确认按钮用 <code>variant: "danger"</code> 还是 <code>"primary"</code>；</li>
+  <li><code>signal confirmed()</code> / <code>signal canceled()</code>：先发信号再 <code>close()</code>，让调用方通过 <code>onConfirmed</code> / <code>onCanceled</code> 响应；</li>
+  <li><code>standardButtons: Dialog.NoButton</code>：不用默认按钮，footer 里自己摆 <code>AppButton</code>；</li>
+  <li><code>modal: true</code>，<code>x/y</code> 用 <code>(parent.width - width) / 2</code> 居中（Popup 不是 Item，不能用 anchors 居中）。</li>
+</ul>
+
+<details>
+  <summary>参考实现：qml/ConfirmDialog.qml</summary>
+<span class="file-tag">ConfirmDialog.qml</span>
+<pre><code>import QtQuick
+import QtQuick.Controls.Basic
+import QtQuick.Layouts
+
+/*!
+    \qmltype ConfirmDialog
+    \brief 确认对话框：标题用内置 \c title，正文 \c message 必填，按钮用 AppButton。
+
+    \b API
+    \list
+    \li \c required property string message —— 正文
+    \li \c property string confirmText / cancelText —— 按钮文字
+    \li \c property bool danger —— 确认按钮是否用 danger 样式
+    \li \c signal confirmed() / signal canceled() —— 用户确认 / 取消
+    \li \c title（继承自 Dialog）、\c open() / \c close()
+    \endlist
+*/
+Dialog {
+    id: root
+
+    required property string message
+    property string confirmText: qsTr(&quot;Confirm&quot;)
+    property string cancelText: qsTr(&quot;Cancel&quot;)
+    property bool danger: false
+    signal confirmed()
+    signal canceled()
+
+    modal: true
+    width: Theme.dialogWidth
+    x: Math.round((parent.width - width) / 2)
+    y: Math.round((parent.height - height) / 2)
+    standardButtons: Dialog.NoButton
+
+    background: Rectangle {
+        radius: Theme.radiusL
+        color: Theme.colorSurface
+        border.width: Theme.borderWidth
+        border.color: Theme.colorBorder
+    }
+
+    contentItem: Label {
+        text: root.message
+        color: Theme.colorText
+        font.pixelSize: Theme.fontSizeBody
+        wrapMode: Text.WordWrap
+        Layout.fillWidth: true
+    }
+
+    footer: RowLayout {
+        spacing: Theme.spacingS
+        Item { Layout.fillWidth: true }
+        AppButton {
+            label: root.cancelText
+            variant: &quot;secondary&quot;
+            onClicked: {
+                root.canceled()
+                root.close()
+            }
+        }
+        AppButton {
+            label: root.confirmText
+            variant: root.danger ? &quot;danger&quot; : &quot;primary&quot;
+            onClicked: {
+                root.confirmed()
+                root.close()
+            }
+        }
+    }
+}</code></pre></details>
+
+<div class="checkpoint">
+  <span class="t">检查点 8</span>
+  调用 <code>deleteDialog.open()</code> 弹出模态对话框；点 Cancel 触发 <code>onCanceled</code> 并关闭、点 Delete（danger 样式）触发 <code>onConfirmed</code> 并关闭；<code>Esc</code> 也能关闭；背景/文字/按钮随主题变色。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s10">10. 第 10 步：Toast</h2>
+
+<ul>
+  <li>可复用组件：<b>不自己写 anchors</b>（避免假设父容器），由使用方用 <code>anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: Theme.spacingL</code> 摆到窗口底部；</li>
+  <li><code>function show(message, level)</code>：<code>level</code> 为 <code>"info"</code>（默认）/ <code>"warn"</code> / <code>"error"</code>；设置文本、<code>opacity = 1</code>、<code>hideTimer.restart()</code>（重复触发会重新计时）；</li>
+  <li>背景色按 level 绑定到 Theme 的 <code>colorInfoBg / colorWarnBg / colorErrorBg</code>（都选较深底色，白字 <code>colorToastText</code> 对比度 5:1 以上）；</li>
+  <li>宽度：<code>messageLabel.width + Theme.spacingXl * 2</code>，文本宽度 <code>Math.min(implicitWidth, Theme.toastMaxWidth)</code> 超出用 <code>elide: Text.ElideRight</code>；</li>
+  <li><code>visible: opacity &gt; 0</code> + <code>Behavior on opacity</code> 做淡入淡出，<code>Timer</code> 到点 opacity=0；<code>z: 100</code>。</li>
+</ul>
+
+<details>
+  <summary>参考实现：qml/Toast.qml</summary>
+<span class="file-tag">Toast.qml</span>
+<pre><code>import QtQuick
+import QtQuick.Controls.Basic
+
+/*!
+    \qmltype Toast
+    \brief 自动消失的提示条：按级别切换背景色，2.5 秒后淡出。
+
+    \b API
+    \list
+    \li \c function show(message, level) —— level: &quot;info&quot;（默认）/ &quot;warn&quot; / &quot;error&quot;
+    \li \c property string level —— 当前级别（只读用途）
+    \endlist
+    使用方负责用 anchors 把它放到窗口底部居中位置。
+*/
+Rectangle {
+    id: root
+
+    property string level: &quot;info&quot;
+    readonly property color bgColor: root.level === &quot;warn&quot; ? Theme.colorWarnBg
+                                   : root.level === &quot;error&quot; ? Theme.colorErrorBg
+                                   : Theme.colorInfoBg
+
+    function show(message, level) {
+        root.level = level || &quot;info&quot;
+        messageLabel.text = message
+        root.opacity = 1
+        hideTimer.restart()
+    }
+
+    z: 100
+    visible: opacity &gt; 0
+    opacity: 0
+    width: messageLabel.width + Theme.spacingXl * 2
+    height: Theme.toastHeight
+    radius: height / 2
+    color: root.bgColor
+
+    Behavior on opacity { NumberAnimation { duration: Theme.animationFast } }
+
+    Label {
+        id: messageLabel
+        anchors.centerIn: parent
+        width: Math.min(implicitWidth, Theme.toastMaxWidth)
+        horizontalAlignment: Text.AlignHCenter
+        color: Theme.colorToastText
+        font.pixelSize: Theme.fontSizeSmall
+        elide: Text.ElideRight
+    }
+
+    Timer {
+        id: hideTimer
+        interval: Theme.toastDuration
+        onTriggered: root.opacity = 0
+    }
+}</code></pre></details>
+
+<div class="callout">
+  <span class="t">对比度小知识（WCAG AA）</span>
+  普通文字对比度建议 ≥ 4.5:1。第 2 周踩过「蓝底深字只有 2.84:1」的坑，这周 Theme 里直接选了深色底（<code>#1d4ed8</code> / <code>#b45309</code> / <code>#b91c1c</code>）+ 白字，三个级别都达标。改主题调色板时可以用在线对比度工具或简单公式验证一下。
+</div>
+
+<div class="checkpoint">
+  <span class="t">检查点 9</span>
+  三个按钮触发 info/warn/error toast：背景色分别为蓝/橙/红，文字白字清晰；约 2.5 秒后淡出；连续点同一个按钮会重新计时，不会提前消失；超长文本被省略而不是撑破窗口。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s11">11. 第 11 步：展示页 GalleryPage 与 Main</h2>
+
+<h3>11.1 Main.qml：窗口 + 主题开关</h3>
+<ul>
+  <li><code>ApplicationWindow</code>，<code>color: Theme.colorBg</code>，header 用 <code>ToolBar</code>（<code>background</code> 换成 Theme 的 surface + 分割线）；</li>
+  <li>右侧主题开关：<code>Switch { checked: Theme.dark; onToggled: Theme.dark = checked }</code> + 文字标签 <code>Theme.dark ? "Dark theme" : "Light theme"</code>；</li>
+  <li>内容区就一个 <code>GalleryPage { anchors.fill: parent }</code>。</li>
+</ul>
+
+<div class="warn">
+  <span class="t">Switch 的 <code>checked: Theme.dark</code> 绑定在点击后会被断开</span>
+  交互控件内部会命令式写 <code>checked</code>，这是第 1 周「赋值杀绑定」+ 第 2 周 Switch 经验。因为本工程只有这一个开关改 <code>Theme.dark</code>，<code>checked: Theme.dark</code> + <code>onToggled: Theme.dark = checked</code> 足够；如果以后别处（快捷键、设置项）也会改主题，需要改用 <code>Binding</code> 元素或只在开关这一侧维护状态。不要同时写 <code>onClicked</code> 和 <code>onToggled</code>。
+</div>
+
+<details>
+  <summary>参考实现：qml/Main.qml</summary>
+<span class="file-tag">Main.qml</span>
+<pre><code>pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Controls.Basic
+import QtQuick.Layouts
+
+ApplicationWindow {
+    id: root
+
+    width: 1100
+    height: 760
+    minimumWidth: 720
+    minimumHeight: 480
+    visible: true
+    title: qsTr(&quot;Component Gallery · P3&quot;)
+    color: Theme.colorBg
+
+    header: ToolBar {
+        height: Theme.toolbarHeight
+
+        background: Rectangle {
+            color: Theme.colorSurface
+            Rectangle {
+                anchors.bottom: parent.bottom
+                width: parent.width
+                height: Theme.dividerHeight
+                color: Theme.colorBorder
+            }
+        }
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: Theme.spacingM
+            anchors.rightMargin: Theme.spacingM
+            spacing: Theme.spacingS
+
+            Label {
+                text: qsTr(&quot;Component Gallery&quot;)
+                color: Theme.colorText
+                font.pixelSize: Theme.fontSizeTitle
+                font.bold: true
+            }
+
+            Label {
+                text: qsTr(&quot;P3 · 组件库与主题&quot;)
+                color: Theme.colorMuted
+                font.pixelSize: Theme.fontSizeSmall
+                Layout.leftMargin: Theme.spacingS
+            }
+
+            Item { Layout.fillWidth: true }
+
+            Label {
+                text: Theme.dark ? qsTr(&quot;Dark theme&quot;) : qsTr(&quot;Light theme&quot;)
+                color: Theme.colorMuted
+                font.pixelSize: Theme.fontSizeSmall
+            }
+
+            Switch {
+                id: themeSwitch
+                checked: Theme.dark
+                onToggled: Theme.dark = checked
+            }
+        }
+    }
+
+    GalleryPage {
+        anchors.fill: parent
+    }
+}</code></pre></details>
+
+<h3>11.2 GalleryPage.qml：简易 Storybook</h3>
+
+<p>用 <code>ScrollView</code> + <code>ColumnLayout</code> 把 8 个组件分组展示：</p>
+<ul>
+  <li>Buttons：AppButton 三种样式 + disabled；IconButton 启/禁用；ButtonGroup 三选一互斥演示；</li>
+  <li>Form：正常 LabeledField（回车 → toast 显示 accepted 文本） + 带 <code>errorText</code> 的错误态示例；</li>
+  <li>Status &amp; Feedback：在线/离线 StatusLed + 三个 Toast 级别按钮 + 打开 ConfirmDialog 的 danger 按钮；</li>
+  <li>Cards：三张 Card（在线设备、告警、嵌入的 SVG 图标）；</li>
+  <li>ConfirmDialog 的 <code>onConfirmed</code> 弹 error toast、<code>onCanceled</code> 弹 info toast；Toast 锚定在 GalleryPage 底部居中；</li>
+  <li>ScrollView 结构：<code>scroll.contentWidth: availableWidth</code>，内部 ColumnLayout <code>x: Theme.pageMargin; width: scroll.availableWidth - Theme.pageMargin * 2</code>，最后放一个撑高度的 <code>Item</code> 留出滚动余量。</li>
+</ul>
+
+<details>
+  <summary>参考实现：qml/GalleryPage.qml</summary>
+<span class="file-tag">GalleryPage.qml</span>
+<pre><code>pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Controls.Basic
+import QtQuick.Layouts
+
+/*!
+    \qmltype GalleryPage
+    \brief 简易 Storybook：把 8 个组件分组展示并支持交互。
+*/
+Item {
+    id: page
+
+    property string selectedSize: &quot;Medium&quot;
+
+    ScrollView {
+        id: scroll
+        anchors.fill: parent
+        clip: true
+        contentWidth: availableWidth
+
+        ColumnLayout {
+            x: Theme.pageMargin
+            y: Theme.pageMargin
+            width: scroll.availableWidth - Theme.pageMargin * 2
+            spacing: Theme.spacingL
+
+            SectionHeader {
+                text: qsTr(&quot;Buttons&quot;)
+                subtitle: qsTr(&quot;AppButton（primary / secondary / danger / disabled）与 IconButton（字形图标）&quot;)
+            }
+
+            Card {
+                RowLayout {
+                    spacing: Theme.spacingS
+                    AppButton {
+                        label: qsTr(&quot;Primary&quot;)
+                        onClicked: toast.show(qsTr(&quot;Primary button clicked&quot;), &quot;info&quot;)
+                    }
+                    AppButton {
+                        label: qsTr(&quot;Secondary&quot;)
+                        variant: &quot;secondary&quot;
+                        onClicked: toast.show(qsTr(&quot;Secondary button clicked&quot;), &quot;info&quot;)
+                    }
+                    AppButton {
+                        label: qsTr(&quot;Danger&quot;)
+                        variant: &quot;danger&quot;
+                        onClicked: toast.show(qsTr(&quot;Danger button clicked&quot;), &quot;error&quot;)
+                    }
+                    AppButton {
+                        label: qsTr(&quot;Disabled&quot;)
+                        enabled: false
+                    }
+                    Item { Layout.fillWidth: true }
+                    IconButton {
+                        glyph: &quot;↻&quot;
+                        onClicked: toast.show(qsTr(&quot;Refresh clicked&quot;), &quot;info&quot;)
+                    }
+                    IconButton {
+                        glyph: &quot;＋&quot;
+                        onClicked: toast.show(qsTr(&quot;Add clicked&quot;), &quot;info&quot;)
+                    }
+                    IconButton {
+                        glyph: &quot;✕&quot;
+                        enabled: false
+                    }
+                }
+            }
+
+            Card {
+                title: qsTr(&quot;ButtonGroup（互斥选择）&quot;)
+
+                RowLayout {
+                    spacing: Theme.spacingS
+
+                    ButtonGroup {
+                        id: sizeGroup
+                        exclusive: true
+                    }
+
+                    AppButton {
+                        label: qsTr(&quot;Small&quot;)
+                        variant: &quot;secondary&quot;
+                        checkable: true
+                        ButtonGroup.group: sizeGroup
+                        onClicked: page.selectedSize = label
+                    }
+                    AppButton {
+                        label: qsTr(&quot;Medium&quot;)
+                        variant: &quot;secondary&quot;
+                        checkable: true
+                        checked: true
+                        ButtonGroup.group: sizeGroup
+                        onClicked: page.selectedSize = label
+                    }
+                    AppButton {
+                        label: qsTr(&quot;Large&quot;)
+                        variant: &quot;secondary&quot;
+                        checkable: true
+                        ButtonGroup.group: sizeGroup
+                        onClicked: page.selectedSize = label
+                    }
+                    Item { Layout.fillWidth: true }
+                    Label {
+                        text: qsTr(&quot;Selected: %1&quot;).arg(page.selectedSize)
+                        color: Theme.colorMuted
+                        font.pixelSize: Theme.fontSizeSmall
+                    }
+                }
+            }
+
+            SectionHeader {
+                text: qsTr(&quot;Form&quot;)
+                subtitle: qsTr(&quot;LabeledField：property alias text、signal accepted()、errorText&quot;)
+            }
+
+            Card {
+                ColumnLayout {
+                    spacing: Theme.spacingM
+
+                    LabeledField {
+                        id: nameField
+                        label: qsTr(&quot;Device name&quot;)
+                        placeholderText: qsTr(&quot;e.g. PLC-01&quot;)
+                        onAccepted: toast.show(qsTr(&quot;Accepted device name: %1&quot;).arg(text), &quot;info&quot;)
+                    }
+
+                    LabeledField {
+                        label: qsTr(&quot;Device address&quot;)
+                        text: &quot;192.168.1.&quot;
+                        errorText: qsTr(&quot;Incomplete IPv4 address&quot;)
+                    }
+                }
+            }
+
+            SectionHeader {
+                text: qsTr(&quot;Status &amp; Feedback&quot;)
+                subtitle: qsTr(&quot;StatusLed、ConfirmDialog、Toast（info / warn / error）&quot;)
+            }
+
+            Card {
+                RowLayout {
+                    spacing: Theme.spacingL
+
+                    RowLayout {
+                        spacing: Theme.spacingS
+                        StatusLed { online: true }
+                        Label {
+                            text: qsTr(&quot;Online&quot;)
+                            color: Theme.colorText
+                            font.pixelSize: Theme.fontSizeSmall
+                        }
+                    }
+
+                    RowLayout {
+                        spacing: Theme.spacingS
+                        StatusLed { online: false }
+                        Label {
+                            text: qsTr(&quot;Offline&quot;)
+                            color: Theme.colorMuted
+                            font.pixelSize: Theme.fontSizeSmall
+                        }
+                    }
+
+                    Item { Layout.fillWidth: true }
+
+                    AppButton {
+                        label: qsTr(&quot;Info&quot;)
+                        onClicked: toast.show(qsTr(&quot;Configuration saved&quot;), &quot;info&quot;)
+                    }
+                    AppButton {
+                        label: qsTr(&quot;Warn&quot;)
+                        variant: &quot;secondary&quot;
+                        onClicked: toast.show(qsTr(&quot;Connection is unstable&quot;), &quot;warn&quot;)
+                    }
+                    AppButton {
+                        label: qsTr(&quot;Error&quot;)
+                        variant: &quot;danger&quot;
+                        onClicked: toast.show(qsTr(&quot;Failed to write register&quot;), &quot;error&quot;)
+                    }
+                    AppButton {
+                        label: qsTr(&quot;Delete device…&quot;)
+                        variant: &quot;danger&quot;
+                        onClicked: deleteDialog.open()
+                    }
+                }
+            }
+
+            SectionHeader {
+                text: qsTr(&quot;Cards&quot;)
+                subtitle: qsTr(&quot;Card：default property alias content、可选 title；SVG 资源通过 RESOURCES 嵌入&quot;)
+            }
+
+            RowLayout {
+                spacing: Theme.spacingM
+
+                Card {
+                    title: qsTr(&quot;Online devices&quot;)
+                    RowLayout {
+                        spacing: Theme.spacingS
+                        StatusLed { online: true }
+                        Label {
+                            text: &quot;12 / 14&quot;
+                            color: Theme.colorSuccess
+                            font.pixelSize: Theme.fontSizeDisplay
+                            font.bold: true
+                        }
+                    }
+                }
+
+                Card {
+                    title: qsTr(&quot;Active warnings&quot;)
+                    RowLayout {
+                        spacing: Theme.spacingS
+                        StatusLed { online: false }
+                        Label {
+                            text: &quot;1&quot;
+                            color: Theme.colorWarning
+                            font.pixelSize: Theme.fontSizeDisplay
+                            font.bold: true
+                        }
+                    }
+                }
+
+                Card {
+                    title: qsTr(&quot;Embedded SVG&quot;)
+                    RowLayout {
+                        spacing: Theme.spacingS
+                        Image {
+                            source: &quot;qrc:/qt/qml/ComponentGallery/assets/icons/gear.svg&quot;
+                            sourceSize.width: Theme.iconButtonSize
+                            sourceSize.height: Theme.iconButtonSize
+                            fillMode: Image.PreserveAspectFit
+                        }
+                        Label {
+                            text: qsTr(&quot;gear.svg (RESOURCES)&quot;)
+                            color: Theme.colorMuted
+                            font.pixelSize: Theme.fontSizeSmall
+                            Layout.fillWidth: true
+                            elide: Text.ElideRight
+                        }
+                    }
+                }
+            }
+
+            Item { Layout.preferredHeight: Theme.spacingXl }
+        }
+    }
+
+    ConfirmDialog {
+        id: deleteDialog
+        title: qsTr(&quot;Delete device&quot;)
+        message: qsTr(&quot;Remove \&quot;PLC-01\&quot; from the device list? This action cannot be undone.&quot;)
+        confirmText: qsTr(&quot;Delete&quot;)
+        danger: true
+        onConfirmed: toast.show(qsTr(&quot;Device deleted&quot;), &quot;error&quot;)
+        onCanceled: toast.show(qsTr(&quot;Action cancelled&quot;), &quot;info&quot;)
+    }
+
+    Toast {
+        id: toast
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: Theme.spacingL
+    }
+}</code></pre></details>
+
+<div class="checkpoint">
+  <span class="t">检查点 10</span>
+  <ul>
+    <li>点右上角 Switch 切到深色：窗口背景、ToolBar、所有 Card、按钮、输入框、文字、分割线、Toast/Dialog 全部一起变色（不用重启）；</li>
+    <li>点各个按钮触发 Toast、打开 ConfirmDialog 并 Confirm/Cancel；</li>
+    <li>ButtonGroup 点 Small/Medium/Large 时选中高亮只留一个、<code>Selected: ...</code> 更新；</li>
+    <li>把窗口缩到 720×480：内容可滚动、按钮行不重叠、卡片不裁切；</li>
+    <li><code>qmllint</code> 零警告。</li>
+  </ul>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s12">12. 第 12 步：qmllint 与警告清零</h2>
+<pre><code>cd projects/03-components
+cmake --build --preset linux --target ComponentGallery_qmllint
+# Windows: D:/Qt/Tools/CMake_64/bin/cmake.exe --build --preset windows --target ComponentGallery_qmllint</code></pre>
+<p>本周常见警告及修法：</p>
+<table>
+  <tr><th>警告/错误</th><th>原因</th><th>修法</th></tr>
+  <tr><td><code>Type Theme not declared as singleton in qmldir but using pragma Singleton [import]</code> / <code>Member "colorBg" not found on type "Theme" [missing-property]</code></td><td>只写了 <code>pragma Singleton</code>，CMake 没声明</td><td>加 <code>set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)</code>，重新 configure</td></tr>
+  <tr><td><code>Member "transparent" not found on type "QtObject" [missing-property]</code></td><td><code>Qt.transparent</code> 在 Qt 6.12 的 qmllint 类型里不认</td><td>在 Theme 加 <code>colorTransparent: "transparent"</code>，组件里用 <code>Theme.colorTransparent</code></td></tr>
+  <tr><td><code>Component is missing required property ... [required]</code></td><td>用了 <code>required property</code> 但实例化时没传（如 AppButton 没写 label、SectionHeader 没写 text）</td><td>补传；这是本次设计有意为之，让 API 漏传在检查期暴露</td></tr>
+  <tr><td><code>Unqualified access [unqualified]</code></td><td>组件内部或用例里引用了外层 id（如 <code>page.selectedSize</code> 在 delegate/内部组件里）</td><td>文件顶部加 <code>pragma ComponentBehavior: Bound</code>；或把 id 限定写全</td></tr>
+  <tr><td><code>Detected anchors on an item that is managed by a layout</code>（运行时）</td><td>Layout 子项写了 anchors</td><td>改用 <code>Layout.fillWidth</code> / <code>Layout.alignment</code>；注意 Card/LabeledField/SectionHeader 作为 Layout 子项时不要额外写 anchors</td></tr>
+  <tr><td><code>Binding loop detected for property "height"</code>（运行时）</td><td>Card 的 <code>implicitHeight</code> 与内部 layout 互相依赖（比如 layout 用了 <code>height: parent.height</code>）</td><td>保持 layout 的 <code>implicitHeight</code> 只由子项决定，不要反向绑定父高度</td></tr>
+  <tr><td>SVG 图片不显示（<code>Image.status == Error</code>）</td><td>资源路径不是 <code>qrc:/qt/qml/&lt;URI&gt;/...</code>，或 Qt 没装 SVG imageformat 插件</td><td>检查 qrc 路径、确认 <code>RESOURCES</code> 已加文件、确认插件存在</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="s13">13. 验收清单与扩展练习</h2>
+
+<h3>13.1 验收（第 3 周末）</h3>
+<ul>
+  <li>[ ] 切主题：把 <code>Theme.dark</code> 从 false 切到 true，展示页所有组件/背景/边框/文字/Toast/Dialog 全部正确变色，无需重启</li>
+  <li>[ ] 组件 API 一览（每个组件的必填项与信号一眼看懂）：</li>
+</ul>
+<table>
+  <tr><th>组件</th><th>必填 / 关键 API</th><th>信号 / 方法</th></tr>
+  <tr><td>AppButton</td><td><code>required property string label</code>；<code>variant: primary|secondary|danger</code>；继承 Button 的 enabled/checkable/checked</td><td>继承 <code>clicked()</code></td></tr>
+  <tr><td>IconButton</td><td><code>required property string glyph</code>；继承 Button</td><td>继承 <code>clicked()</code></td></tr>
+  <tr><td>StatusLed</td><td><code>required property bool online</code></td><td>—</td></tr>
+  <tr><td>LabeledField</td><td><code>required property string label</code>；<code>property alias text</code>；<code>placeholderText</code>；<code>errorText</code></td><td><code>signal accepted()</code></td></tr>
+  <tr><td>Card</td><td><code>property string title</code>；<code>default property alias content</code></td><td>—</td></tr>
+  <tr><td>SectionHeader</td><td><code>required property string text</code>；<code>property string subtitle</code></td><td>—</td></tr>
+  <tr><td>ConfirmDialog</td><td><code>required property string message</code>；继承 <code>title</code>；<code>confirmText/cancelText/danger</code></td><td><code>signal confirmed()</code>、<code>signal canceled()</code>；<code>open()/close()</code></td></tr>
+  <tr><td>Toast</td><td><code>show(message, level)</code>；<code>level: info|warn|error</code></td><td><code>show()</code> 方法；2.5s 自动淡出</td></tr>
+</table>
+
+<ul>
+  <li>[ ] 组件内无硬编码颜色 / 魔法数字：在 <code>qml/</code> 下搜 <code>"#</code> 只应出现在 <code>Theme.qml</code>；尺寸/间距/时长均用 <code>Theme.*</code></li>
+  <li>[ ] <b>可复制性验证</b>：把任一组件（如 <code>StatusLed.qml</code>）连同 <code>Theme.qml</code> 拷到一个新的最小工程（或者本工程临时子目录 + 最小 main），不改组件代码就能直接用；组件不引用 GalleryPage/Main 的 id，比如测试时直接 <code>StatusLed { online: true }</code></li>
+  <li>[ ] <code>ComponentGallery_qmllint</code> 零警告</li>
+  <li>[ ] 主题开关、ButtonGroup、LabeledField accepted、ConfirmDialog confirmed/canceled、Toast 三级别 + 自动消失、深色/浅色切换均已手动操作确认</li>
+</ul>
+
+<h3>13.2 扩展练习（做完再打 tag）</h3>
+<ol>
+  <li><b>新增主题 token 配色</b>：给 AppButton 加一个 <code>"ghost"</code> 变体（透明底、悬停 surface、文字 accent），只用 Theme token 实现，然后在 Gallery 里演示。</li>
+  <li><b>Toast 队列</b>：连续快速触发多条 toast 时排队依次显示（用 JS 数组 + 当前显示结束后出队），或最多显示最新 N 条，避免信息互相覆盖。</li>
+  <li><b>组件 API 扩展</b>：给 LabeledField 加 <code>property bool echoModePassword</code>（对应 <code>TextField.echoMode</code>），并演示密码框；给 Card 加可选 <code>property bool flat</code>（无边框/无阴影风格）。</li>
+  <li><b>SegmentedControl 封装</b>：把 GalleryPage 里的 ButtonGroup + AppButton 抽成独立组件（API：<code>required property var options</code>、<code>property int currentIndex</code>、<code>signal selected(int index)</code>），替换 Gallery 里的临时写法。</li>
+  <li><b>字体图标</b>：找一个开源图标字体放进 <code>assets/fonts/</code>，用 <code>FontLoader</code> + <code>Text</code> 重做 IconButton 的图标（保留 <code>glyph</code> API 或新增 <code>iconCodepoint</code>），确认切主题时图标随 <code>Theme.color*</code> 变色。</li>
+  <li><b>组件文档</b>：给每个组件的顶部 QML 注释补齐 \qmlproperty 列表；另外在 <code>projects/03-components/README.md</code> 里生成一张“组件 API 速查表”。</li>
+</ol>
+
+<h3>13.3 写复盘笔记与面试问答</h3>
+
+<pre><code># 第 3 周：组件库与主题
+
+## 做了什么
+- 项目路径：
+- 组件清单与职责：
+- 主题切换验证：
+
+## 三个新认知
+1.
+2.
+3.
+
+## 踩坑记录
+| 现象 | 原因 | 解决 | 最小复现 |
+|---|---|---|---|
+
+## 自测
+- 定制 Control 的两种方式（contentItem/background vs palette）：
+- required property / property alias / default property alias 各自用途：
+- 主题切换为什么全部自动变色（绑定 + 单例）：
+- qmllint 结果：</code></pre>
+
+<p>同时在 <code>docs/interview/week-03.md</code> 整理本周知识点与面试问答（结构见 <code>docs/interview/README.md</code>）。</p>
+
+<h3>13.4 打标签</h3>
+<pre><code>git add projects/03-components
+git commit -m "P3: 组件库与主题"
+git tag p3-done</code></pre>
+
+<!-- ============================================================ -->
+<h2 id="s14">14. 知识点索引 + 排错手册 + 自测</h2>
+
+<h3>14.1 概念 → 出现位置</h3>
+<table>
+  <tr><th>概念</th><th>在哪里用到</th><th>一句话</th></tr>
+  <tr><td><code>pragma Singleton</code> + <code>QT_QML_SINGLETON_TYPE</code></td><td>Theme.qml / CMakeLists.txt</td><td>模块内唯一实例，两处都要做</td></tr>
+  <tr><td>主题 token（绑定 dark）</td><td>Theme.qml</td><td>颜色/间距/字号/时长全部集中管理，改一个属性全页重算</td></tr>
+  <tr><td><code>required property</code></td><td>AppButton.label、IconButton.glyph、StatusLed.online、LabeledField.label、SectionHeader.text、ConfirmDialog.message</td><td>漏传在检查期/运行期报错，API 自文档化</td></tr>
+  <tr><td><code>property alias</code></td><td>LabeledField.text → field.text</td><td>对外直接读写内部控件属性，不复制状态</td></tr>
+  <tr><td><code>default property alias</code></td><td>Card.content → body.data</td><td>花括号里的子项自动进入内部容器</td></tr>
+  <tr><td><code>background</code> / <code>contentItem</code></td><td>AppButton、IconButton、LabeledField、ConfirmDialog</td><td>Customize Controls：控件自己不画，靠这两个可替换项</td></tr>
+  <tr><td>状态属性 <code>enabled/down/hovered/checked/visualFocus</code></td><td>AppButton、IconButton</td><td>配色随状态变；<code>hovered</code> 需要 <code>hoverEnabled: true</code></td></tr>
+  <tr><td><code>ButtonGroup</code></td><td>GalleryPage</td><td>checkable 按钮 + <code>ButtonGroup.group</code>，exclusive 互斥</td></tr>
+  <tr><td><code>RESOURCES</code> / <code>qrc:</code> 资源</td><td>CMakeLists.txt、GalleryPage（gear.svg）</td><td>非 QML 资源用 RESOURCES 嵌入；路径 <code>qrc:/qt/qml/&lt;URI&gt;/...</code></td></tr>
+  <tr><td><code>FontLoader</code></td><td>第 5 步知识点（可选）</td><td>加载字体文件后用 <code>font.family: loader.name</code> 做字体图标</td></tr>
+  <tr><td><code>Dialog</code> 定制</td><td>ConfirmDialog</td><td>background/contentItem/footer + signals；Popup 不是 Item</td></tr>
+  <tr><td><code>Behavior</code> + <code>Timer</code> + <code>opacity</code></td><td>Toast</td><td>淡入淡出 + 自动消失 + restart 重新计时</td></tr>
+  <tr><td>对比度</td><td>Theme 调色板</td><td>文字/背景对比度 ≥ 4.5:1（WCAG AA）；白字配深色背景</td></tr>
+  <tr><td><code>ScrollView</code> 展示页</td><td>GalleryPage</td><td>contentWidth: availableWidth + 内层 ColumnLayout 宽度</td></tr>
+  <tr><td>QML 文档注释</td><td>每个组件顶部 <code>/*! ... */</code></td><td>写清 API / 信号 / 必填项，便于复用与 qmlls 提示</td></tr>
+</table>
+
+<h3>14.2 排错手册</h3>
+<table>
+  <tr><th>现象</th><th>原因</th><th>处理</th></tr>
+  <tr><td>所有组件颜色/尺寸变成 0 或报 <code>Unable to assign [undefined]</code></td><td>Theme 没注册成 singleton</td><td>CMake 加 <code>QT_QML_SINGLETON_TYPE TRUE</code>，删 build 重新 configure</td></tr>
+  <tr><td>qmllint 报 <code>Member "transparent" not found on type "QtObject"</code></td><td>用了 <code>Qt.transparent</code></td><td>用 <code>Theme.colorTransparent</code>（值为 <code>"transparent"</code>）</td></tr>
+  <tr><td>按钮悬停没反应</td><td><code>hovered</code> 默认需要开启 <code>hoverEnabled: true</code></td><td>在 AppButton / IconButton 里设置 <code>hoverEnabled: true</code></td></tr>
+  <tr><td>ButtonGroup 选中项看不出选中</td><td>自定义 background 只处理了 <code>down</code>，没处理 <code>checked</code></td><td><code>down || checked</code> 共用按下态配色（或单独定义 checked 颜色）</td></tr>
+  <tr><td>ConfirmDialog 打开后按钮挤在左边 / 看不见</td><td>footer 没给宽度或按钮没有布局</td><td>footer 用 <code>RowLayout</code> 加 <code>Item { Layout.fillWidth: true }</code> 把按钮推到右边；Dialog 的 <code>footer</code> 会自动铺满宽度</td></tr>
+  <tr><td>ConfirmDialog 报 <code>Cannot override FINAL property</code> / 属性重复</td><td>自定义里又声明了 <code>property string title</code>，与 Dialog 自带 <code>title</code> 冲突</td><td>直接用继承的 <code>title</code>，只 required 一个 <code>message</code></td></tr>
+  <tr><td>Toast 文字在背景上看不清</td><td>底色和文字对比度不足</td><td>深色底 + 白字 <code>Theme.colorToastText</code>；改色后检查对比度</td></tr>
+  <tr><td>SVG 图标不显示</td><td>路径不在 qrc 前缀下；或没加进 <code>RESOURCES</code>；或缺 SVG imageformat 插件</td><td>确认路径 <code>qrc:/qt/qml/ComponentGallery/assets/icons/gear.svg</code> 与 CMake RESOURCES；确认 <code>plugins/imageformats</code> 有 svg</td></tr>
+  <tr><td>Card 放进 RowLayout 后高度不随内容</td><td><code>implicitHeight</code> 没绑定内部 layout 的 implicitHeight，或 layout 用了错误锚定</td><td>参考 Card 实现：<code>implicitHeight: layout.implicitHeight + Theme.spacingL * 2</code></td></tr>
+  <tr><td>切主题后某个元素没变色</td><td>该处写了字面颜色或 <code>palette</code> 未绑定 Theme</td><td>搜 <code>"#</code> / <code>"white"</code> 等字面量，改成 Theme token；确认绑定没被赋值断掉</td></tr>
+</table>
+
+<h3>14.3 学完自测（先答，再看答案）</h3>
+
+<details>
+  <summary>Q1：Qt Quick Controls 里为什么 <code>Button</code>/<code>ItemDelegate</code> 没有 <code>color</code>？怎么改它们的样式？</summary>
+  <p>它们是 Control，不直接绘制内容，而是委托 <code>background</code>（背景）和 <code>contentItem</code>（内容）等子项绘制；部分控件还有 <code>indicator</code>/<code>handle</code>。改样式通常覆盖这两个子项并按控件状态属性（enabled/down/hovered/checked/visualFocus）绑颜色；也可以覆盖 <code>palette</code> 但依赖风格内部实现。</p>
+</details>
+
+<details>
+  <summary>Q2：<code>required property</code>、<code>property alias</code>、<code>default property alias</code> 分别解决什么问题？</summary>
+  <p><code>required property</code> 强制实例化时传值，漏传在 qmllint 报 <code>[required]</code>、运行期报 <code>Required property ... was not initialized</code>，让组件 API 明确；<code>property alias</code> 把组件对外属性直接映射到内部对象属性（如 LabeledField.text → field.text），不复制状态、读写直达；<code>default property alias</code> 把花括号里写的子项重定向到内部容器（Card.content → body.data），做成容器型组件。</p>
+</details>
+
+<details>
+  <summary>Q3：<code>hovered</code> 为什么一直是 false？<code>visualFocus</code> 和 <code>focus</code> 有什么区别？</summary>
+  <p>Button 的 <code>hoverEnabled</code> 默认 false（偏向触摸），需要显式设 <code>hoverEnabled: true</code> 才接收悬停事件。<code>focus</code> 是「我在焦点作用域里是否是焦点项」的请求；<code>visualFocus</code> 是 Control 提供的「是否通过键盘（Tab）获得焦点」状态，用来只在键盘导航时显示焦点框，鼠标点击时不显示。两者都跟焦点有关，但用途不同。</p>
+</details>
+
+<details>
+  <summary>Q4：theme 切换为什么能一次让所有组件变色？如果某处不变色可能是什么原因？</summary>
+  <p><code>Theme.dark</code> 是单例里的普通属性，所有颜色 token 都是 <code>dark ? 深色 : 浅色</code> 的 <code>readonly property</code> 绑定，组件里的颜色属性又绑定到这些 token；<code>Theme.dark</code> 一变，依赖链上的绑定全部自动重算。不变色通常是该处写了字面颜色、把颜色赋成了固定值（断绑），或使用了不随主题变化的 palette/系统颜色。</p>
+</details>
+
+<details>
+  <summary>Q5：Toast 的 <code>show()</code> 为什么用 <code>hideTimer.restart()</code> 而不是 <code>start()</code>？</summary>
+  <p>重复调用 <code>show()</code> 时如果 Timer 已经在计时，<code>start()</code> 不会重置剩余时间，旧计时到点会把新 toast 提前隐藏；<code>restart()</code> 会停止并重新从完整 interval 开始计时，保证新的提示完整显示 2.5 秒。</p>
+</details>
+
+<details>
+  <summary>Q6：QML 单例需要满足哪两个条件？只写 <code>pragma Singleton</code> 会怎样？</summary>
+  <p>① 文件第一行 <code>pragma Singleton</code>；② CMake 里 <code>set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)</code>（让生成的 qmldir 有 <code>singleton Theme</code> 行）。只写 pragma 时 qmllint 报 <code>Type Theme not declared as singleton in qmldir</code> / <code>missing-property</code>，运行期只有 <code>Theme</code> 类型但无法以单例方式取属性，出现大量 undefined 赋值失败。</p>
+</details>
+
+<details>
+  <summary>Q7：<code>ButtonGroup</code> 怎么用？为什么选中项要处理 <code>checked</code> 状态？</summary>
+  <p>按钮设 <code>checkable: true</code>，再加 <code>ButtonGroup.group: groupId</code>，<code>ButtonGroup { exclusive: true }</code> 保证互斥；可以通过 <code>checkedButton</code> 或按钮的 <code>checked</code> 判断当前选中。自定义 background 时如果只看 <code>down</code>，选中项松开鼠标后就恢复默认色，看不出选中的是哪一个，所以要把 <code>checked</code> 也纳入配色。</p>
+</details>
+
+<details>
+  <summary>Q8：SVG 资源怎么嵌进 QML 模块？路径怎么写？</summary>
+  <p>在 <code>qt_add_qml_module</code> 的 <code>RESOURCES</code> 里列上相对路径（如 <code>assets/icons/gear.svg</code>），资源会自动嵌入模块；QML 里通过 <code>qrc:/qt/qml/&lt;模块 URI&gt;/assets/icons/gear.svg</code> 引用，<code>QML_FILES</code> 只放 QML 文件。字体文件同理，可配合 <code>FontLoader</code> 做字体图标。</p>
+</details>
+
+</main>
+
+<footer>
+  <p>配套文档：<code>QML学习方案.md</code> 第 3 周 · P3。上一周：P2 响应式设备仪表盘外壳。下一周：P4 设备列表（ListView / delegate / 代理模型，阶段 B 开始）。</p>
+  <p>遇到文档没覆盖的问题，先记到 <code>docs/notes/week-03.md</code> 的踩坑表里，再回头补文档；知识点与面试问答记到 <code>docs/interview/week-03.md</code>。</p>
+</footer>
+
+</body>
+</html>
