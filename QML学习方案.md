@@ -336,6 +336,8 @@
 
 #### 第 4 周 · P4 设备列表（纯 QML 假数据）
 
+> 实现指导已就绪：`projects/04-devicelist/04-devicelist实现指导.html`。按文档一步步手写（可复制第 3 周的 `Theme.qml` / `AppButton.qml` 复用），完成后跑 `qmllint` 并打 `git tag p4-done`。
+
 **学什么**
 
 - `ListView` / `GridView` / `TableView` 的差异与选择

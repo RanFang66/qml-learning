@@ -1,0 +1,2176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04 · 设备列表（纯 QML 假数据）· 实现指导</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #22262b;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --code-bg: #1f2430;
+    --code-fg: #e6e6e6;
+    --inline-bg: #f3f4f6;
+    --green: #15803d;
+    --green-bg: #f0fdf4;
+    --orange: #b45309;
+    --orange-bg: #fffbeb;
+    --red: #b91c1c;
+    --red-bg: #fef2f2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0 20px 80px;
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    color: var(--fg);
+    background: var(--bg);
+    line-height: 1.75;
+    font-size: 16px;
+  }
+  main { max-width: 940px; margin: 0 auto; }
+  header.hero {
+    max-width: 940px;
+    margin: 0 auto 28px;
+    padding: 36px 0 24px;
+    border-bottom: 2px solid var(--line);
+  }
+  header.hero .badge {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: .08em;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 999px;
+    padding: 3px 12px;
+    margin-bottom: 12px;
+  }
+  h1 { font-size: 30px; margin: 0 0 10px; line-height: 1.3; }
+  .lead { color: var(--muted); margin: 0 0 18px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: var(--muted); }
+  .meta b { color: var(--fg); font-weight: 600; }
+
+  h2 {
+    font-size: 23px;
+    margin: 46px 0 14px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  h3 { font-size: 18px; margin: 30px 0 10px; }
+  h4 { font-size: 16px; margin: 22px 0 8px; }
+  p { margin: 10px 0; }
+  ul, ol { margin: 10px 0; padding-left: 24px; }
+  li { margin: 5px 0; }
+  a { color: var(--accent); }
+
+  code {
+    font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+    background: var(--inline-bg);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 0.9em;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border-radius: 8px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-size: 13.5px;
+    line-height: 1.6;
+    margin: 14px 0;
+  }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  .file-tag {
+    display: inline-block;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    background: #111827;
+    color: #d1d5db;
+    border-radius: 6px 6px 0 0;
+    padding: 3px 10px;
+    margin-bottom: -14px;
+    position: relative;
+    top: 14px;
+  }
+
+  table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 14.5px; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #f9fafb; font-weight: 600; }
+  td code { font-size: 0.88em; }
+
+  .callout {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 12px 16px;
+    border-radius: 0 6px 6px 0;
+    margin: 16px 0;
+  }
+  .callout .t { font-weight: 700; display: block; margin-bottom: 4px; }
+  .why { border-left-color: #7c3aed; background: #f5f3ff; }
+  .why .t { color: #6d28d9; }
+  .warn { border-left-color: var(--orange); background: var(--orange-bg); }
+  .warn .t { color: var(--orange); }
+  .checkpoint { border-left-color: var(--green); background: var(--green-bg); }
+  .checkpoint .t { color: var(--green); }
+  .danger { border-left-color: var(--red); background: var(--red-bg); }
+  .danger .t { color: var(--red); }
+
+  details {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0 16px;
+    margin: 16px 0;
+    background: #fcfcfd;
+  }
+  details[open] { padding-bottom: 12px; }
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    padding: 12px 0;
+    color: var(--accent);
+    user-select: none;
+  }
+
+  .toc {
+    background: #f9fafb;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 22px;
+    margin: 20px 0 0;
+  }
+  .toc ol { margin: 6px 0; }
+  .toc a { text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+
+  .goal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 16px 0; }
+  .goal {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 14px;
+    background: #fff;
+  }
+  .goal b { display: block; margin-bottom: 4px; }
+  .goal span { color: var(--muted); font-size: 14px; }
+
+  .steps { counter-reset: step; list-style: none; padding-left: 0; }
+  .steps > li {
+    position: relative;
+    padding-left: 42px;
+    margin: 10px 0;
+  }
+  .steps > li::before {
+    counter-increment: step;
+    content: counter(step);
+    position: absolute;
+    left: 0; top: 2px;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 26px;
+  }
+
+  .kbd {
+    font-family: Consolas, monospace;
+    border: 1px solid #cbd5e1;
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    padding: 0 5px;
+    font-size: 0.85em;
+    background: #f8fafc;
+  }
+  footer { max-width: 940px; margin: 60px auto 0; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+  @media print {
+    body { font-size: 12pt; }
+    details { break-inside: avoid; }
+    details:not([open]) > *:not(summary) { display: block; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <span class="badge">第 4 周 · P4</span>
+  <h1>设备列表（纯 QML 假数据）· 一步步实现指导</h1>
+  <p class="lead">进入阶段 B（模型视图与 C++ 集成）的第一步：用纯 QML 做一页 1000 条模拟设备的列表——<code>ListView</code> + QML 侧 <code>SortFilterProxyModel</code>（搜索 / 状态筛选 / 排序）+ 多选批量操作 + 右键菜单 + <code>SplitView</code> 详情侧栏 + 空状态 / 加载骨架屏，并把「QML 侧过滤大列表开始变慢」的实测数据留下来，作为第 5 周 C++ 模型的引子。</p>
+  <div class="meta">
+    <span><b>环境</b> Qt 6.12.1 · llvm-mingw_64 / Linux gcc</span>
+    <span><b>构建</b> CMake + Ninja · C++20</span>
+    <span><b>预计</b> 7~9 小时（可分 3 次）</span>
+    <span><b>产物</b> projects/04-devicelist</span>
+  </div>
+</header>
+
+<main>
+
+<div class="toc">
+  <b>本页目录</b>
+  <ol>
+    <li><a href="#s0">目标、前置与最终效果</a></li>
+    <li><a href="#s1">第 1 步：建目录、复制 presets 与第 3 周组件、扩展 Theme token</a></li>
+    <li><a href="#s2">第 2 步：CMakeLists.txt 与 main.cpp</a></li>
+    <li><a href="#s3">第 3 步：1000 条假数据与加载状态（骨架屏）</a></li>
+    <li><a href="#s4">第 4 步：SortFilterProxyModel 搜索与状态筛选</a></li>
+    <li><a href="#s5">第 5 步：排序（StringSorter / RoleSorter）</a></li>
+    <li><a href="#s6">第 6 步：ListView 与 delegate（proxy → source 行映射）</a></li>
+    <li><a href="#s7">第 7 步：多选与批量操作</a></li>
+    <li><a href="#s8">第 8 步：右键菜单（Menu）</a></li>
+    <li><a href="#s9">第 9 步：详情侧栏（SplitView）</a></li>
+    <li><a href="#s10">第 10 步：空状态与重置筛选</a></li>
+    <li><a href="#s11">第 11 步：性能优化与实测（cacheBuffer / reuseItems / 变慢数据）</a></li>
+    <li><a href="#s12">第 12 步：qmllint 与警告清零</a></li>
+    <li><a href="#s13">验收清单与扩展练习</a></li>
+    <li><a href="#s14">知识点索引 + 排错手册 + 自测</a></li>
+  </ol>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s0">0. 目标、前置与最终效果</h2>
+
+<p>第 3 周做的是「零件」（组件 + 主题），这一周开始做「列表应用」：数据怎么生成、怎么过滤/排序、视图怎么复用 delegate、代理行怎么映射回源行、多选状态怎么维护、列表变慢时怎么测量。全部用纯 QML 假数据完成——等到第 5 周把数据模型换成 C++，你会更清楚为什么需要换。</p>
+
+<h3>0.1 做完你会得到什么</h3>
+
+<div class="goal-grid">
+  <div class="goal"><b>1000 条模拟设备</b><span>名称 / 地址 / 状态 / 固件版本 / 最后在线 / 选中；启动时带加载骨架屏，生成计时打印。</span></div>
+  <div class="goal"><b>搜索 / 状态筛选 / 排序</b><span>QML 侧 <code>SortFilterProxyModel</code> + <code>FunctionFilter</code> + <code>StringSorter</code>/<code>RoleSorter</code>；每次过滤计时显示在页脚。</span></div>
+  <div class="goal"><b>ListView + delegate</b><span>1000 行滚动；delegate 用 <code>required property</code> 接模型角色；代理行 → 源行映射（<code>mapToSource</code>）。</span></div>
+  <div class="goal"><b>多选与批量操作</b><span>点击行切换选中（模型 <code>selected</code> 角色）；全选当前筛选结果 / 清空；批量 Connect / Disconnect / Delete。</span></div>
+  <div class="goal"><b>右键菜单与详情侧栏</b><span>Connect / Disconnect / View details / Delete；<code>SplitView</code> 右侧详情面板随选中行打开。</span></div>
+  <div class="goal"><b>空状态与加载状态</b><span>加载中骨架屏呼吸动画；无匹配结果时提示 + Reset filters。</span></div>
+</div>
+
+<h3>0.2 前置检查（5 分钟）</h3>
+<pre><code># Windows（Git Bash）
+ls D:/Qt/6.12.1/llvm-mingw_64/bin/qml.exe
+ls D:/Qt/Tools/CMake_64/bin/cmake.exe
+cd projects/03-components
+D:/Qt/Tools/CMake_64/bin/cmake.exe --build --preset windows
+
+# Linux（本机）
+ls /opt/Qt/6.12.1/gcc_64/bin/qml
+which cmake ninja gcc
+cd projects/03-components
+cmake --build --preset linux</code></pre>
+<div class="warn">
+  <span class="t">本周换工程：改一下 VS Code 的两个设置</span>
+  把 <code>.vscode/settings.json</code> 里的 <code>cmake.sourceDirectory</code> 改成 <code>${workspaceFolder}/projects/04-devicelist</code>，<code>C_Cpp.default.compileCommands</code> 改成 <code>${workspaceFolder}/build/04-devicelist/compile_commands.json</code>。命令行命令要先 <code>cd projects/04-devicelist</code>。
+</div>
+
+<div class="callout">
+  <span class="t">本周复用第 3 周的两个文件</span>
+  <code>Theme.qml</code> 和 <code>AppButton.qml</code> 从 <code>projects/03-components/qml/</code> 复制过来（这正好验证了第 3 周「组件可复制复用」的验收），再给 <code>Theme.qml</code> 追加几个 P4 专用 token（见第 1 步）。<code>CMakePresets.json</code> 同样从 <code>01-bindings</code> 复制。
+</div>
+
+<div class="callout">
+  <span class="t">关于 QML 侧 <code>SortFilterProxyModel</code></span>
+  Qt 6.12 的 <code>import QtQml.Models</code> 提供了 QML 版 <code>SortFilterProxyModel</code>（Qt 6.10 引入，官方标注 <b>Technology preview</b>）：<code>sourceModel</code> 只支持 <code>QAbstractItemModel</code>（<code>ListModel</code> 可以，已实测），通过 <code>filters</code> / <code>sorters</code> 列表配置 <code>FunctionFilter</code> / <code>ValueFilter</code> / <code>RoleSorter</code> / <code>StringSorter</code> 等。它在本周够用，但「QML 侧过滤 10 万条会卡」也是第 5 周要换成 C++ 模型的原因之一。
+</div>
+
+<h3>0.3 工程最终结构</h3>
+<pre><code>projects/04-devicelist/
+├── CMakeLists.txt
+├── CMakePresets.json          ← 从 01-bindings 原样复制
+├── main.cpp
+├── README.md                  ← 可最后写
+└── qml/
+    ├── Main.qml               ← ApplicationWindow + ToolBar 标题 + DevicePage
+    ├── Theme.qml              ← 从 03-components 复制，追加 listRowHeight 等 P4 token
+    ├── AppButton.qml          ← 从 03-components 复制（主题化按钮）
+    └── DevicePage.qml         ← 1000 条假数据 + ListModel + SortFilterProxyModel
+                                   + ListView/delegate + 批量操作 + 右键菜单
+                                   + SplitView 详情侧栏 + 空状态/骨架屏</code></pre>
+<h3>0.4 与第 3 周的关系</h3>
+<table>
+  <tr><th>第 3 周（P3 组件库）</th><th>第 4 周（P4，本周）</th></tr>
+  <tr><td>可复用组件 + 主题单例</td><td>复制 <code>Theme.qml</code> / <code>AppButton.qml</code> 到新工程复用；Theme 追加列表相关 token</td></tr>
+  <tr><td>静态展示页（8 个组件分组演示）</td><td>数据驱动页：1000 条模型数据 + 过滤/排序/选择/增删改</td></tr>
+  <tr><td>没有模型与视图概念</td><td>ListModel / SortFilterProxyModel / ListView / delegate 全链路；性能测量</td></tr>
+  <tr><td>不涉及性能</td><td>加载骨架屏、过滤计时、cacheBuffer / reuseItems、记录「QML 过滤大列表变慢」数据 → 引出第 5 周 C++ 模型</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="s1">1. 第 1 步：建目录、复制 presets 与第 3 周组件、扩展 Theme token</h2>
+<pre><code>mkdir -p projects/04-devicelist/qml
+cd projects/04-devicelist
+cp ../01-bindings/CMakePresets.json .
+cp ../03-components/qml/Theme.qml ../03-components/qml/AppButton.qml qml/
+touch CMakeLists.txt main.cpp qml/Main.qml qml/DevicePage.qml</code></pre>
+<p>然后给 <code>Theme.qml</code> 追加本周需要的新 token（其余沿用第 3 周定义）：</p>
+<span class="file-tag">qml/Theme.qml（新增片段，加在 Sizes 分组末尾）</span>
+<pre><code>    readonly property int listRowHeight:            64
+    readonly property int detailPanelWidth:         280
+    readonly property int listCacheBuffer:          400
+    readonly property int statusColumnWidth:        88
+    readonly property int timeColumnWidth:          110
+    readonly property int firmwareColumnWidth:      72
+    readonly property int loadingDelayMs:           600
+    readonly property int mockDeviceCount:          1000
+    readonly property int selectionBoxSize:         20
+    readonly property int statusDotSize:            10
+    readonly property int nameColumnMinWidth:       140</code></pre>
+<details>
+  <summary>参考实现：完整的 qml/Theme.qml（第 3 周完整版 + 上面的 P4 token）</summary>
+<span class="file-tag">Theme.qml</span>
+<pre><code>pragma Singleton
+pragma ComponentBehavior: Bound
+
+import QtQuick
+
+
+/*!
+    \qmltype Theme
+    \brief Global singleton theme: light / dark, two color palette + spacing/radius/font size/size token
+    Switch between light and dark theme through Theme.dark; All properties are readonly
+    All components using tokens and don&#x27;t use magic numbers 
+*/
+QtObject {
+    // true = dark theme, false = light theme
+    property bool dark: false
+
+    // Surface
+    readonly property color colorBg:                dark ? &quot;#111827&quot; : &quot;#f4f6f9&quot;
+    readonly property color colorSurface:           dark ? &quot;#1f2937&quot; : &quot;#ffffff&quot;
+    readonly property color colorSurfaceHover:      dark ? &quot;#374151&quot; : &quot;#f3f4f6&quot;
+    readonly property color colorSurfacePressed:    dark ? &quot;#4b5563&quot; : &quot;#e5e7eb&quot;
+
+    // Text
+    readonly property color colorText:              dark ? &quot;#f3f4f6&quot; : &quot;#1f2937&quot;
+    readonly property color colorMuted:             dark ? &quot;#9ca3af&quot; : &quot;#6b7280&quot;
+    readonly property color colorOnAccent:          dark ? &quot;#111827&quot; : &quot;#ffffff&quot;
+    readonly property color colorOnDanger:          dark ? &quot;#111827&quot; : &quot;#ffffff&quot;
+    readonly property color colorToastText:         &quot;#ffffff&quot;
+    readonly property color colorTransparent:       &quot;transparent&quot;
+
+    // Border
+    readonly property color colorBorder:            dark ? &quot;#374151&quot; : &quot;#e5e7eb&quot;
+
+    // Accent / Danger
+    readonly property color colorAccent:            dark ? &quot;#60a5fa&quot; : &quot;#2563eb&quot;
+    readonly property color colorAccentHover:       dark ? &quot;#93c5fd&quot; : &quot;#1d4ed8&quot;
+    readonly property color colorAccentPressed:     dark ? &quot;#bfdbfe&quot; : &quot;#1e40af&quot;
+    readonly property color colorDanger:            dark ? &quot;#f87171&quot; : &quot;#dc2626&quot;
+    readonly property color colorDangerHover:       dark ? &quot;#fca5a5&quot; : &quot;#b91c1c&quot;
+    readonly property color colorDangerPressed:     dark ? &quot;#fecaca&quot; : &quot;#991b1b&quot;
+
+    // Status
+    readonly property color colorSuccess:           dark ? &quot;#34d399&quot; : &quot;#16a34a&quot;
+    readonly property color colorWarning:           dark ? &quot;#fbbf24&quot; : &quot;#d97706&quot;
+    readonly property color colorOffline:           dark ? &quot;#6b7280&quot; : &quot;#9ca3af&quot;
+    readonly property color colorInfoBg:            &quot;#1d4ed8&quot;
+    readonly property color colorWarnBg:            &quot;#b45309&quot;
+    readonly property color colorErrorBg:           &quot;#b91c1c&quot;
+
+    // Spacing
+    readonly property int spacingXs:                4
+    readonly property int spacingS:                 8
+    readonly property int spacingM:                 12
+    readonly property int spacingL:                 16
+    readonly property int spacingXl:                24
+    readonly property int pageMargin:               20
+
+    // Radius / Border
+    readonly property int radiusS:                  4
+    readonly property int radiusM:                  8
+    readonly property int radiusL:                  12
+    readonly property int borderWidth:              1
+
+    // Typography
+    readonly property int fontSizeCaption:          11
+    readonly property int fontSizeSmall:            12
+    readonly property int fontSizeBody:             14
+    readonly property int fontSizeTitle:            18
+    readonly property int fontSizeDisplay:          22
+
+    // Sizes
+    readonly property int toolbarHeight:            48
+    readonly property int controlHeight:            36
+    readonly property int iconButtonSize:           36
+    readonly property int ledSize:                  12
+    readonly property int dialogWidth:              380
+    readonly property int toastHeight:              36
+    readonly property int toastMaxWidth:            420
+    readonly property int cardMinWidth:             160
+    readonly property int listRowHeight:            64
+    readonly property int detailPanelWidth:         280
+    readonly property int listCacheBuffer:          400
+    readonly property int statusColumnWidth:        88
+    readonly property int timeColumnWidth:          110
+    readonly property int firmwareColumnWidth:      72
+    readonly property int loadingDelayMs:           600
+    readonly property int mockDeviceCount:          1000
+    readonly property int selectionBoxSize:         20
+    readonly property int statusDotSize:            10
+    readonly property int nameColumnMinWidth:       140
+    readonly property int dividerHeight:            1
+
+    // Motion
+    readonly property int animationFast:            150
+    readonly property int pulseDuration:            700
+    readonly property int toastDuration:            2500
+    readonly property real pulseMinOpacity:         0.35
+    readonly property real disabledOpacity:         0.45
+}</code></pre></details>
+
+<p>占位的 <code>Main.qml</code> 先写最小窗口，<code>DevicePage.qml</code> 先写空 <code>Item</code>（第 2 步能构建、能运行之后再往里填）：</p>
+<span class="file-tag">qml/Main.qml（占位）</span>
+<pre><code>import QtQuick
+import QtQuick.Controls.Basic
+
+ApplicationWindow {
+    width: 1200
+    height: 780
+    visible: true
+    title: qsTr(&quot;Device List · P4&quot;)
+}</code></pre><span class="file-tag">qml/DevicePage.qml（占位）</span>
+<pre><code>import QtQuick
+
+Item {
+}</code></pre>
+<!-- ============================================================ -->
+<h2 id="s2">2. 第 2 步：CMakeLists.txt 与 main.cpp</h2>
+
+<p>在第 3 周的 <code>CMakeLists.txt</code> 基础上改：工程/模块/可执行名改为 <code>DeviceList</code>，QML 文件只列 4 个（<code>Main</code> / <code>Theme</code> / <code>AppButton</code> / <code>DevicePage</code>），不再需要 <code>RESOURCES</code>。注意 <code>import QtQml.Models</code> 是 Qt 自带模块，不需要额外 <code>find_package</code>。</p>
+
+<details>
+  <summary>参考实现：CMakeLists.txt（先自己写，再展开对照）</summary>
+<span class="file-tag">CMakeLists.txt</span>
+<pre><code>cmake_minimum_required(VERSION 3.21)
+
+project(DeviceList VERSION 0.1 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+find_package(Qt6 6.8 REQUIRED COMPONENTS Quick QuickControls2)
+
+qt_standard_project_setup(REQUIRES 6.8)
+
+qt_add_executable(DeviceList
+    main.cpp
+)
+
+# Theme.qml 是 QML 单例（需要 pragma Singleton + 这个源文件属性）
+set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+
+qt_add_qml_module(DeviceList
+    URI DeviceList
+    VERSION 1.0
+    OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/DeviceList_qml
+    QML_FILES
+        qml/Main.qml
+        qml/Theme.qml
+        qml/AppButton.qml
+        qml/DevicePage.qml
+)
+
+target_link_libraries(DeviceList PRIVATE
+    Qt6::Quick
+    Qt6::QuickControls2
+)
+
+set_target_properties(DeviceList PROPERTIES
+    WIN32_EXECUTABLE ON
+)</code></pre></details>
+
+<h3>2.1 逐块理解</h3>
+
+<table>
+  <tr><th>写法</th><th>作用</th><th>容易踩的坑</th></tr>
+  <tr><td><code>qt_add_qml_module(... URI DeviceList ...)</code></td><td>把 <code>qml/</code> 下 4 个文件组成模块，类型名 = 文件名</td><td><code>loadFromModule("DeviceList", "Main")</code> 必须与 URI 一致</td></tr>
+  <tr><td><code>OUTPUT_DIRECTORY .../DeviceList_qml</code></td><td>模块输出目录与可执行文件错开</td><td>不写时 Linux 下模块目录 <code>&lt;build&gt;/DeviceList/</code> 与可执行文件同名，链接报 <code>Is a directory</code></td></tr>
+  <tr><td><code>set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)</code></td><td>把复制的 Theme 注册成 QML 单例</td><td>从 03 复制过来后容易忘了 CMake 还要再声明一次；漏掉会大面积 <code>Unable to assign [undefined]</code></td></tr>
+  <tr><td><code>import QtQml.Models</code></td><td>使用 <code>SortFilterProxyModel</code> / <code>FunctionFilter</code> / <code>StringSorter</code> 等</td><td>这是 QML 模块导入，不是 C++ 链接；Qt 6.12 才有 QML 版 <code>SortFilterProxyModel</code>（6.10 引入）</td></tr>
+</table>
+
+<details>
+  <summary>参考实现：main.cpp</summary>
+<span class="file-tag">main.cpp</span>
+<pre><code>#include &lt;QGuiApplication&gt;
+#include &lt;QQmlApplicationEngine&gt;
+#include &lt;QQuickStyle&gt;
+
+int main(int argc, char *argv[])
+{
+    QQuickStyle::setStyle(QStringLiteral(&quot;Basic&quot;));
+
+    QGuiApplication app(argc, argv);
+    QGuiApplication::setOrganizationName(QStringLiteral(&quot;qml-learning&quot;));
+    QGuiApplication::setApplicationName(QStringLiteral(&quot;DeviceList&quot;));
+
+    QQmlApplicationEngine engine;
+
+    // 启动流程，加载 DeviceList 模块中名为 Main 的 QML 类型
+    engine.loadFromModule(&quot;DeviceList&quot;, &quot;Main&quot;);
+
+    if (engine.rootObjects().isEmpty()) {
+        return -1;
+    }
+
+    return app.exec();
+}</code></pre></details>
+
+<div class="checkpoint">
+  <span class="t">检查点 1</span>
+  构建命令（Windows 用 <code>D:/Qt/Tools/CMake_64/bin/cmake.exe</code>，Linux 直接用 <code>cmake</code>）：
+  <pre><code>cd projects/04-devicelist
+cmake --preset linux
+cmake --build --preset linux
+cmake --build --preset linux --target DeviceList_qmllint</code></pre>
+  三条都成功，运行 <code>build/04-devicelist/DeviceList</code> 打开空窗口，<code>qmllint</code> 零警告。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s3">3. 第 3 步：1000 条假数据与加载状态（骨架屏）</h2>
+
+<h3>3.1 数据字段与生成方式</h3>
+
+<p>用 <code>ListModel</code> 存设备，用 JS 循环 <code>append</code> 生成 1000 条（比手写 1000 个 <code>ListElement</code> 实际得多）。每条记录包含：</p>
+<table>
+  <tr><th>role</th><th>类型</th><th>说明</th></tr>
+  <tr><td><code>deviceId</code></td><td>int</td><td>1000 + i，设备唯一编号</td></tr>
+  <tr><td><code>name</code></td><td>string</td><td>PLC-0001 / Sensor-0002 / Gateway-0003 ...（5 种前缀循环）</td></tr>
+  <tr><td><code>address</code></td><td>string</td><td>每 3 条一个 <code>COM1..COM8</code>，其余 <code>192.168.x.y</code></td></tr>
+  <tr><td><code>status</code></td><td>string</td><td><code>"online"</code>（70%）/ <code>"warning"</code>（10%）/ <code>"offline"</code>（20%）</td></tr>
+  <tr><td><code>firmware</code></td><td>string</td><td><code>v1.x.y</code> 形式</td></tr>
+  <tr><td><code>lastSeen</code></td><td>int</td><td>距上次在线的分钟数（0~719），排序用数值、显示时格式化</td></tr>
+  <tr><td><code>selected</code></td><td>bool</td><td>多选状态（第 7 步用）</td></tr>
+</table>
+
+<p>为什么用 <code>status</code> 字符串而不是枚举：QML 侧 <code>FunctionFilter</code>/<code>RoleSorter</code> 直接按 role 值处理最简单；等第 5 周 C++ 模型时再用 <code>enum</code> + 自定义 role。</p>
+
+<h3>3.2 生成函数（带计时）</h3>
+<span class="file-tag">qml/DevicePage.qml（数据与生成部分）</span>
+<pre><code>    ListModel {
+        id: devices
+    }
+
+    Timer {
+        id: loadTimer
+        interval: Theme.loadingDelayMs   // 600 ms，让加载状态能被看到
+        running: true
+        onTriggered: {
+            page.generateDevices()
+            page.loading = false
+            page.refreshFiltered()
+        }
+    }
+
+    function pad4(n) {
+        return (&quot;0000&quot; + n).slice(-4)
+    }
+
+    function generateDevices() {
+        const t0 = Date.now()
+        const kinds = [&quot;PLC&quot;, &quot;Sensor&quot;, &quot;Gateway&quot;, &quot;Meter&quot;, &quot;Drive&quot;]
+        devices.clear()
+        for (let i = 0; i &lt; Theme.mockDeviceCount; ++i) {
+            const mod = i % 10
+            const status = mod &lt; 7 ? &quot;online&quot; : (mod === 7 ? &quot;warning&quot; : &quot;offline&quot;)
+            devices.append({
+                &quot;deviceId&quot;: 1000 + i,
+                &quot;name&quot;: kinds[i % kinds.length] + &quot;-&quot; + pad4(i + 1),
+                &quot;address&quot;: (i % 3 === 0) ? (&quot;COM&quot; + (i % 8 + 1))
+                                         : (&quot;192.168.&quot; + (i % 4 + 1) + &quot;.&quot; + (i % 200 + 2)),
+                &quot;status&quot;: status,
+                &quot;firmware&quot;: &quot;v&quot; + (1 + i % 3) + &quot;.&quot; + (i % 10) + &quot;.&quot; + (i % 5),
+                &quot;lastSeen&quot;: (i * 37) % 720,
+                &quot;selected&quot;: false
+            })
+        }
+        generationMs = Date.now() - t0
+        selectedCount = 0
+        detailSourceRow = -1
+        detailDevice = null
+        statusMessage = qsTr(&quot;Loaded %1 devices in %2 ms&quot;).arg(devices.count).arg(generationMs)
+        console.log(&quot;[P4] loaded &quot; + devices.count + &quot; devices in &quot; + generationMs + &quot; ms&quot;)
+    }</code></pre>
+<div class="why">
+  <span class="t">为什么用 <code>Timer</code> 延迟 600ms 而不是在 <code>Component.onCompleted</code> 里直接生成</span>
+  实际设备列表的数据来自串口/网络/数据库，是<b>异步就绪</b>的（第 1 周学过：不要在 <code>onCompleted</code> 里假设数据已经准备好）。用 Timer 模拟异步加载，才能把「加载中骨架屏 → 数据到达 → 列表显示」这条状态流写出来。
+</div>
+
+<h3>3.3 加载状态：骨架屏（Skeleton）</h3>
+
+<ul>
+  <li><code>property bool loading: true</code>，加载期间：ListView 隐藏、筛选/批量控件禁用、列表区域显示骨架屏；</li>
+  <li>骨架屏：一行提示文字 + 6 个圆角矩形占位行，用 <code>SequentialAnimation on opacity</code> 在 1.0 与 <code>Theme.pulseMinOpacity</code>（0.35）之间循环呼吸；</li>
+  <li>加载结束后 <code>loading = false</code>，骨架屏隐藏、ListView 显示、<code>statusMessage = "Loaded 1000 devices in X ms"</code>。</li>
+</ul>
+<span class="file-tag">qml/DevicePage.qml（骨架屏片段）</span>
+<pre><code>// 列表区域里：
+ListView {
+    id: listView
+    anchors.fill: parent
+    anchors.margins: Theme.spacingXs
+    visible: !page.loading &amp;&amp; page.filteredCount &gt; 0
+    // ...
+}
+
+ColumnLayout {
+    anchors.fill: parent
+    anchors.margins: Theme.spacingM
+    visible: page.loading
+    spacing: Theme.spacingS
+
+    Label {
+        text: qsTr(&quot;Generating %1 mock devices…&quot;).arg(Theme.mockDeviceCount)
+        color: Theme.colorMuted
+        font.pixelSize: Theme.fontSizeSmall
+    }
+    Repeater {
+        model: 6
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: Theme.listRowHeight
+            radius: Theme.radiusM
+            color: Theme.colorSurfacePressed
+
+            SequentialAnimation on opacity {
+                running: page.loading
+                loops: Animation.Infinite
+                NumberAnimation { from: 1.0; to: Theme.pulseMinOpacity; duration: Theme.pulseDuration }
+                NumberAnimation { from: Theme.pulseMinOpacity; to: 1.0; duration: Theme.pulseDuration }
+            }
+        }
+    }
+    Item { Layout.fillHeight: true }
+}</code></pre>
+<div class="checkpoint">
+  <span class="t">检查点 2</span>
+  启动后先看到约 0.6 秒的骨架屏（6 行呼吸占位 + “Generating 1000 mock devices…”），然后列表出现；控制台打印 <code>[P4] loaded 1000 devices in X ms</code>（本机参考值约 7 ms），页脚显示 <code>Loaded 1000 devices in X ms</code>。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s4">4. 第 4 步：SortFilterProxyModel 搜索与状态筛选</h2>
+
+<h3>4.1 为什么用代理模型，而不是在 ListView 里过滤</h3>
+
+<ul>
+  <li><code>ListView</code> 的 <code>model</code> 直接接原 <code>ListModel</code> 时，过滤/排序要自己改原数据或换模型；代理模型包在源模型外面，<b>源数据不动</b>，视图只看代理的输出；</li>
+  <li>代理支持动态过滤/排序（<code>dynamicSortFilter: true</code>），也能把代理索引映射回源索引（<code>mapToSource</code>），增删改时用源行号操作原模型；</li>
+  <li>QML 侧 <code>SortFilterProxyModel</code>（<code>import QtQml.Models</code>）是 Qt 6.10 加入的 Technology preview；<code>sourceModel</code> 只支持 <code>QAbstractItemModel</code>，<code>ListModel</code> 可用（已实测）。</li>
+</ul>
+
+<h3>4.2 filters：FunctionFilter（搜索 + 状态）</h3>
+
+<p>要点：</p>
+<ul>
+  <li><code>FunctionFilter</code> 里写一个名为 <code>filter</code> 的函数，<b>参数名就是模型 role 名</b>，要带类型注解（如 <code>name: string</code>）；返回 <code>bool</code>；</li>
+  <li>多个 <code>FunctionFilter</code> 之间的语义是 <b>AND</b>（都要通过）；</li>
+  <li>函数里用了外部 QML 属性（如 <code>page.searchText</code>、<code>page.statusFilter</code>）时，<b>属性变化后必须手动调用 <code>proxy.invalidate()</code></b>（官方文档明确说明，后续版本可能改成自动）；</li>
+  <li><code>proxy.rowCount()</code> 不是属性，不会触发 QML 绑定重算：过滤后要自己把 <code>page.filteredCount = proxy.rowCount()</code> 更新，供界面显示和空状态判断。</li>
+</ul>
+<span class="file-tag">qml/DevicePage.qml（代理模型配置）</span>
+<pre><code>    SortFilterProxyModel {
+        id: proxy
+        sourceModel: devices
+        dynamicSortFilter: true
+
+        filters: [
+            FunctionFilter {
+                function filter(name: string, address: string): bool {
+                    if (page.searchText === &quot;&quot;)
+                        return true
+                    const q = page.searchText.toLowerCase()
+                    return name.toLowerCase().indexOf(q) !== -1
+                        || address.toLowerCase().indexOf(q) !== -1
+                }
+            },
+            FunctionFilter {
+                function filter(status: string): bool {
+                    return page.statusFilter === &quot;all&quot; || status === page.statusFilter
+                }
+            }
+        ]
+    }</code></pre>
+<h3>4.3 搜索输入（实时 + 计时）与状态筛选</h3>
+<span class="file-tag">qml/DevicePage.qml（搜索/状态处理函数）</span>
+<pre><code>    function updateSearch(text) {
+        const t0 = Date.now()
+        searchText = text
+        proxy.invalidate()
+        filteredCount = proxy.rowCount()
+        filterMs = Date.now() - t0
+        console.log(&quot;[P4] search=&#x27;&quot; + text + &quot;&#x27; -&gt; &quot; + filteredCount + &quot; rows in &quot; + filterMs + &quot; ms&quot;)
+    }
+
+    function setStatusFilter(value) {
+        const t0 = Date.now()
+        statusFilter = value
+        proxy.invalidate()
+        filteredCount = proxy.rowCount()
+        filterMs = Date.now() - t0
+        statusMessage = qsTr(&quot;Status filter: %1 (%2 rows)&quot;).arg(value).arg(filteredCount)
+    }</code></pre>
+<ul>
+  <li>搜索框：<code>onTextChanged: page.updateSearch(text)</code>，每次输入触发一次过滤；<code>Keys.onPressed</code> 里判断 <code>event.key === Qt.Key_Escape</code> 清空搜索并 <code>event.accepted = true</code>；</li>
+  <li>状态筛选用 <code>ComboBox</code>（All / Online / Offline / Warning），<code>onActivated: (index) =&gt; page.setStatusFilter(page.statusValues[index])</code>，其中 <code>statusValues = ["all","online","offline","warning"]</code>；</li>
+  <li>过滤期间（<code>page.loading</code>）控件 <code>enabled: !page.loading</code>。</li>
+</ul>
+<span class="file-tag">qml/DevicePage.qml（过滤栏片段）</span>
+<pre><code>TextField {
+    id: searchField
+    Layout.fillWidth: true
+    implicitHeight: Theme.controlHeight
+    placeholderText: qsTr(&quot;Search name or address (Esc to clear)&quot;)
+    placeholderTextColor: Theme.colorMuted
+    color: Theme.colorText
+    selectionColor: Theme.colorAccent
+    selectedTextColor: Theme.colorOnAccent
+    font.pixelSize: Theme.fontSizeBody
+    leftPadding: Theme.spacingS
+    rightPadding: Theme.spacingS
+    enabled: !page.loading
+
+    background: Rectangle {
+        radius: Theme.radiusS
+        color: Theme.colorSurface
+        border.width: Theme.borderWidth
+        border.color: searchField.activeFocus ? Theme.colorAccent : Theme.colorBorder
+    }
+
+    onTextChanged: page.updateSearch(text)
+    Keys.onPressed: function(event) {
+        if (event.key === Qt.Key_Escape) {
+            text = &quot;&quot;
+            event.accepted = true
+        }
+    }
+}
+
+ComboBox {
+    id: statusBox
+    implicitWidth: 130
+    enabled: !page.loading
+    model: [qsTr(&quot;All statuses&quot;), qsTr(&quot;Online&quot;), qsTr(&quot;Offline&quot;), qsTr(&quot;Warning&quot;)]
+    onActivated: (index) =&gt; page.setStatusFilter(page.statusValues[index])
+}</code></pre>
+<div class="checkpoint">
+  <span class="t">检查点 3</span>
+  输入 <code>Gateway</code>：列表只剩 200 条（Gateway-0003、0008…），状态栏 <code>Showing 200 / 1000</code>，页脚 <code>Last filter: X ms</code>（本机约 1 ms）；按 <code>Esc</code> 清空恢复 1000 条；状态筛选选 Online → 700 条；选 Warning → 100 条；搜索 + 状态组合生效（AND）。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s5">5. 第 5 步：排序（StringSorter / RoleSorter）</h2>
+
+<ul>
+  <li><code>sorters</code> 是列表：多个 sorter 按 QML 出现顺序执行，也可用 <code>priority</code> 调整；</li>
+  <li><code>StringSorter</code>：按字符串 role 排序，可设 <code>caseSensitivity</code> / <code>numericMode</code> 等；这里按 <code>name</code> 排；</li>
+  <li><code>RoleSorter</code>：按数值/通用 role 排序；这里按 <code>lastSeen</code>（分钟数，int）排；</li>
+  <li>每个 sorter 都有 <code>enabled</code> 和 <code>sortOrder</code>（<code>Qt.AscendingOrder</code> / <code>Qt.DescendingOrder</code>），直接绑定到 <code>page.sortMode</code>，切换模式时调用 <code>proxy.invalidateSorter()</code> 让代理重新排序；</li>
+  <li>ComboBox 的 <code>sortValues = ["nameAsc","nameDesc","timeAsc","timeDesc"]</code>。</li>
+</ul>
+<span class="file-tag">qml/DevicePage.qml（sorters）</span>
+<pre><code>        sorters: [
+            StringSorter {
+                roleName: &quot;name&quot;
+                enabled: page.sortMode === &quot;nameAsc&quot; || page.sortMode === &quot;nameDesc&quot;
+                sortOrder: page.sortMode === &quot;nameDesc&quot; ? Qt.DescendingOrder : Qt.AscendingOrder
+            },
+            RoleSorter {
+                roleName: &quot;lastSeen&quot;
+                enabled: page.sortMode === &quot;timeAsc&quot; || page.sortMode === &quot;timeDesc&quot;
+                sortOrder: page.sortMode === &quot;timeDesc&quot; ? Qt.DescendingOrder : Qt.AscendingOrder
+            }
+        ]
+
+    function setSortMode(mode) {
+        sortMode = mode
+        proxy.invalidateSorter()
+        statusMessage = qsTr(&quot;Sort mode: %1&quot;).arg(mode)
+    }</code></pre>
+<div class="checkpoint">
+  <span class="t">检查点 4</span>
+  初始 Name A→Z 第一行是 <code>Drive-0005</code>；切 Name Z→A 第一行变成 <code>Sensor-0997</code>；切 Last seen ↑/↓ 列表按 <code>lastSeen</code> 升/降序，状态筛选/搜索保持生效。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s6">6. 第 6 步：ListView 与 delegate（proxy → source 行映射）</h2>
+
+<h3>6.1 ListView / GridView / TableView 怎么选</h3>
+<table>
+  <tr><th>视图</th><th>适用场景</th><th>要点</th></tr>
+  <tr><td><code>ListView</code></td><td>一维纵向/横向列表（设备列表、日志、导航）</td><td>delegate 是每行；支持 <code>cacheBuffer</code>、<code>reuseItems</code>、section、header/footer</td></tr>
+  <tr><td><code>GridView</code></td><td>网格布局（图标墙、卡片网格）</td><td>delegate 按 cell 排列；最末一行不齐时有空位；适合图片/卡片而非表格字段</td></tr>
+  <tr><td><code>TableView</code></td><td>真正的多列表格（列宽、表头、行列选择）</td><td>需要多列的 <code>QAbstractItemModel</code>；QML 的 <code>ListModel</code> 只有 1 列，通常配合 C++ <code>QAbstractTableModel</code> + <code>ItemSelectionModel</code>（第 5 周后用）</td></tr>
+</table>
+
+<div class="callout">
+  <span class="t">本周为什么用 ListView + 行内 RowLayout 而不是 TableView</span>
+  本周数据是纯 QML <code>ListModel</code>（1 列，多个 role），用 <code>ListView</code> + 每行一个含多字段的 delegate 更自然；也能完整体验大列表滚动/复用。等第 5 周有了 C++ <code>QAbstractTableModel</code>，再换 <code>TableView</code> + <code>ItemSelectionModel</code>（多选 API：<code>selectionModel.select(index, QItemSelectionModel.Select)</code>、<code>selectedIndexes</code>、<code>selectionChanged</code>）做真正的表格。
+</div>
+
+<h3>6.2 delegate：required property、复用与行映射</h3>
+
+<ul>
+  <li>delegate 用 <code>required property</code> 接模型 role（<code>name/address/status/firmware/lastSeen/selected</code>）和 <code>index</code>；文件顶部要有 <code>pragma ComponentBehavior: Bound</code>；</li>
+  <li><b>代理行 → 源行</b>：<code>proxy.index(row, 0)</code> 得到代理 QModelIndex，再 <code>proxy.mapToSource(...)</code> 得到 QModelIndex（在 QML 里可直接读 <code>.row</code>）；</li>
+  <li><b>不要把它写成 delegate 的派生属性绑定</b>（如 <code>readonly property int sourceRow: page.sourceRowForProxyRow(index)</code>）：实测在 <code>reuseItems</code> + 排序/过滤后，delegate 被复用时这个派生值会停留在旧值，导致点击操作到错误设备。应在点击/菜单回调里用当前 <code>index</code> <b>即时计算</b>：</li>
+</ul>
+<pre><code>// DevicePage.qml 里
+function sourceRowForProxyRow(proxyRow) {
+    const proxyIndex = proxy.index(proxyRow, 0)
+    const sourceIndex = proxy.mapToSource(proxyIndex)
+    return sourceIndex ? sourceIndex.row : -1
+}
+
+// delegate 的 TapHandler 里即时计算
+TapHandler {
+    acceptedButtons: Qt.LeftButton
+    onTapped: function(eventPoint, button) {
+        const sourceRow = page.sourceRowForProxyRow(row.index)
+        if (sourceRow &lt; 0)
+            return
+        page.toggleSelected(sourceRow)
+        page.openDetail(sourceRow)
+    }
+}</code></pre>
+<p>行 UI（完整 delegate 见第 11 步参考实现）：</p>
+<ul>
+  <li>选中指示方块（选中 → <code>Theme.colorAccent</code> 底 + ✓）；状态色点（<code>page.statusColor(row.status)</code>：online 绿 / warning 黄 / offline 灰）；</li>
+  <li>名称 + 地址两行（<code>elide: Text.ElideRight</code>）；固件号等宽字体；<code>formatLastSeen(row.lastSeen)</code> 格式化成 <code>just now / X min ago / X h Y min ago</code>；状态文字带颜色；</li>
+  <li>背景颜色三态绑定：<code>selected</code> → <code>colorSurfacePressed</code>；悬停 → <code>colorSurfaceHover</code>；默认 <code>colorSurface</code>；选中时边框变 <code>colorAccent</code>；</li>
+  <li><code>HoverHandler { id: rowHover }</code> 提供 <code>rowHover.hovered</code>；两个 <code>TapHandler</code>：左键单击切换选中并打开详情，右键打开上下文菜单；</li>
+  <li><b>delegate 不要存临时状态</b>（比如“是否正在闪烁”）：<code>reuseItems</code> 时它会被复用给别的行；需要清理状态就接 <code>ListView.onPooled</code> / <code>ListView.onReused</code>（本项目 delegate 完全由模型 role 驱动，无内部状态，天然安全）。</li>
+</ul>
+
+<div class="checkpoint">
+  <span class="t">检查点 5</span>
+  列表能滚到第 1000 条；鼠标悬停行背景变浅；点击某行 → 该行高亮、左侧方块出现 ✓、右侧详情面板打开、<code>Selected: 1</code>；排序/搜索切换后点击任意行，详情显示的名字与点到的那一行一致（行映射正确）。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s7">7. 第 7 步：多选与批量操作</h2>
+
+<ul>
+  <li>选中状态存在模型的 <code>selected</code> role 里（<code>ListModel.setProperty(sourceRow, "selected", ...)</code>），这样过滤/排序/复用后状态不会丢；</li>
+  <li>维护 <code>page.selectedCount</code>：切换 / 批量 / 删除后调用 <code>countSelected()</code> 遍历 1000 条统计（只在这些低频操作时遍历，点击一次约微秒级）；</li>
+  <li><b>Select all</b>：只选中当前过滤/排序后可见的行——遍历 <code>proxy.rowCount()</code> 并逐行 <code>sourceRowForProxyRow</code> 映射到源行；</li>
+  <li><b>Clear</b>：遍历源模型把所有 <code>selected</code> 置 false；</li>
+  <li><b>批量 Connect / Disconnect</b>：遍历源模型，对 <code>selected</code> 为 true 的行改 <code>status</code> 与 <code>lastSeen</code>（<code>setProperty</code>），然后 <code>proxy.invalidate()</code> 并刷新 <code>filteredCount</code>（如果当前在按状态筛选，被改掉的行会立即从列表消失）；</li>
+  <li><b>批量 Delete</b>：<b>从后往前</b>遍历（<code>for (let i = devices.count - 1; i &gt;= 0; --i)</code>）<code>devices.remove(i)</code>——正向遍历时删除一个元素会让后面的下标前移，跳过元素；删完关闭详情面板并刷新计数。</li>
+</ul>
+<span class="file-tag">qml/DevicePage.qml（选择与批量操作片段）</span>
+<pre><code>    function countSelected() {
+        let n = 0
+        for (let i = 0; i &lt; devices.count; ++i) {
+            if (devices.get(i).selected)
+                ++n
+        }
+        return n
+    }
+
+    function toggleSelected(sourceRow) {
+        if (sourceRow &lt; 0 || sourceRow &gt;= devices.count)
+            return
+        const item = devices.get(sourceRow)
+        devices.setProperty(sourceRow, &quot;selected&quot;, !item.selected)
+        selectedCount = countSelected()
+    }
+
+    function selectAllVisible() {
+        for (let i = 0; i &lt; proxy.rowCount(); ++i) {
+            const sourceRow = sourceRowForProxyRow(i)
+            if (sourceRow &gt;= 0 &amp;&amp; !devices.get(sourceRow).selected)
+                devices.setProperty(sourceRow, &quot;selected&quot;, true)
+        }
+        selectedCount = countSelected()
+        statusMessage = qsTr(&quot;Selected all visible devices&quot;)
+    }
+
+    function setStatusForSelected(newStatus) {
+        if (selectedCount === 0)
+            return
+        let changed = 0
+        for (let i = 0; i &lt; devices.count; ++i) {
+            if (devices.get(i).selected) {
+                devices.setProperty(i, &quot;status&quot;, newStatus)
+                devices.setProperty(i, &quot;lastSeen&quot;, 0)
+                ++changed
+            }
+        }
+        refreshFiltered()
+        refreshDetail()
+        statusMessage = qsTr(&quot;Updated %1 devices&quot;).arg(changed)
+    }
+
+    function deleteSelected() {
+        if (selectedCount === 0)
+            return
+        let removed = 0
+        for (let i = devices.count - 1; i &gt;= 0; --i) {
+            if (devices.get(i).selected) {
+                devices.remove(i)
+                ++removed
+            }
+        }
+        selectedCount = 0
+        closeDetail()
+        refreshFiltered()
+        statusMessage = qsTr(&quot;Deleted %1 devices&quot;).arg(removed)
+    }</code></pre>
+<div class="checkpoint">
+  <span class="t">检查点 6</span>
+  点 3 行 → <code>Selected: 3</code>，批量 Connect/Disconnect/Delete 按钮从禁用变可用；按状态筛选 Online 后点 <b>Select all</b> → <code>Selected: 700</code>；点 <b>Disconnect</b> → 列表立即变空（这 700 条全变 offline，不再满足 online 筛选）并出现空状态；点 <b>Reset filters</b> 恢复 1000 条。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s8">8. 第 8 步：右键菜单（Menu）</h2>
+
+<ul>
+  <li>整页只放一个共享 <code>Menu</code>，带两个辅助属性：<code>sourceRow</code>（当前右键的源行）和 <code>deviceStatus</code>（用来置灰 Connect/Disconnect）；</li>
+  <li>delegate 的第二个 <code>TapHandler</code> 接受右键（<code>acceptedButtons: Qt.RightButton</code>），<code>onTapped</code> 里拿到 <code>eventPoint.scenePosition</code>，调用 <code>page.showContextMenu(sourceRow, x, y)</code>；</li>
+  <li><code>contextMenu.popup(sceneX, sceneY)</code> 在鼠标位置弹出（Menu 默认 parent 是窗口 overlay，坐标为场景/窗口坐标）；</li>
+  <li>菜单项：<b>Connect</b>（已在线时禁用）、<b>Disconnect</b>（已离线时禁用）、<b>View details</b>、<code>MenuSeparator</code>、<b>Delete</b>；</li>
+  <li>操作统一走 <code>page.setDeviceStatus / deleteDevice</code>，和详情面板/批量操作复用同一套函数，避免两处逻辑分叉。</li>
+</ul>
+<span class="file-tag">qml/DevicePage.qml（共享右键菜单）</span>
+<pre><code>    Menu {
+        id: contextMenu
+
+        property int sourceRow: -1
+        property string deviceStatus: &quot;&quot;
+
+        MenuItem {
+            text: qsTr(&quot;Connect&quot;)
+            enabled: contextMenu.deviceStatus !== &quot;online&quot;
+            onTriggered: page.connectDevice(contextMenu.sourceRow)
+        }
+        MenuItem {
+            text: qsTr(&quot;Disconnect&quot;)
+            enabled: contextMenu.deviceStatus !== &quot;offline&quot;
+            onTriggered: page.disconnectDevice(contextMenu.sourceRow)
+        }
+        MenuItem {
+            text: qsTr(&quot;View details&quot;)
+            onTriggered: page.openDetail(contextMenu.sourceRow)
+        }
+        MenuSeparator {}
+        MenuItem {
+            text: qsTr(&quot;Delete&quot;)
+            onTriggered: page.deleteDevice(contextMenu.sourceRow)
+        }
+    }
+
+    function showContextMenu(sourceRow, sceneX, sceneY) {
+        if (sourceRow &lt; 0 || sourceRow &gt;= devices.count)
+            return
+        contextMenu.sourceRow = sourceRow
+        contextMenu.deviceStatus = devices.get(sourceRow).status
+        contextMenu.popup(sceneX, sceneY)
+    }</code></pre>
+<div class="checkpoint">
+  <span class="t">检查点 7</span>
+  右键任意一行弹出菜单，位置在鼠标附近；对在线设备 Connect 置灰、Disconnect 可用；点 Disconnect → 该行状态变 Offline / 状态点变灰 / 页脚提示 <code>xxx disconnected</code>；<code>View details</code> 打开右侧详情；<code>Delete</code> 删除该行且 <code>Showing</code> 数量减 1。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s9">9. 第 9 步：详情侧栏（SplitView）</h2>
+
+<ul>
+  <li><code>SplitView { orientation: Qt.Horizontal }</code>：左面板 <code>SplitView.fillWidth: true</code> + <code>SplitView.minimumWidth: 360</code>；右面板详情 <code>visible: page.detailSourceRow &gt;= 0</code>、<code>SplitView.preferredWidth: Theme.detailPanelWidth</code>（280）、<code>SplitView.minimumWidth: 220</code>、<code>SplitView.maximumWidth: 360</code>；中间 handle 可拖动；</li>
+  <li>详情字段用 2 列 <code>GridLayout</code>：标签（<code>colorMuted</code>）+ 值；状态带 <code>statusColor</code>；</li>
+  <li>操作按钮复用 <code>AppButton</code>：Connect / Disconnect（按状态自动禁用）/ Delete / Close；</li>
+  <li><b>详情数据怎么刷新</b>：<code>ListModel.get(row)</code> 返回的是 JS 对象快照，直接绑定 <code>devices.get(detailSourceRow)</code> 不会在 <code>setProperty</code> 后重新求值。做法是维护 <code>property var detailDevice</code>：打开时赋值；每次改数据后调用 <code>refreshDetail()</code> 重新 <code>detailDevice = devices.get(detailSourceRow)</code> 触发绑定更新；</li>
+  <li>删除行时：删的是详情行 → <code>closeDetail()</code>；删的行在当前详情行之前 → <code>detailSourceRow -= 1</code>，保持详情指向同一台设备；</li>
+  <li>窗口变窄时 SplitView 保证最小宽度；<code>GalleryPage</code> 那种滚动由 ListView 自己处理，列表区域高度随 SplitView 自动分配。</li>
+</ul>
+<span class="file-tag">qml/DevicePage.qml（详情侧栏片段）</span>
+<pre><code>        SplitView {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            orientation: Qt.Horizontal
+
+            Rectangle {
+                SplitView.fillWidth: true
+                SplitView.minimumWidth: 360
+                radius: Theme.radiusM
+                color: Theme.colorSurface
+                border.width: Theme.borderWidth
+                border.color: Theme.colorBorder
+                clip: true
+                // ListView + 空状态 + 骨架屏（略，见完整参考实现）
+            }
+
+            Rectangle {
+                id: detailPanel
+                visible: page.detailSourceRow &gt;= 0
+                SplitView.preferredWidth: Theme.detailPanelWidth
+                SplitView.minimumWidth: 220
+                SplitView.maximumWidth: 360
+                radius: Theme.radiusM
+                color: Theme.colorSurface
+                border.width: Theme.borderWidth
+                border.color: Theme.colorBorder
+                // ColumnLayout：标题 + Close；GridLayout 两列字段；
+                // Connect / Disconnect / Delete 按钮
+            }
+        }</code></pre>
+<div class="checkpoint">
+  <span class="t">检查点 8</span>
+  点击行打开详情，字段（名称/地址/状态/固件/最后在线/是否选中）与行内一致；在详情里点 Disconnect → 状态变 Offline、Connect 可用、列表对应行状态同步更新、若在 Online 筛选下该行消失且 <code>Showing</code> 减 1；点 Close 收起面板；拖 SplitView 分隔条能调宽度。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s10">10. 第 10 步：空状态与重置筛选</h2>
+
+<ul>
+  <li>空状态显示条件：<code>!page.loading &amp;&amp; page.filteredCount === 0</code>（注意不能用 <code>proxy.rowCount() === 0</code> 直接做绑定，它不是响应式属性）；</li>
+  <li>居中显示提示文案 + <code>AppButton { label: "Reset filters" }</code>；</li>
+  <li><code>resetFilters()</code>：ComboBox 下标归 0、清空搜索框、重置 <code>searchText</code> / <code>statusFilter</code> / <code>sortMode</code>，<code>proxy.invalidate()</code> + <code>invalidateSorter()</code>，再更新 <code>filteredCount</code>；</li>
+  <li><b>踩坑</b>：<code>searchField.text = ""</code> 会触发 <code>onTextChanged</code> → <code>updateSearch("")</code>，但如果只是通过代码把 <code>page.searchText</code> 改掉（例如测试或别的入口），仅清输入框不会重置 <code>searchText</code>——函数里显式写 <code>searchText = ""</code> 更稳。</li>
+</ul>
+<span class="file-tag">qml/DevicePage.qml（空状态与重置）</span>
+<pre><code>    function resetFilters() {
+        statusBox.currentIndex = 0
+        sortBox.currentIndex = 0
+        searchField.text = &quot;&quot;
+        searchText = &quot;&quot;
+        statusFilter = &quot;all&quot;
+        sortMode = &quot;nameAsc&quot;
+        proxy.invalidate()
+        proxy.invalidateSorter()
+        filteredCount = proxy.rowCount()
+        filterMs = 0
+        statusMessage = qsTr(&quot;Filters reset&quot;)
+    }
+
+// 列表区域内：
+    ColumnLayout {
+        anchors.centerIn: parent
+        visible: !page.loading &amp;&amp; page.filteredCount === 0
+        spacing: Theme.spacingM
+
+        Label {
+            text: qsTr(&quot;No devices match the current filters&quot;)
+            color: Theme.colorMuted
+            font.pixelSize: Theme.fontSizeBody
+            Layout.alignment: Qt.AlignHCenter
+        }
+        AppButton {
+            label: qsTr(&quot;Reset filters&quot;)
+            variant: &quot;secondary&quot;
+            Layout.alignment: Qt.AlignHCenter
+            onClicked: page.resetFilters()
+        }
+    }</code></pre>
+<div class="checkpoint">
+  <span class="t">检查点 9</span>
+  搜索 <code>zzzzzz</code> 或选 Warning 后全断开 → 出现空状态提示和 Reset filters 按钮；点 Reset filters → 搜索框清空、两个下拉回到默认、列表恢复 1000 条、空状态消失；Reset 后再次搜索仍正常。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s11">11. 第 11 步：性能优化与实测（cacheBuffer / reuseItems / 变慢数据）</h2>
+
+<h3>11.1 ListView 的两个关键性能开关</h3>
+<table>
+  <tr><th>属性</th><th>作用</th><th>权衡</th></tr>
+  <tr><td><code>cacheBuffer</code>（像素）</td><td>在可视区域上下额外预创建 delegate 的缓冲距离，滚动时不用现创建</td><td>越大越顺滑，但内存/初始化时间增加；1000 条数据设 <code>Theme.listCacheBuffer</code>（400 px）足够；为 0 时快速滚动会露白/卡顿</td></tr>
+  <tr><td><code>reuseItems: true</code></td><td>把滚出视野的 delegate 放进复用池，新行复用它并更新 <code>required property</code>（默认 false）</td><td>省去创建/销毁成本，但 delegate 必须<b>无状态</b>：不要存临时属性；动画/定时器用 <code>ListView.onPooled</code> 暂停、<code>ListView.onReused</code> 恢复</td></tr>
+  <tr><td>delegate 复杂度</td><td>delegate 里只放必要的 Text/Rectangle；避免重嵌套 Layout、阴影、大量绑定计算</td><td>delegate 每个可见行都实例化；能用简单 Row 不用复杂嵌套；函数调用（格式化时间/查颜色）很轻</td></tr>
+</table>
+
+<h3>11.2 实测数据（本机：Linux + Qt 6.12.1，offscreen 无头环境采集）</h3>
+
+<p>把 <code>Date.now()</code> 的计时打印在控制台与页脚（<code>generationMs</code> / <code>filterMs</code>），得到下面数据（你的机器会有差异，重点看趋势）：</p>
+<table>
+  <tr><th>数据量</th><th>生成（append）</th><th>搜索 "Gateway"（→ 200/2000 行）</th><th>清空搜索（→ 全部行 + 重排）</th></tr>
+  <tr><td>1,000 条</td><td>约 7 ms</td><td>约 1~2 ms（逐步输入 1~2 ms）</td><td>约 5 ms</td></tr>
+  <tr><td>10,000 条</td><td>约 77 ms</td><td>约 11 ms</td><td><b>约 63~67 ms</b></td></tr>
+</table>
+
+<div class="warn">
+  <span class="t">这份数据就是第 5 周要换 C++ 模型的理由</span>
+  1,000 条时 QML 侧过滤还在几毫秒；把 <code>Theme.mockDeviceCount</code> 临时改成 <code>10000</code> 后，清空搜索/重新排序一次要 <b>60ms+</b>——每敲一个字符都做一次全局过滤/排序已经能让人眼感觉到卡顿。QML 的 JS 过滤/排序在 GUI 线程线性增长，数据再大（设备多、日志多）就不可接受。第 5 周会把这些逻辑搬到 C++（<code>QAbstractListModel</code> / <code>QSortFilterProxyModel</code> / Service），QML 只做展示。请在自己的机器上记录一份实测数字（写进 <code>README.md</code> / 复盘笔记）。
+</div>
+
+<h3>11.3 验收用的 QML Profiler 步骤（Qt Creator）</h3>
+<ol>
+  <li>Qt Creator 打开 <code>projects/04-devicelist</code>，选好 Kit 构建并运行一次；</li>
+  <li>菜单 <b>Analyze → QML Profiler</b> 启动；</li>
+  <li>在 <code>QML Profiler</code> 视图点 Record，快速滚动列表 5 秒，再点 Stop；</li>
+  <li>看帧率/Animation 时间线是否有长卡顿；滚动时 <code>ListView</code> 事件开销应保持在每帧预算内（目标稳定 60 fps）；</li>
+  <li>顺便对比 <code>reuseItems: false</code> / <code>cacheBuffer: 0</code> 的差异，记录到笔记。</li>
+</ol>
+
+<details>
+  <summary>参考实现：完整的 qml/Main.qml</summary>
+<span class="file-tag">Main.qml</span>
+<pre><code>pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Controls.Basic
+import QtQuick.Layouts
+
+ApplicationWindow {
+    id: root
+
+    width: 1200
+    height: 780
+    minimumWidth: 920
+    minimumHeight: 560
+    visible: true
+    title: qsTr(&quot;Device List · P4&quot;)
+    color: Theme.colorBg
+
+    header: ToolBar {
+        height: Theme.toolbarHeight
+
+        background: Rectangle {
+            color: Theme.colorSurface
+            Rectangle {
+                anchors.bottom: parent.bottom
+                width: parent.width
+                height: Theme.dividerHeight
+                color: Theme.colorBorder
+            }
+        }
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: Theme.spacingM
+            anchors.rightMargin: Theme.spacingM
+            spacing: Theme.spacingS
+
+            Label {
+                text: qsTr(&quot;Device List&quot;)
+                color: Theme.colorText
+                font.pixelSize: Theme.fontSizeTitle
+                font.bold: true
+            }
+            Label {
+                text: qsTr(&quot;P4 · 1000 mock devices · ListView + SortFilterProxyModel&quot;)
+                color: Theme.colorMuted
+                font.pixelSize: Theme.fontSizeSmall
+            }
+            Item { Layout.fillWidth: true }
+        }
+    }
+
+    DevicePage {
+        anchors.fill: parent
+    }
+}</code></pre></details>
+
+<details>
+  <summary>参考实现：完整的 qml/DevicePage.qml</summary>
+<span class="file-tag">DevicePage.qml</span>
+<pre><code>pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQml.Models
+import QtQuick.Controls.Basic
+import QtQuick.Layouts
+
+/*!
+    \qmltype DevicePage
+    \brief P4 设备列表页：1000 条假数据 + ListView + SortFilterProxyModel（搜索/状态筛选/排序）+
+           多选批量操作 + 右键菜单 + 详情侧栏 + 空状态/加载骨架屏。
+*/
+Item {
+    id: page
+
+    property string searchText: &quot;&quot;
+    property string statusFilter: &quot;all&quot;
+    property string sortMode: &quot;nameAsc&quot;
+    property bool loading: true
+    property int filteredCount: 0
+    property int selectedCount: 0
+    property int filterMs: 0
+    property int generationMs: 0
+    property int detailSourceRow: -1
+    property var detailDevice: null
+    property string statusMessage: qsTr(&quot;Ready&quot;)
+
+    readonly property int totalCount: devices.count
+    readonly property var statusValues: [&quot;all&quot;, &quot;online&quot;, &quot;offline&quot;, &quot;warning&quot;]
+    readonly property var sortValues: [&quot;nameAsc&quot;, &quot;nameDesc&quot;, &quot;timeAsc&quot;, &quot;timeDesc&quot;]
+
+    ListModel {
+        id: devices
+    }
+
+    SortFilterProxyModel {
+        id: proxy
+        sourceModel: devices
+        dynamicSortFilter: true
+
+        filters: [
+            FunctionFilter {
+                function filter(name: string, address: string): bool {
+                    if (page.searchText === &quot;&quot;)
+                        return true
+                    const q = page.searchText.toLowerCase()
+                    return name.toLowerCase().indexOf(q) !== -1
+                        || address.toLowerCase().indexOf(q) !== -1
+                }
+            },
+            FunctionFilter {
+                function filter(status: string): bool {
+                    return page.statusFilter === &quot;all&quot; || status === page.statusFilter
+                }
+            }
+        ]
+
+        sorters: [
+            StringSorter {
+                roleName: &quot;name&quot;
+                enabled: page.sortMode === &quot;nameAsc&quot; || page.sortMode === &quot;nameDesc&quot;
+                sortOrder: page.sortMode === &quot;nameDesc&quot; ? Qt.DescendingOrder : Qt.AscendingOrder
+            },
+            RoleSorter {
+                roleName: &quot;lastSeen&quot;
+                enabled: page.sortMode === &quot;timeAsc&quot; || page.sortMode === &quot;timeDesc&quot;
+                sortOrder: page.sortMode === &quot;timeDesc&quot; ? Qt.DescendingOrder : Qt.AscendingOrder
+            }
+        ]
+    }
+
+    Timer {
+        id: loadTimer
+        interval: Theme.loadingDelayMs
+        running: true
+        onTriggered: {
+            page.generateDevices()
+            page.loading = false
+            page.refreshFiltered()
+        }
+    }
+
+    function pad4(n) {
+        return (&quot;0000&quot; + n).slice(-4)
+    }
+
+    function generateDevices() {
+        const t0 = Date.now()
+        const kinds = [&quot;PLC&quot;, &quot;Sensor&quot;, &quot;Gateway&quot;, &quot;Meter&quot;, &quot;Drive&quot;]
+        devices.clear()
+        for (let i = 0; i &lt; Theme.mockDeviceCount; ++i) {
+            const mod = i % 10
+            const status = mod &lt; 7 ? &quot;online&quot; : (mod === 7 ? &quot;warning&quot; : &quot;offline&quot;)
+            devices.append({
+                &quot;deviceId&quot;: 1000 + i,
+                &quot;name&quot;: kinds[i % kinds.length] + &quot;-&quot; + pad4(i + 1),
+                &quot;address&quot;: (i % 3 === 0) ? (&quot;COM&quot; + (i % 8 + 1))
+                                         : (&quot;192.168.&quot; + (i % 4 + 1) + &quot;.&quot; + (i % 200 + 2)),
+                &quot;status&quot;: status,
+                &quot;firmware&quot;: &quot;v&quot; + (1 + i % 3) + &quot;.&quot; + (i % 10) + &quot;.&quot; + (i % 5),
+                &quot;lastSeen&quot;: (i * 37) % 720,
+                &quot;selected&quot;: false
+            })
+        }
+        generationMs = Date.now() - t0
+        selectedCount = 0
+        detailSourceRow = -1
+        detailDevice = null
+        statusMessage = qsTr(&quot;Loaded %1 devices in %2 ms&quot;).arg(devices.count).arg(generationMs)
+        console.log(&quot;[P4] loaded &quot; + devices.count + &quot; devices in &quot; + generationMs + &quot; ms&quot;)
+    }
+
+    function sourceRowForProxyRow(proxyRow) {
+        const proxyIndex = proxy.index(proxyRow, 0)
+        const sourceIndex = proxy.mapToSource(proxyIndex)
+        return sourceIndex ? sourceIndex.row : -1
+    }
+
+    function refreshFiltered() {
+        proxy.invalidate()
+        filteredCount = proxy.rowCount()
+    }
+
+    function updateSearch(text) {
+        const t0 = Date.now()
+        searchText = text
+        proxy.invalidate()
+        filteredCount = proxy.rowCount()
+        filterMs = Date.now() - t0
+        console.log(&quot;[P4] search=&#x27;&quot; + text + &quot;&#x27; -&gt; &quot; + filteredCount + &quot; rows in &quot; + filterMs + &quot; ms&quot;)
+    }
+
+    function setStatusFilter(value) {
+        const t0 = Date.now()
+        statusFilter = value
+        proxy.invalidate()
+        filteredCount = proxy.rowCount()
+        filterMs = Date.now() - t0
+        statusMessage = qsTr(&quot;Status filter: %1 (%2 rows)&quot;).arg(value).arg(filteredCount)
+    }
+
+    function setSortMode(mode) {
+        sortMode = mode
+        proxy.invalidateSorter()
+        statusMessage = qsTr(&quot;Sort mode: %1&quot;).arg(mode)
+    }
+
+    function resetFilters() {
+        statusBox.currentIndex = 0
+        sortBox.currentIndex = 0
+        searchField.text = &quot;&quot;
+        searchText = &quot;&quot;
+        statusFilter = &quot;all&quot;
+        sortMode = &quot;nameAsc&quot;
+        proxy.invalidate()
+        proxy.invalidateSorter()
+        filteredCount = proxy.rowCount()
+        filterMs = 0
+        statusMessage = qsTr(&quot;Filters reset&quot;)
+    }
+
+    function statusColor(status) {
+        return status === &quot;online&quot; ? Theme.colorSuccess
+             : status === &quot;warning&quot; ? Theme.colorWarning
+             : Theme.colorOffline
+    }
+
+    function statusLabel(status) {
+        return status === &quot;online&quot; ? qsTr(&quot;Online&quot;)
+             : status === &quot;warning&quot; ? qsTr(&quot;Warning&quot;)
+             : qsTr(&quot;Offline&quot;)
+    }
+
+    function formatLastSeen(minutes) {
+        if (minutes &lt;= 0)
+            return qsTr(&quot;just now&quot;)
+        if (minutes &lt; 60)
+            return qsTr(&quot;%1 min ago&quot;).arg(minutes)
+        const h = Math.floor(minutes / 60)
+        const m = minutes % 60
+        return m === 0 ? qsTr(&quot;%1 h ago&quot;).arg(h) : qsTr(&quot;%1 h %2 min ago&quot;).arg(h).arg(m)
+    }
+
+    function countSelected() {
+        let n = 0
+        for (let i = 0; i &lt; devices.count; ++i) {
+            if (devices.get(i).selected)
+                ++n
+        }
+        return n
+    }
+
+    function toggleSelected(sourceRow) {
+        if (sourceRow &lt; 0 || sourceRow &gt;= devices.count)
+            return
+        const item = devices.get(sourceRow)
+        devices.setProperty(sourceRow, &quot;selected&quot;, !item.selected)
+        selectedCount = countSelected()
+    }
+
+    function selectAllVisible() {
+        for (let i = 0; i &lt; proxy.rowCount(); ++i) {
+            const sourceRow = sourceRowForProxyRow(i)
+            if (sourceRow &gt;= 0 &amp;&amp; !devices.get(sourceRow).selected)
+                devices.setProperty(sourceRow, &quot;selected&quot;, true)
+        }
+        selectedCount = countSelected()
+        statusMessage = qsTr(&quot;Selected all visible devices&quot;)
+    }
+
+    function clearSelection() {
+        for (let i = 0; i &lt; devices.count; ++i) {
+            if (devices.get(i).selected)
+                devices.setProperty(i, &quot;selected&quot;, false)
+        }
+        selectedCount = 0
+        statusMessage = qsTr(&quot;Selection cleared&quot;)
+    }
+
+    function openDetail(sourceRow) {
+        if (sourceRow &lt; 0 || sourceRow &gt;= devices.count)
+            return
+        detailSourceRow = sourceRow
+        detailDevice = devices.get(sourceRow)
+    }
+
+    function closeDetail() {
+        detailSourceRow = -1
+        detailDevice = null
+    }
+
+    function refreshDetail() {
+        if (detailSourceRow &gt;= 0 &amp;&amp; detailSourceRow &lt; devices.count)
+            detailDevice = devices.get(detailSourceRow)
+        else
+            closeDetail()
+    }
+
+    function setDeviceStatus(sourceRow, newStatus) {
+        if (sourceRow &lt; 0 || sourceRow &gt;= devices.count)
+            return
+        devices.setProperty(sourceRow, &quot;status&quot;, newStatus)
+        devices.setProperty(sourceRow, &quot;lastSeen&quot;, 0)
+        refreshFiltered()
+        refreshDetail()
+        const d = devices.get(sourceRow)
+        statusMessage = qsTr(&quot;%1 %2&quot;).arg(d.name).arg(newStatus === &quot;online&quot; ? qsTr(&quot;connected&quot;) : qsTr(&quot;disconnected&quot;))
+    }
+
+    function connectDevice(sourceRow) {
+        setDeviceStatus(sourceRow, &quot;online&quot;)
+    }
+
+    function disconnectDevice(sourceRow) {
+        setDeviceStatus(sourceRow, &quot;offline&quot;)
+    }
+
+    function deleteDevice(sourceRow) {
+        if (sourceRow &lt; 0 || sourceRow &gt;= devices.count)
+            return
+        const name = devices.get(sourceRow).name
+        const wasSelected = devices.get(sourceRow).selected
+        if (sourceRow === detailSourceRow)
+            closeDetail()
+        else if (sourceRow &lt; detailSourceRow)
+            detailSourceRow -= 1
+        if (wasSelected)
+            selectedCount = Math.max(0, selectedCount - 1)
+        devices.remove(sourceRow)
+        refreshFiltered()
+        refreshDetail()
+        statusMessage = qsTr(&quot;Deleted %1&quot;).arg(name)
+    }
+
+    function setStatusForSelected(newStatus) {
+        if (selectedCount === 0)
+            return
+        let changed = 0
+        for (let i = 0; i &lt; devices.count; ++i) {
+            if (devices.get(i).selected) {
+                devices.setProperty(i, &quot;status&quot;, newStatus)
+                devices.setProperty(i, &quot;lastSeen&quot;, 0)
+                ++changed
+            }
+        }
+        refreshFiltered()
+        refreshDetail()
+        statusMessage = qsTr(&quot;Updated %1 devices&quot;).arg(changed)
+    }
+
+    function deleteSelected() {
+        if (selectedCount === 0)
+            return
+        let removed = 0
+        for (let i = devices.count - 1; i &gt;= 0; --i) {
+            if (devices.get(i).selected) {
+                devices.remove(i)
+                ++removed
+            }
+        }
+        selectedCount = 0
+        closeDetail()
+        refreshFiltered()
+        statusMessage = qsTr(&quot;Deleted %1 devices&quot;).arg(removed)
+    }
+
+    function showContextMenu(sourceRow, sceneX, sceneY) {
+        if (sourceRow &lt; 0 || sourceRow &gt;= devices.count)
+            return
+        contextMenu.sourceRow = sourceRow
+        contextMenu.deviceStatus = devices.get(sourceRow).status
+        contextMenu.popup(sceneX, sceneY)
+    }
+
+    Menu {
+        id: contextMenu
+
+        property int sourceRow: -1
+        property string deviceStatus: &quot;&quot;
+
+        MenuItem {
+            text: qsTr(&quot;Connect&quot;)
+            enabled: contextMenu.deviceStatus !== &quot;online&quot;
+            onTriggered: page.connectDevice(contextMenu.sourceRow)
+        }
+        MenuItem {
+            text: qsTr(&quot;Disconnect&quot;)
+            enabled: contextMenu.deviceStatus !== &quot;offline&quot;
+            onTriggered: page.disconnectDevice(contextMenu.sourceRow)
+        }
+        MenuItem {
+            text: qsTr(&quot;View details&quot;)
+            onTriggered: page.openDetail(contextMenu.sourceRow)
+        }
+        MenuSeparator {}
+        MenuItem {
+            text: qsTr(&quot;Delete&quot;)
+            onTriggered: page.deleteDevice(contextMenu.sourceRow)
+        }
+    }
+
+    Component {
+        id: deviceDelegate
+
+        Rectangle {
+            id: row
+
+            required property string name
+            required property string address
+            required property string status
+            required property string firmware
+            required property int lastSeen
+            required property bool selected
+            required property int index
+
+            width: listView.width
+            height: Theme.listRowHeight
+            radius: Theme.radiusM
+            color: row.selected ? Theme.colorSurfacePressed
+                 : rowHover.hovered ? Theme.colorSurfaceHover
+                 : Theme.colorSurface
+            border.width: Theme.borderWidth
+            border.color: row.selected ? Theme.colorAccent : Theme.colorBorder
+
+            HoverHandler { id: rowHover }
+
+            TapHandler {
+                acceptedButtons: Qt.LeftButton
+                onTapped: function(eventPoint, button) {
+                    const sourceRow = page.sourceRowForProxyRow(row.index)
+                    if (sourceRow &lt; 0)
+                        return
+                    page.toggleSelected(sourceRow)
+                    page.openDetail(sourceRow)
+                }
+            }
+            TapHandler {
+                acceptedButtons: Qt.RightButton
+                onTapped: function(eventPoint, button) {
+                    const sourceRow = page.sourceRowForProxyRow(row.index)
+                    page.showContextMenu(sourceRow, eventPoint.scenePosition.x, eventPoint.scenePosition.y)
+                }
+            }
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: Theme.spacingM
+                anchors.rightMargin: Theme.spacingM
+                spacing: Theme.spacingM
+
+                Rectangle {
+                    Layout.preferredWidth: Theme.selectionBoxSize
+                    Layout.preferredHeight: Theme.selectionBoxSize
+                    radius: Theme.radiusS
+                    color: row.selected ? Theme.colorAccent : Theme.colorTransparent
+                    border.width: Theme.borderWidth
+                    border.color: row.selected ? Theme.colorAccent : Theme.colorBorder
+
+                    Text {
+                        anchors.centerIn: parent
+                        visible: row.selected
+                        text: &quot;✓&quot;
+                        color: Theme.colorOnAccent
+                        font.pixelSize: Theme.fontSizeSmall
+                        font.bold: true
+                    }
+                }
+
+                Rectangle {
+                    Layout.preferredWidth: Theme.statusDotSize
+                    Layout.preferredHeight: Theme.statusDotSize
+                    radius: width / 2
+                    color: page.statusColor(row.status)
+                }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: Theme.nameColumnMinWidth
+                    spacing: 0
+
+                    Label {
+                        text: row.name
+                        color: Theme.colorText
+                        font.pixelSize: Theme.fontSizeBody
+                        font.bold: true
+                        elide: Text.ElideRight
+                        Layout.fillWidth: true
+                    }
+                    Label {
+                        text: row.address
+                        color: Theme.colorMuted
+                        font.pixelSize: Theme.fontSizeCaption
+                        elide: Text.ElideRight
+                        Layout.fillWidth: true
+                    }
+                }
+
+                Label {
+                    Layout.preferredWidth: Theme.firmwareColumnWidth
+                    text: row.firmware
+                    color: Theme.colorMuted
+                    font.pixelSize: Theme.fontSizeSmall
+                    font.family: &quot;monospace&quot;
+                }
+                Label {
+                    Layout.preferredWidth: Theme.timeColumnWidth
+                    text: page.formatLastSeen(row.lastSeen)
+                    color: Theme.colorMuted
+                    font.pixelSize: Theme.fontSizeSmall
+                    horizontalAlignment: Text.AlignRight
+                }
+                Label {
+                    Layout.preferredWidth: Theme.statusColumnWidth
+                    text: page.statusLabel(row.status)
+                    color: page.statusColor(row.status)
+                    font.pixelSize: Theme.fontSizeSmall
+                    font.bold: true
+                    horizontalAlignment: Text.AlignRight
+                }
+            }
+        }
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: Theme.pageMargin
+        spacing: Theme.spacingM
+
+        // ---- 过滤 / 排序栏 ----
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: filterRow.implicitHeight + Theme.spacingM * 2
+            radius: Theme.radiusM
+            color: Theme.colorSurface
+            border.width: Theme.borderWidth
+            border.color: Theme.colorBorder
+
+            RowLayout {
+                id: filterRow
+                anchors.fill: parent
+                anchors.margins: Theme.spacingM
+                spacing: Theme.spacingS
+
+                TextField {
+                    id: searchField
+                    Layout.fillWidth: true
+                    implicitHeight: Theme.controlHeight
+                    placeholderText: qsTr(&quot;Search name or address (Esc to clear)&quot;)
+                    placeholderTextColor: Theme.colorMuted
+                    color: Theme.colorText
+                    selectionColor: Theme.colorAccent
+                    selectedTextColor: Theme.colorOnAccent
+                    font.pixelSize: Theme.fontSizeBody
+                    leftPadding: Theme.spacingS
+                    rightPadding: Theme.spacingS
+                    enabled: !page.loading
+
+                    background: Rectangle {
+                        radius: Theme.radiusS
+                        color: Theme.colorSurface
+                        border.width: Theme.borderWidth
+                        border.color: searchField.activeFocus ? Theme.colorAccent : Theme.colorBorder
+                    }
+
+                    onTextChanged: page.updateSearch(text)
+                    Keys.onPressed: function(event) {
+                        if (event.key === Qt.Key_Escape) {
+                            text = &quot;&quot;
+                            event.accepted = true
+                        }
+                    }
+                }
+
+                Label {
+                    text: qsTr(&quot;Status&quot;)
+                    color: Theme.colorMuted
+                    font.pixelSize: Theme.fontSizeSmall
+                }
+                ComboBox {
+                    id: statusBox
+                    implicitWidth: 130
+                    enabled: !page.loading
+                    model: [qsTr(&quot;All statuses&quot;), qsTr(&quot;Online&quot;), qsTr(&quot;Offline&quot;), qsTr(&quot;Warning&quot;)]
+                    onActivated: (index) =&gt; page.setStatusFilter(page.statusValues[index])
+                }
+
+                Label {
+                    text: qsTr(&quot;Sort&quot;)
+                    color: Theme.colorMuted
+                    font.pixelSize: Theme.fontSizeSmall
+                }
+                ComboBox {
+                    id: sortBox
+                    implicitWidth: 150
+                    enabled: !page.loading
+                    model: [qsTr(&quot;Name A → Z&quot;), qsTr(&quot;Name Z → A&quot;), qsTr(&quot;Last seen ↑&quot;), qsTr(&quot;Last seen ↓&quot;)]
+                    onActivated: (index) =&gt; page.setSortMode(page.sortValues[index])
+                }
+            }
+        }
+
+        // ---- 统计 / 批量操作栏 ----
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: batchRow.implicitHeight + Theme.spacingM * 2
+            radius: Theme.radiusM
+            color: Theme.colorSurface
+            border.width: Theme.borderWidth
+            border.color: Theme.colorBorder
+
+            RowLayout {
+                id: batchRow
+                anchors.fill: parent
+                anchors.margins: Theme.spacingM
+                spacing: Theme.spacingS
+
+                Label {
+                    text: page.loading ? qsTr(&quot;Loading…&quot;)
+                                       : qsTr(&quot;Showing %1 / %2&quot;).arg(page.filteredCount).arg(page.totalCount)
+                    color: Theme.colorText
+                    font.pixelSize: Theme.fontSizeSmall
+                    font.bold: true
+                }
+                Label {
+                    Layout.leftMargin: Theme.spacingM
+                    text: qsTr(&quot;Selected: %1&quot;).arg(page.selectedCount)
+                    color: Theme.colorMuted
+                    font.pixelSize: Theme.fontSizeSmall
+                }
+                Label {
+                    Layout.leftMargin: Theme.spacingM
+                    text: qsTr(&quot;Filter: %1 ms&quot;).arg(page.filterMs)
+                    color: Theme.colorMuted
+                    font.pixelSize: Theme.fontSizeSmall
+                }
+
+                Item { Layout.fillWidth: true }
+
+                AppButton {
+                    label: qsTr(&quot;Select all&quot;)
+                    variant: &quot;secondary&quot;
+                    enabled: !page.loading &amp;&amp; page.filteredCount &gt; 0
+                    onClicked: page.selectAllVisible()
+                }
+                AppButton {
+                    label: qsTr(&quot;Clear&quot;)
+                    variant: &quot;secondary&quot;
+                    enabled: page.selectedCount &gt; 0
+                    onClicked: page.clearSelection()
+                }
+                AppButton {
+                    label: qsTr(&quot;Connect&quot;)
+                    enabled: page.selectedCount &gt; 0
+                    onClicked: page.setStatusForSelected(&quot;online&quot;)
+                }
+                AppButton {
+                    label: qsTr(&quot;Disconnect&quot;)
+                    variant: &quot;secondary&quot;
+                    enabled: page.selectedCount &gt; 0
+                    onClicked: page.setStatusForSelected(&quot;offline&quot;)
+                }
+                AppButton {
+                    label: qsTr(&quot;Delete&quot;)
+                    variant: &quot;danger&quot;
+                    enabled: page.selectedCount &gt; 0
+                    onClicked: page.deleteSelected()
+                }
+            }
+        }
+
+        // ---- 列表 + 详情侧栏 ----
+        SplitView {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            orientation: Qt.Horizontal
+
+            Rectangle {
+                SplitView.fillWidth: true
+                SplitView.minimumWidth: 360
+                radius: Theme.radiusM
+                color: Theme.colorSurface
+                border.width: Theme.borderWidth
+                border.color: Theme.colorBorder
+                clip: true
+
+                ListView {
+                    id: listView
+                    anchors.fill: parent
+                    anchors.margins: Theme.spacingXs
+                    visible: !page.loading &amp;&amp; page.filteredCount &gt; 0
+                    clip: true
+                    spacing: Theme.spacingXs
+                    model: proxy
+                    cacheBuffer: Theme.listCacheBuffer
+                    reuseItems: true
+                    delegate: deviceDelegate
+                }
+
+                // 空状态
+                ColumnLayout {
+                    anchors.centerIn: parent
+                    visible: !page.loading &amp;&amp; page.filteredCount === 0
+                    spacing: Theme.spacingM
+
+                    Label {
+                        text: qsTr(&quot;No devices match the current filters&quot;)
+                        color: Theme.colorMuted
+                        font.pixelSize: Theme.fontSizeBody
+                        Layout.alignment: Qt.AlignHCenter
+                    }
+                    AppButton {
+                        label: qsTr(&quot;Reset filters&quot;)
+                        variant: &quot;secondary&quot;
+                        Layout.alignment: Qt.AlignHCenter
+                        onClicked: page.resetFilters()
+                    }
+                }
+
+                // 加载骨架屏
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: Theme.spacingM
+                    visible: page.loading
+                    spacing: Theme.spacingS
+
+                    Label {
+                        text: qsTr(&quot;Generating %1 mock devices…&quot;).arg(Theme.mockDeviceCount)
+                        color: Theme.colorMuted
+                        font.pixelSize: Theme.fontSizeSmall
+                    }
+                    Repeater {
+                        model: 6
+                        Rectangle {
+                            Layout.fillWidth: true
+                            implicitHeight: Theme.listRowHeight
+                            radius: Theme.radiusM
+                            color: Theme.colorSurfacePressed
+
+                            SequentialAnimation on opacity {
+                                running: page.loading
+                                loops: Animation.Infinite
+                                NumberAnimation { from: 1.0; to: Theme.pulseMinOpacity; duration: Theme.pulseDuration }
+                                NumberAnimation { from: Theme.pulseMinOpacity; to: 1.0; duration: Theme.pulseDuration }
+                            }
+                        }
+                    }
+                    Item { Layout.fillHeight: true }
+                }
+            }
+
+            // 详情侧栏
+            Rectangle {
+                id: detailPanel
+                visible: page.detailSourceRow &gt;= 0
+                SplitView.preferredWidth: Theme.detailPanelWidth
+                SplitView.minimumWidth: 220
+                SplitView.maximumWidth: 360
+                radius: Theme.radiusM
+                color: Theme.colorSurface
+                border.width: Theme.borderWidth
+                border.color: Theme.colorBorder
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: Theme.spacingM
+                    spacing: Theme.spacingS
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: Theme.spacingS
+                        Label {
+                            text: qsTr(&quot;Device details&quot;)
+                            color: Theme.colorText
+                            font.pixelSize: Theme.fontSizeTitle
+                            font.bold: true
+                            Layout.fillWidth: true
+                        }
+                        AppButton {
+                            label: qsTr(&quot;Close&quot;)
+                            variant: &quot;secondary&quot;
+                            onClicked: page.closeDetail()
+                        }
+                    }
+                    Rectangle {
+                        Layout.fillWidth: true
+                        implicitHeight: Theme.dividerHeight
+                        color: Theme.colorBorder
+                    }
+                    GridLayout {
+                        Layout.fillWidth: true
+                        Layout.alignment: Qt.AlignTop
+                        columns: 2
+                        columnSpacing: Theme.spacingM
+                        rowSpacing: Theme.spacingS
+
+                        Label { text: qsTr(&quot;Name&quot;); color: Theme.colorMuted; font.pixelSize: Theme.fontSizeSmall }
+                        Label {
+                            text: page.detailDevice ? page.detailDevice.name : &quot;&quot;
+                            color: Theme.colorText
+                            font.pixelSize: Theme.fontSizeSmall
+                            font.bold: true
+                            Layout.fillWidth: true
+                            elide: Text.ElideRight
+                        }
+                        Label { text: qsTr(&quot;Address&quot;); color: Theme.colorMuted; font.pixelSize: Theme.fontSizeSmall }
+                        Label {
+                            text: page.detailDevice ? page.detailDevice.address : &quot;&quot;
+                            color: Theme.colorText
+                            font.pixelSize: Theme.fontSizeSmall
+                            Layout.fillWidth: true
+                            elide: Text.ElideRight
+                        }
+                        Label { text: qsTr(&quot;Status&quot;); color: Theme.colorMuted; font.pixelSize: Theme.fontSizeSmall }
+                        Label {
+                            text: page.detailDevice ? page.statusLabel(page.detailDevice.status) : &quot;&quot;
+                            color: page.detailDevice ? page.statusColor(page.detailDevice.status) : Theme.colorMuted
+                            font.pixelSize: Theme.fontSizeSmall
+                            font.bold: true
+                        }
+                        Label { text: qsTr(&quot;Firmware&quot;); color: Theme.colorMuted; font.pixelSize: Theme.fontSizeSmall }
+                        Label {
+                            text: page.detailDevice ? page.detailDevice.firmware : &quot;&quot;
+                            color: Theme.colorText
+                            font.pixelSize: Theme.fontSizeSmall
+                            font.family: &quot;monospace&quot;
+                        }
+                        Label { text: qsTr(&quot;Last seen&quot;); color: Theme.colorMuted; font.pixelSize: Theme.fontSizeSmall }
+                        Label {
+                            text: page.detailDevice ? page.formatLastSeen(page.detailDevice.lastSeen) : &quot;&quot;
+                            color: Theme.colorText
+                            font.pixelSize: Theme.fontSizeSmall
+                        }
+                        Label { text: qsTr(&quot;Selected&quot;); color: Theme.colorMuted; font.pixelSize: Theme.fontSizeSmall }
+                        Label {
+                            text: page.detailDevice ? (page.detailDevice.selected ? qsTr(&quot;Yes&quot;) : qsTr(&quot;No&quot;)) : &quot;&quot;
+                            color: Theme.colorText
+                            font.pixelSize: Theme.fontSizeSmall
+                        }
+                    }
+                    Rectangle {
+                        Layout.fillWidth: true
+                        implicitHeight: Theme.dividerHeight
+                        color: Theme.colorBorder
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: Theme.spacingS
+
+                        AppButton {
+                            label: qsTr(&quot;Connect&quot;)
+                            enabled: !!page.detailDevice &amp;&amp; page.detailDevice.status !== &quot;online&quot;
+                            onClicked: page.connectDevice(page.detailSourceRow)
+                        }
+                        AppButton {
+                            label: qsTr(&quot;Disconnect&quot;)
+                            variant: &quot;secondary&quot;
+                            enabled: !!page.detailDevice &amp;&amp; page.detailDevice.status !== &quot;offline&quot;
+                            onClicked: page.disconnectDevice(page.detailSourceRow)
+                        }
+                        AppButton {
+                            label: qsTr(&quot;Delete&quot;)
+                            variant: &quot;danger&quot;
+                            onClicked: page.deleteDevice(page.detailSourceRow)
+                        }
+                    }
+                    Item { Layout.fillHeight: true }
+                }
+            }
+        }
+
+        // ---- 页脚状态栏 ----
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: footerRow.implicitHeight + Theme.spacingS * 2
+            radius: Theme.radiusM
+            color: Theme.colorSurface
+            border.width: Theme.borderWidth
+            border.color: Theme.colorBorder
+
+            RowLayout {
+                id: footerRow
+                anchors.fill: parent
+                anchors.margins: Theme.spacingS
+                spacing: Theme.spacingM
+
+                Label {
+                    text: page.statusMessage
+                    color: Theme.colorMuted
+                    font.pixelSize: Theme.fontSizeSmall
+                    Layout.fillWidth: true
+                    elide: Text.ElideRight
+                }
+                Label {
+                    text: qsTr(&quot;Last filter: %1 ms&quot;).arg(page.filterMs)
+                    color: Theme.colorMuted
+                    font.pixelSize: Theme.fontSizeSmall
+                }
+            }
+        }
+    }
+}</code></pre></details>
+
+<!-- ============================================================ -->
+<h2 id="s12">12. 第 12 步：qmllint 与警告清零</h2>
+<pre><code>cd projects/04-devicelist
+cmake --build --preset linux --target DeviceList_qmllint
+# Windows: D:/Qt/Tools/CMake_64/bin/cmake.exe --build --preset windows --target DeviceList_qmllint</code></pre>
+<p>本周常见警告/报错及修法：</p>
+<table>
+  <tr><th>警告/错误</th><th>原因</th><th>修法</th></tr>
+  <tr><td><code>Type Theme not declared as singleton in qmldir ...</code> / <code>Member "colorBg" not found on type "Theme"</code></td><td>复制 Theme.qml 后忘了在新工程的 CMakeLists 里声明单例</td><td>加 <code>set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)</code>，重新 configure</td></tr>
+  <tr><td><code>Unqualified access [unqualified]</code></td><td>在 <code>FunctionFilter</code> 函数或 delegate/TapHandler 里引用外层 id（<code>page</code>、<code>proxy</code>）</td><td>文件顶部加 <code>pragma ComponentBehavior: Bound</code>；引用写全 <code>page.xxx</code></td></tr>
+  <tr><td><code>Component is missing required property ... [required]</code></td><td><code>AppButton</code> 没传 <code>label</code>，或 delegate 未声明模型 role</td><td>补传 label；delegate 的 role 全部用 <code>required property</code> 显式声明</td></tr>
+  <tr><td>运行时 <code>TypeError: Cannot read property ... of undefined</code>（在 proxy/FunctionFilter 里）</td><td>Filter 函数里参数名写错（与 role 名不一致）或 role 不存在</td><td>参数名与 <code>ListModel</code> role 完全一致（区分大小写）并带类型注解</td></tr>
+  <tr><td>搜索结果不更新 / 改了筛选条件列表不动</td><td>FunctionFilter 使用的外部 QML 属性变了但没调 <code>proxy.invalidate()</code></td><td>在属性变化处调用 <code>proxy.invalidate()</code>，再刷新 <code>filteredCount = proxy.rowCount()</code></td></tr>
+  <tr><td><code>Detected anchors on an item that is managed by a layout</code></td><td>Layout 子项写了 anchors</td><td>改用 <code>Layout.fillWidth/fillHeight/margins/alignment</code>；SplitView 子项用 <code>SplitView.*</code> 附加属性</td></tr>
+  <tr><td>点行操作了错误的设备</td><td>delegate 里的 <code>sourceRow</code> 做成了派生绑定，<code>reuseItems</code> 复用/排序后索引过期</td><td>点击/菜单回调里用当前 <code>index</code> 即时 <code>page.sourceRowForProxyRow(index)</code>（见第 6 步）</td></tr>
+  <tr><td>删除了错误的行 / 少删了行</td><td>正向遍历删除 <code>ListModel</code>，下标前移导致跳过</td><td>从后往前遍历删除（<code>for (let i = count - 1; i &gt;= 0; --i)</code>）</td></tr>
+  <tr><td>点击行后详情不刷新状态</td><td>直接绑定 <code>devices.get(row)</code> 的快照对象，<code>setProperty</code> 不会重算</td><td>用 <code>detailDevice</code> 属性，改数据后调用 <code>refreshDetail()</code> 重新赋值</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="s13">13. 验收清单与扩展练习</h2>
+
+<h3>13.1 验收（第 4 周末）</h3>
+<ul>
+  <li>[ ] 1000 条模拟设备（名称、地址、状态、固件版本、最后在线）可加载，骨架屏 → 列表显示，控制台与页脚有生成耗时</li>
+  <li>[ ] 搜索框实时过滤（名称/地址），输入无卡顿（记录每次 <code>filterMs</code>，1000 条目标 &lt; 100 ms；本机实测 1~5 ms）</li>
+  <li>[ ] 状态筛选（在线/离线/告警）+ 排序（名称/最后在线升/降）与搜索组合生效</li>
+  <li>[ ] 右键菜单（连接、断开、查看详情、删除）可用且菜单项按状态置灰</li>
+  <li>[ ] 多选与批量操作（Select all 当前可见 / Clear / Connect / Disconnect / Delete）状态与模型一致</li>
+  <li>[ ] 空状态（提示 + Reset filters）与加载骨架屏正常</li>
+  <li>[ ] 详情侧栏（SplitView）显示选中设备字段并支持 Connect/Disconnect/Delete/Close</li>
+  <li>[ ] 1000 条滚动流畅：用 Qt Creator **QML Profiler** 录制快速滚动，帧率稳定 60 fps（记录到 README/笔记）</li>
+  <li>[ ] 记录「QML 侧过滤 1000 条 / 10000 条」的实测数据（生成耗时、过滤耗时、重排耗时），写明「变慢」结论，引出第 5 周 C++ 模型</li>
+  <li>[ ] <code>DeviceList_qmllint</code> 零警告</li>
+  <li>[ ] 组件内/页面内尺寸间距尽量用 Theme token；<code>Theme.qml</code> 单例注册正确</li>
+</ul>
+
+<h3>13.2 扩展练习（做完再打 tag）</h3>
+<ol>
+  <li><b>性能对比实验</b>：临时把 <code>reuseItems</code> 改 false、<code>cacheBuffer</code> 改 0，用 QML Profiler 与滚动体感对比；再把 <code>mockDeviceCount</code> 调成 10000 记录过滤耗时曲线。</li>
+  <li><b>批量操作作用于筛选结果</b>：加一个「Connect all visible / Disconnect all visible」按钮，遍历 proxy 行映射源行后批量改状态（注意只影响当前筛选）。</li>
+  <li><b>GridView 视图切换</b>：在列表上方加一个 List/Grid 切换按钮，同一数据源换 <code>GridView</code> 卡片 delegate（注意与 ListView 时不同的 <code>cellWidth/cellHeight</code> 与复用行为）。</li>
+  <li><b>状态统计 chips</b>：在工具栏显示 Online/Warning/Offline 各自数量（可从 <code>devices</code> 统计，或用 <code>ValueFilter</code> + 代理行数），点击 chip 直接筛选该状态。</li>
+  <li><b>TableView + ItemSelectionModel 预习</b>：查 Qt 文档了解 <code>TableView</code> 与 <code>ItemSelectionModel</code> 的 API（<code>selectionModel</code>、<code>select(index, flags)</code>、<code>selectedIndexes</code>），为第 5 周换成 C++ 多列模型做准备。</li>
+  <li><b>搜索防抖（可选）</b>：把实时过滤改成 150ms 防抖（不要丢最后一次），对比输入长字符串时的过滤次数与体感；记录在笔记里，作为第 5 周前的备选方案。</li>
+</ol>
+
+<h3>13.3 写复盘笔记与面试问答</h3>
+
+<pre><code># 第 4 周：设备列表（纯 QML 假数据）
+
+## 做了什么
+- 项目路径：
+- 功能清单：数据生成 / 搜索 / 筛选 / 排序 / 多选 / 右键菜单 / 详情 / 空状态 / 加载状态
+- 实测数据：
+  | 数据量 | 生成 | 过滤 | 重排 |
+  |---|---|---|---|
+
+## 三个新认知
+1.
+2.
+3.
+
+## 踩坑记录
+| 现象 | 原因 | 解决 | 最小复现 |
+|---|---|---|---|
+
+## 自测
+- ListView / GridView / TableView 选择：
+- proxy → source 行映射为什么不能做派生绑定：
+- FunctionFilter 外部属性变化为什么要 invalidate：
+- QML 侧过滤变慢的数据与结论：
+- qmllint 结果：</code></pre>
+
+<p>同时在 <code>docs/interview/week-04.md</code> 整理本周知识点与面试问答（结构见 <code>docs/interview/README.md</code>）。</p>
+
+<h3>13.4 打标签</h3>
+<pre><code>git add projects/04-devicelist
+git commit -m "P4: 设备列表（纯 QML 假数据）"
+git tag p4-done</code></pre>
+
+<!-- ============================================================ -->
+<h2 id="s14">14. 知识点索引 + 排错手册 + 自测</h2>
+
+<h3>14.1 概念 → 出现位置</h3>
+<table>
+  <tr><th>概念</th><th>在哪里用到</th><th>一句话</th></tr>
+  <tr><td><code>ListModel</code> / <code>append/remove/setProperty/get</code></td><td>DevicePage 的 <code>devices</code></td><td>QML 侧轻量模型；<code>get()</code> 是 JS 快照，改数据用 <code>setProperty</code> 并注意删除时倒序</td></tr>
+  <tr><td><code>ListView</code></td><td>列表区域</td><td>一维列表；<code>model: proxy</code>、<code>delegate</code>、<code>cacheBuffer</code>、<code>reuseItems</code></td></tr>
+  <tr><td>delegate 的 <code>required property</code> / <code>index</code></td><td>deviceDelegate</td><td>显式接模型 role；复用时会更新（含 index），派生绑定要小心</td></tr>
+  <tr><td><code>SortFilterProxyModel</code></td><td>proxy</td><td>QML 侧 Qt 6.10+ 代理模型（Technology preview）；支持 QAbstractItemModel 源</td></tr>
+  <tr><td><code>FunctionFilter</code></td><td>两个 filter</td><td>函数参数名 = role 名，带类型注解；外部属性变化要 <code>invalidate()</code>；多个 filter 为 AND</td></tr>
+  <tr><td><code>StringSorter</code> / <code>RoleSorter</code></td><td>sorters</td><td>名字按字符串、时间按数值排序；<code>enabled</code>/<code>sortOrder</code> 绑定 sortMode；切换调 <code>invalidateSorter()</code></td></tr>
+  <tr><td><code>proxy.index(row,0)</code> + <code>mapToSource()</code></td><td>sourceRowForProxyRow</td><td>代理行 → 源行；操作源模型（setProperty/remove）必须用源行号</td></tr>
+  <tr><td><code>TapHandler</code> / <code>HoverHandler</code></td><td>delegate 行</td><td>左右键点击 / 悬停状态；左键切换选中并打开详情，右键弹菜单</td></tr>
+  <tr><td><code>Menu</code> / <code>MenuItem</code></td><td>右键菜单</td><td>一个共享 Menu + <code>popup(sceneX, sceneY)</code>；MenuItem 可 <code>enabled</code></td></tr>
+  <tr><td><code>SplitView</code></td><td>列表 + 详情侧栏</td><td>可拖动分隔；<code>SplitView.fillWidth/preferredWidth/minimumWidth</code>；右侧 visible 控制显隐</td></tr>
+  <tr><td><code>Keys</code></td><td>搜索框 Esc</td><td>仅当搜索框有 activeFocus；清空并 <code>event.accepted = true</code></td></tr>
+  <tr><td>空状态 / 加载状态 / 骨架屏</td><td>列表区域</td><td>用 <code>loading</code>、<code>filteredCount</code> 两个显式状态驱动，避免直接绑定 <code>proxy.rowCount()</code></td></tr>
+  <tr><td><code>cacheBuffer</code> / <code>reuseItems</code></td><td>ListView 配置</td><td>预创建缓冲 + 复用池；delegate 必须无状态</td></tr>
+  <tr><td>QML Profiler</td><td>验收</td><td>Qt Creator Analyze → QML Profiler 录滚动帧率</td></tr>
+</table>
+
+<h3>14.2 排错手册</h3>
+<table>
+  <tr><th>现象</th><th>原因</th><th>处理</th></tr>
+  <tr><td>搜索/状态筛选/排序不生效</td><td>FunctionFilter 里用了外部属性但没 <code>proxy.invalidate()</code>；或函数参数名与 role 不一致</td><td>属性变化处调用 <code>invalidate()</code>；参数名严格匹配 role 且带类型注解</td></tr>
+  <tr><td>过滤后 <code>Showing</code> 数量/空状态不更新</td><td><code>proxy.rowCount()</code> 不是属性，绑定不会重算</td><td>每次 invalidate 后手动 <code>filteredCount = proxy.rowCount()</code></td></tr>
+  <tr><td>点到的行和详情显示的设备对不上</td><td>delegate 里 <code>sourceRow</code> 派生绑定在复用/排序后过期</td><td>在点击回调里用当时的 <code>row.index</code> 计算 <code>sourceRowForProxyRow</code></td></tr>
+  <tr><td>删除了多项但少删/错删</td><td>正序遍历 <code>remove</code>，下标前移</td><td>倒序删除</td></tr>
+  <tr><td>详情面板状态不刷新</td><td>绑定 <code>devices.get(...)</code> 快照对象</td><td>维护 <code>detailDevice</code> 并在每次修改后 <code>refreshDetail()</code></td></tr>
+  <tr><td>滚动时出现空白/卡顿或 delegate 状态串到别的行</td><td><code>cacheBuffer</code> 太小；<code>reuseItems</code> 下 delegate 存了内部状态</td><td>设置合理 <code>cacheBuffer</code>；去掉 delegate 内部状态或用 <code>ListView.onPooled/onReused</code></td></tr>
+  <tr><td>右键菜单不弹出/位置不对</td><td><code>popup()</code> 未传坐标或坐标用 item 局部坐标</td><td>用 <code>eventPoint.scenePosition</code> 调 <code>contextMenu.popup(x, y)</code></td></tr>
+  <tr><td>空状态出现但列表还在/反之</td><td>条件只看了 <code>filteredCount</code> 没看 <code>loading</code></td><td><code>visible: !loading &amp;&amp; filteredCount === 0</code>；ListView <code>visible: !loading &amp;&amp; filteredCount &gt; 0</code></td></tr>
+  <tr><td>SplitView 右侧面板显示后左侧被挤没/宽度异常</td><td>没设 <code>SplitView.fillWidth</code> 或 minimumWidth</td><td>左侧 <code>SplitView.fillWidth: true</code> + <code>SplitView.minimumWidth</code>；右侧 <code>SplitView.preferredWidth/minimumWidth/maximumWidth</code></td></tr>
+</table>
+
+<h3>14.3 学完自测（先答，再看答案）</h3>
+
+<details>
+  <summary>Q1：ListView、GridView、TableView 怎么选？</summary>
+  <p>一维列表（设备列表、日志）用 ListView；网格卡片/图标墙用 GridView；需要多列表头、列宽、行列选择时用 TableView（需要一个多列 QAbstractItemModel，QML ListModel 只有 1 列，通常配合 C++ QAbstractTableModel 与 ItemSelectionModel）。本周纯 QML 假数据的数据模型是 ListModel，因此主视图用 ListView + 多字段 delegate。</p>
+</details>
+
+<details>
+  <summary>Q2：delegate 里的 <code>required property</code> 和 <code>index</code> 有什么作用？复用时的注意点？</summary>
+  <p>required property 用来显式声明从模型注入的 role（配合 <code>pragma ComponentBehavior: Bound</code>，漏写/拼错 qmllint 会报错），index 是当前行号。开启 <code>reuseItems</code> 后 delegate 会被不同行复用，模型 role 和 index 会被更新，但<b>不要在 delegate 里存额外状态</b>（或监听 <code>ListView.onPooled</code>/<code>onReused</code> 重置）；由 index 派生的绑定可能不对（见第 6 步 sourceRow 的坑），点击操作时用当前 index 即时算。</p>
+</details>
+
+<details>
+  <summary>Q3：QML 侧 SortFilterProxyModel 怎么配过滤和排序？为什么改了筛选条件要调用 <code>invalidate()</code>？</summary>
+  <p><code>import QtQml.Models</code>；<code>sourceModel</code> 设源模型；<code>filters</code> 放 <code>FunctionFilter</code>（函数名必须 <code>filter</code>，参数名对应 role 并带类型注解）或 <code>ValueFilter</code>/<code>RangeFilter</code>/<code>RegExpFilter</code> 等；<code>sorters</code> 放 <code>StringSorter</code>/<code>RoleSorter</code> 并绑定 enabled/sortOrder。FunctionFilter 不会自动追踪函数体内读到的 QML 属性（如 searchText/statusFilter），属性变了必须 <code>proxy.invalidate()</code>，排序变化调 <code>invalidateSorter()</code>。</p>
+</details>
+
+<details>
+  <summary>Q4：代理行和源行有什么区别？什么时候需要 <code>mapToSource</code>？</summary>
+  <p>过滤/排序后，ListView 的 <code>index</code> 是代理模型的行号，源 ListModel 的行号不同。要修改/删除源 ListModel（<code>setProperty</code>/<code>remove</code>）或打开详情时，必须把代理行映射回源行：<code>proxy.index(row, 0)</code> 得代理索引，<code>proxy.mapToSource(...)</code> 得源索引，取 <code>.row</code>。ListModel 的 <code>get/setProperty/remove</code> 都按源行号操作。</p>
+</details>
+
+<details>
+  <summary>Q5：批量删除 ListModel 元素为什么必须倒序遍历？</summary>
+  <p><code>devices.remove(i)</code> 后所有后续元素下标前移；正向遍历时 <code>i</code> 自增会跳过紧跟在被删元素后的那一项。倒序 <code>for (let i = count - 1; i &gt;= 0; --i)</code> 保证删除不影响尚未检查的较小下标。</p>
+</details>
+
+<details>
+  <summary>Q6：<code>cacheBuffer</code> 和 <code>reuseItems</code> 各自解决什么问题？代价是什么？</summary>
+  <p><code>cacheBuffer</code>（像素）在可视区上下预先创建 delegate，减少快速滚动时现创建造成的卡顿/露白，代价是内存与初始化时间；<code>reuseItems: true</code> 把滚出缓冲区的 delegate 放进复用池给新行复用，减少创建/销毁开销，代价是 delegate 必须无状态，动画需在 <code>onPooled</code> 暂停、<code>onReused</code> 恢复。根上的优化还是控制 delegate 复杂度。</p>
+</details>
+
+<details>
+  <summary>Q7：加载状态/骨架屏/空状态为什么不能直接绑定 <code>proxy.rowCount()</code>？</summary>
+  <p><code>rowCount()</code> 是方法调用，不是带通知的信号属性，QML 绑定只会在它读到的属性变化时重算；过滤/删除后调用 rowCount() 值变了不会触发界面刷新。所以用显式的 <code>property int filteredCount</code>，在每次 invalidate/增删后更新它，再让 <code>loading</code> 与 <code>filteredCount</code> 两个属性驱动 UI。</p>
+</details>
+
+<details>
+  <summary>Q8：什么时候应该把过滤/排序从 QML 移到 C++？</summary>
+  <p>当数据量和交互频率让 QML/JS 在 GUI 线程的过滤/排序耗时接近或超过一帧预算（16ms）时（例如 1,000 条约 1~5 ms 还能接受，10,000 条清空搜索重排约 60ms 已经明显卡顿），或者数据来自串口/网络/数据库需要增量更新、分页、后台线程时。第 5 周会把 DeviceModel 换成 C++（QAbstractListModel/Service + 排序过滤代理），QML 仅保留展示与交互。</p>
+</details>
+
+</main>
+
+<footer>
+  <p>配套文档：<code>QML学习方案.md</code> 第 4 周 · P4。上一周：P3 组件库与主题。下一周：P5 C++ DeviceModel + Service（关键周，阶段 B 深入）。</p>
+  <p>遇到文档没覆盖的问题，先记到 <code>docs/notes/week-04.md</code> 的踩坑表里，再回头补文档；知识点与面试问答记到 <code>docs/interview/week-04.md</code>。</p>
+</footer>
+
+</body>
+</html>
