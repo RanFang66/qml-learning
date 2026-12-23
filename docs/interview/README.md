@@ -25,3 +25,4 @@
 |---|---|---|---|
 | 1 | QML 语法、属性绑定、信号、组件生命周期 | P1 绑定实验台 | [week-01.md](week-01.md) |
 | 2 | 布局、自适应、高 DPI、StackView、快捷键与焦点 | P2 响应式设备仪表盘外壳 | [week-02.md](week-02.md) |
+| 3 | Controls 定制、组件 API、QML 单例与主题 | P3 组件库与主题 | [week-03.md](week-03.md) |
