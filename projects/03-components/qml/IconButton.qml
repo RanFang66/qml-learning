@@ -3,13 +3,18 @@ import QtQuick.Controls.Basic
 
 /*!
     \qmltype IconButton
-    \brief square icon button
+    \inqmlmodule ComponentGallery
+    \inherits Button
+    \brief A square icon button that renders a glyph with the application icon font.
 
-    \b API
-    \list
-    \li \c required property string glyph -- display text
-    \li inherited from button: \c enabled \c onClicked, \c checkable / \c checked 
-    \endlist
+    IconButton renders the glyph with the icon font loaded by \l Theme and
+    colors it according to the button state.
+
+    \qmlproperty string IconButton::glyph
+    This property holds the glyph (text) displayed on the button. It is a
+    required property.
+
+    \sa AppButton, Theme
 */
 
 Button {
@@ -25,6 +30,8 @@ Button {
     contentItem: Text {
         text: root.glyph
         font.pixelSize: Theme.fontSizeTitle
+        font.family: Theme.iconFontFamily
+    
         color: !root.enabled ? Theme.colorMuted
             : (root.down || root.checked) ? Theme.colorAccent
             : root.hovered ? Theme.colorAccent

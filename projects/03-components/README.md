@@ -38,21 +38,24 @@ Week 3 的练习工程：手写 8 个可复用 QML 组件 + 一个支持 dark / 
 
 | 组件 | 必填 / 关键 API | 信号 / 方法 | 依赖 |
 |---|---|---|---|
-| **AppButton** | `required property string label`；`variant: "primary" \| "secondary" \| "danger"`；继承 Button 的 `enabled` / `checkable` / `checked` | 继承 `clicked()` | Theme |
-| **IconButton** | `required property string glyph`；方形固定尺寸；继承 Button | 继承 `clicked()` | Theme |
+| **AppButton** | `required property string label`；`variant: "primary" \| "secondary" \| "danger" \| "ghost"`；继承 Button 的 `enabled` / `checkable` / `checked` | 继承 `clicked()` | Theme |
+| **IconButton** | `required property string glyph`；方形固定尺寸；继承 Button | 继承 `clicked()` | Theme（含 `iconFont`） |
 | **StatusLed** | `required property bool online` | — | Theme |
-| **LabeledField** | `required property string label`；`property alias text`（转发内部 TextField）；`placeholderText`；`errorText` | `signal accepted()` | Theme |
-| **Card** | `property string title`（可选）；`default property alias content`（子项自动进入内部 ColumnLayout） | — | Theme |
+| **LabeledField** | `required property string label`；`property alias text`（转发内部 TextField）；`placeholderText`；`errorText`；`echoModePassword` | `signal accepted()` | Theme |
+| **Card** | `property string title`（可选）；`default property alias content`（子项自动进入内部 ColumnLayout）；`flat` | — | Theme |
 | **SectionHeader** | `required property string text`；`property string subtitle`（可选） | — | Theme |
+| **SegmentedControl** | `required property var options`；`property int currentIndex` | `signal selected(int index)` | Theme、AppButton |
 | **ConfirmDialog** | `required property string message`；继承 `Dialog.title`；`confirmText` / `cancelText`；`danger` | `signal confirmed()`、`signal canceled()`；`open()` / `close()` | Theme、AppButton |
-| **Toast** | `function show(message, level)`，`level: "info" \| "warn" \| "error"`；使用方用 anchors 定位 | `show()`；2.5s 后自动淡出 | Theme |
+| **Toast** | `function show(message, level)`，`level: "info" \| "warn" \| "error"`；`messageQueue` / `maxQueueSize`（队列）；使用方用 anchors 定位 | `show()`；逐条显示，2.5s 后自动淡出 | Theme |
 
 状态配色说明：
 
 - AppButton / IconButton 覆盖 `background` 与 `contentItem`；状态优先级：禁用 → `down || checked` → `hovered` → 默认；`hoverEnabled: true` 才会触发悬停；`visualFocus` 显示焦点边框；
-- ButtonGroup：`checkable: true` + `ButtonGroup.group`，`exclusive: true` 互斥；AppButton 的 `down || checked` 共用按下态配色，选中项在鼠标移开后仍保持高亮；
-- LabeledField 边框：`errorText` 非空 → 危险色；`activeFocus` → 强调色；否则边框色；
-- Toast 三级背景色（`#1d4ed8` / `#b45309` / `#b91c1c`）配白字，对比度 ≥ 5:1（WCAG AA 要求 4.5:1）。
+- AppButton 的 `ghost` 变体：透明底 + `colorOnGhost` 文字，hover 用 `colorSurface`、按下用 `colorSurfacePressed`；
+- ButtonGroup：`checkable: true` + `ButtonGroup.group`，`exclusive: true` 互斥；AppButton 的 `down || checked` 共用按下态配色，选中项在鼠标移开后仍保持高亮；`SegmentedControl` 把这套封装成独立组件（`options` / `currentIndex` / `selected(int)`）；
+- LabeledField 边框：`errorText` 非空 → 危险色；`activeFocus` → 强调色；否则边框色；`echoModePassword` 切换 `TextInput.Password`；
+- Toast 三级背景色（`#1d4ed8` / `#b45309` / `#b91c1c`）配白字，对比度 ≥ 5:1（WCAG AA 要求 4.5:1）；`show()` 把消息入队（`maxQueueSize` 上限），逐条显示、每条 2.5s 自动淡出；
+- 图标字体：`Theme.iconFont`（`FontLoader` 单例，`assets/fonts/unscii.ttf`）加载一次，`IconButton` 通过 `Theme.iconFontFamily` 引用；字体不含 `↻`/`✕`，Gallery 用 `☰`/`＋`/`x` 等已覆盖字形。
 
 ## Theme token 概览
 

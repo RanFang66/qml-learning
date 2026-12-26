@@ -5,12 +5,17 @@ import QtQuick.Controls.Basic
 
 /*!
     \qmltype StatusLed
-    \brief connection status indicator LED, flash online, gray offline
+    \inqmlmodule ComponentGallery
+    \brief A connection status indicator LED.
 
-    \b API
-    \list
-    \li \c required property bool online
-    \endlist
+    StatusLed shows a round dot that pulses (breathes) while \c online is
+    true, and stays static gray while offline.
+
+    \qmlproperty bool StatusLed::online
+    This property holds whether the device is online. It is a required
+    property. When true, the dot pulses; when false, it is static and gray.
+
+    \sa Theme
 */
 Item{
     id: root

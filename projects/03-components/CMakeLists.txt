@@ -31,9 +31,10 @@ qt_add_qml_module(ComponentGallery
         qml/SectionHeader.qml
         qml/ConfirmDialog.qml
         qml/Toast.qml
-    
+        qml/SegmentedControl.qml
     RESOURCES 
         assets/icons/gear.svg
+        assets/fonts/unscii.ttf
 )
 
 

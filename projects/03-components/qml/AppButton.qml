@@ -4,20 +4,31 @@ import QtQuick.Controls.Basic
 
 /*!
     \qmltype AppButton
-    \brief Custom button bound with theme
-    \b API
-    \list
-    \li \c required property string label ---- text on button
-    \li \c property string variant ---- "primary" / "secondary" / "danger"
-    \li inherited from Button: \c enabled \c checkable / \c checked \c onClicked
-    \endlist
-    Theme color cover: disabled, pressed, checked, hovered (need hoverEnabled: true), visualFocus
+    \inqmlmodule ComponentGallery
+    \inherits Button
+    \brief A button themed by the application theme.
+
+    AppButton is a \l Button with application-themed colors and several style
+    variants. Its colors react to the button state: disabled, pressed,
+    checked, hovered (requires \c hoverEnabled), and keyboard focus
+    (\c visualFocus).
+
+    \qmlproperty string AppButton::label
+    This property holds the text displayed on the button. It is a required
+    property.
+
+    \qmlproperty string AppButton::variant
+    This property holds the style variant of the button. One of
+    \c "primary", \c "secondary", \c "danger", or \c "ghost". The default is
+    \c "primary".
+
+    \sa IconButton, ConfirmDialog, Theme
 */
 Button {
     id: root
 
     required property string label
-    property string variant: "primary" // primary | secondary | danger
+    property string variant: "primary" // primary | secondary | danger | ghost
 
     hoverEnabled: true
     implicitHeight: Theme.controlHeight
@@ -26,16 +37,19 @@ Button {
     topPadding: Theme.spacingS
     bottomPadding: Theme.spacingS
 
-    readonly property color baseColor: variant === "danger" ? Theme.colorDanger
+    readonly property color baseColor: variant === "ghost" ?  Theme.colorTransparent
+                                        : variant === "danger" ? Theme.colorDanger
                                         : variant === "secondary" ? Theme.colorSurface
                                         : Theme.colorAccent
-    readonly property color hoverColor: variant === "danger" ? Theme.colorDangerHover
+    readonly property color hoverColor: variant === "ghost" ? Theme.colorSurface
+                                        : variant === "danger" ? Theme.colorDangerHover
                                         : variant === "secondary" ? Theme.colorSurfaceHover
                                         : Theme.colorAccentHover
     readonly property color pressColor: variant === "danger" ? Theme.colorDangerPressed
-                                        : variant === "secondary" ? Theme.colorSurfacePressed
+                                        : variant === "secondary" || variant === "ghost" ? Theme.colorSurfacePressed
                                         : Theme.colorAccentPressed
-    readonly property color labelColor: variant === "secondary" ? Theme.colorText
+    readonly property color labelColor: variant === "ghost" ? Theme.colorOnGhost
+                                        : variant === "secondary" ? Theme.colorText
                                         : variant === "danger" ? Theme.colorOnDanger
                                         : Theme.colorOnAccent
 

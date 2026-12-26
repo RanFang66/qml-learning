@@ -5,13 +5,16 @@ import QtQuick.Layouts
 
 /*!
     \qmltype SectionHeader
-    \brief Display components title: title + subtitle(optional) + split line
+    \inqmlmodule ComponentGallery
+    \brief A section heading with an optional subtitle and a divider line.
 
-    \b API
-    \list
-    \li \c required property string text
-    \li \c property string subtitle
-    \endlist
+    \qmlproperty string SectionHeader::text
+    This property holds the heading text. It is a required property.
+
+    \qmlproperty string SectionHeader::subtitle
+    This property holds the optional subtitle text shown below the heading.
+
+    \sa Card
 */
 
 ColumnLayout {

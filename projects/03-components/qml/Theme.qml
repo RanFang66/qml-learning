@@ -11,6 +11,12 @@ import QtQuick
     All components using tokens and don't use magic numbers 
 */
 QtObject {
+    property FontLoader iconFont: FontLoader {
+        source: "qrc:/qt/qml/ComponentGallery/assets/fonts/unscii.ttf"
+    }
+    readonly property string iconFontFamily: iconFont.name
+    readonly property int iconFontStatus: iconFont.status
+
     // true = dark theme, false = light theme
     property bool dark: false
 
@@ -25,6 +31,7 @@ QtObject {
     readonly property color colorMuted:             dark ? "#9ca3af" : "#6b7280"
     readonly property color colorOnAccent:          dark ? "#111827" : "#ffffff"
     readonly property color colorOnDanger:          dark ? "#111827" : "#ffffff"
+    readonly property color colorOnGhost:           dark ? "#dad4d5" : "#101213"
     readonly property color colorToastText:         "#ffffff"
     readonly property color colorTransparent:       "transparent"
 

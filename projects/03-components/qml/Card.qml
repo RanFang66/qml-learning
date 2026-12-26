@@ -4,13 +4,24 @@ import QtQuick.Layouts
 
 /*!
     \qmltype Card
-    \brief Card container, optional title
+    \inqmlmodule ComponentGallery
+    \brief A themed card container with an optional title.
 
-    \b API
-    \list
-    \li \c property string title
-    \li \c default property alias content
-    \endlist
+    Card lays out its children (the default property) in an internal
+    ColumnLayout.
+
+    \qmlproperty string Card::title
+    This property holds the optional card title. When empty, no title is shown.
+
+    \qmlproperty list<QtObject> Card::content
+    This is the default property. Children declared inside \c Card are placed
+    into the internal \l ColumnLayout.
+
+    \qmlproperty bool Card::flat
+    This property holds whether the card is rendered without a border. The
+    default is \c false.
+
+    \sa SectionHeader, Theme
 */
 
 
@@ -19,14 +30,16 @@ Rectangle {
 
     property string title: ""
     default property alias content: body.data
+    property bool flat: false
 
     Layout.fillWidth: true
     implicitWidth: Theme.cardMinWidth
     implicitHeight: layout.implicitHeight + Theme.spacingL * 2
     radius: Theme.radiusL
     color: Theme.colorSurface
-    border.width: Theme.borderWidth
-    border.color: Theme.colorBorder
+    border.width: flat ? 0 : Theme.borderWidth
+    border.color: flat ? Theme.colorTransparent : Theme.colorBorder
+    
 
     ColumnLayout {
         id: layout

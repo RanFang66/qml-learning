@@ -3,14 +3,28 @@ import QtQuick.Controls.Basic
 
 /*!
     \qmltype Toast
-    \brief toast can disappear automatically, background color change with level
+    \inqmlmodule ComponentGallery
+    \brief A transient message bar that queues messages and auto-dismisses.
 
-    \b API
-    \list
-    \li \c function show(message, level) -- level: "info"(default) / "warn" / "error"
-    \li \c property string level -- current level(readonly)
-    \endlist
-    The caller need to put the toast in the middle-bottom of container through anchors
+    The caller is responsible for positioning the Toast (for example at the
+    bottom center of the window) using anchors.
+
+    \qmlproperty string Toast::level
+    This property holds the level of the currently shown message. One of
+    \c "info" (default), \c "warn", or \c "error".
+
+    \qmlproperty var Toast::messageQueue
+    This property holds the messages that are queued but not yet shown.
+
+    \qmlproperty int Toast::maxQueueSize
+    This property holds the maximum number of queued messages. Messages beyond
+    this limit are dropped.
+
+    \qmlmethod void Toast::show(string message, string level)
+    Queues \a message at the given \a level and starts showing the queue if it
+    is idle. The default level is \c "info".
+
+    \sa Theme
 */
 
 Rectangle {
@@ -20,12 +34,43 @@ Rectangle {
     readonly property color bgColor: root.level === "warn" ? Theme.colorWarnBg
                                     : root.level === "error" ?  Theme.colorErrorBg
                                     : Theme.colorInfoBg
-    
-    function show(message, level) {
-        root.level = level || "info"
-        messageLabel.text = message
-        root.opacity = 1
+    property var messageQueue: []
+    readonly property int maxQueueSize: 5
+
+    function pushMessage(text, level) {
+        messageQueue.push({ level: level, text: text })
+    }
+
+    function popMessage() {
+        if (messageQueue.length === 0) {
+            return null
+        }
+        var msg = messageQueue[0]
+        messageQueue = messageQueue.slice(1)
+        return msg
+    }
+
+    function showNext() {
+        if (messageQueue.length === 0) {
+            opacity = 0
+            return
+        }
+        let mesg = popMessage()
+        level = mesg.level
+        messageLabel.text = mesg.text
+        opacity = 1
         hideTimer.restart()
+    }
+
+    function show(text, level) {
+        if (messageQueue.length >= maxQueueSize) {
+            return
+        }
+        pushMessage(text, level)
+        if (!hideTimer.running) {
+            showNext()
+        }
+
     }
 
     z: 100
@@ -55,6 +100,12 @@ Rectangle {
     Timer {
         id: hideTimer
         interval: Theme.toastDuration
-        onTriggered: root.opacity = 0
+        onTriggered: {
+            if (root.messageQueue.length === 0) {
+                root.opacity = 0
+            } else {
+                root.showNext()
+            }
+        }
     }
 }    

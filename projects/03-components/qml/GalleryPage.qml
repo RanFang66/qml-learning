@@ -49,6 +49,12 @@ Item{
                         variant: "danger"
                         onClicked: toast.show(qsTr("Danger button clicked"), "error")
                     }
+
+                    AppButton {
+                        label: qsTr("Ghost")
+                        variant: "ghost"
+                        onClicked: toast.show(qsTr("Ghost button clicked"), "warn")
+                    }
                     AppButton {
                         label: qsTr("Disabled")
                         enabled: false
@@ -57,7 +63,7 @@ Item{
                         Layout.fillWidth: true
                     }
                     IconButton {
-                        glyph: "↻"
+                        glyph: "☰"
                         onClicked: toast.show(qsTr("Refresh clicked"), "info")
                     }
                     IconButton {
@@ -75,44 +81,21 @@ Item{
                 title: qsTr("ButtonGroup (Exclusive)")
 
                 RowLayout {
-                    spacing: Theme.spacingS
-
-                    ButtonGroup {
-                        id: sizeGroup
-                        exclusive: true
-                    }
-
-                    AppButton {
-                        label: qsTr("Small")
-                        variant: "secondary"
-                        checkable: true
-                        ButtonGroup.group: sizeGroup
-                        onClicked: page.selectedSize = label
-                    }
-                    AppButton {
-                        label: qsTr("Medium")
-                        variant: "secondary"
-                        checkable: true
-                        checked: true
-                        ButtonGroup.group: sizeGroup
-                        onClicked: page.selectedSize = label
-                    }
-                    AppButton {
-                        label: qsTr("Large")
-                        variant: "secondary"
-                        checkable: true
-                        ButtonGroup.group: sizeGroup
-                        onClicked: page.selectedSize = label
+                    id: segmentControl
+                    property int option: 0
+                    readonly property var optionList: [qsTr("Small"), qsTr("Medium"), qsTr("Large")]
+                    SegmentedControl {
+                        options: segmentControl.optionList
+                        onSelected: index => segmentControl.option = index
                     }
                     Item {
                         Layout.fillWidth: true
                     }
                     Label {
-                        text: qsTr("Selected: %1").arg(page.selectedSize)
+                        text: qsTr("Selected: %1").arg(segmentControl.optionList[segmentControl.option])
                         color: Theme.colorMuted
                         font.pixelSize: Theme.fontSizeSmall
                     }
-
                 }
             }
 
@@ -130,6 +113,14 @@ Item{
                         label: qsTr("Device name")
                         placeholderText: qsTr("e.g. PLC-01")
                         onAccepted: toast.show(qsTr("Accepted device name: %1").arg(text), "info")
+                    }
+
+                    LabeledField {
+                        id: passwdField
+                        echoModePassword: true
+                        placeholderText: qsTr("Password")
+                        label: qsTr("Password input")
+                        onAccepted: toast.show(qsTr("Password entered"), "info")
                     }
 
                     LabeledField {
@@ -210,6 +201,7 @@ Item{
                 spacing: Theme.spacingM
 
                 Card {
+                    flat: true
                     title: qsTr("Online devices")
                     RowLayout {
                         spacing: Theme.spacingS

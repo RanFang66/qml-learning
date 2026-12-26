@@ -4,16 +4,38 @@ import QtQuick.Layouts
 
 /*!
     \qmltype ConfirmDialog
-    \brief Confirm dialog: title: \c title, text: \c message(mandatory), Button: AppButton
+    \inqmlmodule ComponentGallery
+    \inherits Dialog
+    \brief A modal confirmation dialog with themed buttons.
 
-    \b API
-    \list
-    \li \c required property string message
-    \li \c property string confirmText / cancelText
-    \li \c property bool danger  -- button theme style 
-    \li \c signal confirmed() / signal canceled()
-    \li \c title (inherited from Dialog) \c open() / \c close()
-    \endlist
+    ConfirmDialog uses \l AppButton for its footer buttons. The \c title is
+    inherited from \l Dialog.
+
+    \qmlproperty string ConfirmDialog::message
+    This property holds the message text shown in the dialog body. It is a
+    required property.
+
+    \qmlproperty string ConfirmDialog::confirmText
+    This property holds the label of the confirm button. The default is
+    \c "Confirm".
+
+    \qmlproperty string ConfirmDialog::cancelText
+    This property holds the label of the cancel button. The default is
+    \c "Cancel".
+
+    \qmlproperty bool ConfirmDialog::danger
+    This property holds whether the confirm button uses the danger variant.
+    The default is \c false.
+
+    \qmlsignal ConfirmDialog::confirmed()
+    This signal is emitted when the user clicks the confirm button, before the
+    dialog closes. The corresponding handler is \c onConfirmed.
+
+    \qmlsignal ConfirmDialog::canceled()
+    This signal is emitted when the user clicks the cancel button, before the
+    dialog closes. The corresponding handler is \c onCanceled.
+
+    \sa AppButton, Dialog
 */
 
 Dialog {
